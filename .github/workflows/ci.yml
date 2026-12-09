@@ -50,8 +50,14 @@ jobs:
           python scripts/check_fresh.py docs/results/decision_report.md /tmp/decision_report.md
       - name: Archived confirmatory shards for the protocol-analysis regression test
         run: |
-          git fetch -q --depth 1 origin results
-          mkdir -p /tmp/dur5 && git archive FETCH_HEAD confirm/dur5 | tar -x -C /tmp/dur5
+          # The results branch exists only in the private research repository; elsewhere the test skips.
+          if git ls-remote --exit-code --heads origin results > /dev/null; then
+            git fetch -q --depth 1 origin results
+            mkdir -p /tmp/dur5 && git archive FETCH_HEAD confirm/dur5 | tar -x -C /tmp/dur5
+            echo "BREAKWATER_DUR5_DIR=/tmp/dur5/confirm/dur5" >> "$GITHUB_ENV"
+          else
+            echo "no results branch: the dur5 protocol-analysis regression test will skip"
+          fi
       - name: Open-model dependencies (Stim, PyMatching)
         run: pip install -q stim==1.16.0 pymatching==2.4.0
       - name: Type check
@@ -61,7 +67,6 @@ jobs:
       - run: pytest -q
         env:
           BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
-          BREAKWATER_DUR5_DIR: /tmp/dur5/confirm/dur5
 
   fresh-install:
     # What an outside user does: a clean virtual environment, a non-editable install, the public archive,
