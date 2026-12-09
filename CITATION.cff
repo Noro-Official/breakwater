@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Breakwater, please cite it and the PACER paper."
+title: "Breakwater"
+version: 0.12.0
+license: MIT
+authors:
+  - family-names: Kim
+    given-names: Eric
+references:
+  - type: article
+    title: "Circuit-aware protection against burst errors in lattice surgery"
+    authors:
+      - family-names: Kim
+        given-names: Eric
+    identifiers:
+      - type: other
+        value: "arXiv:2611.14583"
+  - type: data
+    title: "Circuit-aware protection against burst errors in lattice surgery: reproducibility package"
+    authors:
+      - family-names: Kim
+        given-names: Eric
+    doi: "10.5281/zenodo.24046121"

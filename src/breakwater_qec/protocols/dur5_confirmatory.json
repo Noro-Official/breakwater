@@ -1,0 +1,33 @@
+{
+ "name": "dur5_confirmatory",
+ "frozen": "2026-11-23",
+ "question": "At a five-round burst-duration cap (d = 9 lattice-surgery CNOT), does shallow protection have lower burst-induced excess logical risk than typed protection, as the archived regime cohort suggested (shallow/typed 0.60, Fig. 5c)?",
+ "why": "The archived interval 0.28-0.97 is resolved only when shot noise inside each event is ignored; with within-event resampling it is 0.15-1.47. This study uses a fresh, independent event pool so that the events which suggested the reversal are not reused.",
+ "d": 9,
+ "events": {"pool_seed": 77001, "n_pool": 60000, "alloc": [2400, 1440, 960], "footprints": [1.0],
+            "strata": "pool dose quantiles 0.95 and 0.80, as campaign.build_events"},
+ "arms": ["shallow", "typed_paper", "memory"],
+ "arm_recipe": "regime layouts at weak fraction 0.3, rebuilt by breakwater_qec.rerun.regime_masks and checked against the regime cohort's recorded mask hashes",
+ "duration_cap": 5,
+ "modes": ["Z", "X"],
+ "decoders": ["D0", "F"],
+ "shots": 4096,
+ "seed_base": 77002,
+ "shards": 16,
+ "analysis": {
+  "estimand": "excess risk, worse input mode, minus the regime quiet baseline (p1_archive/quiet_d9.json, tm 9, point values)",
+  "bootstrap": {"method": "stratified event-paired, within-event binomial resampling", "n_boot": 4000, "seed": 20261124},
+  "primary": {"comparison": "shallow - typed_paper", "decoder": "D0", "interval": "95% percentile, two-sided"},
+  "secondary": [{"comparison": "memory - typed_paper", "decoder": "D0"},
+                {"comparison": "shallow - typed_paper", "decoder": "F"},
+                {"comparison": "memory - typed_paper", "decoder": "F"}],
+  "secondary_interval": "Bonferroni over all four comparisons: 1 - 0.05/4 percentile interval",
+  "decision": {"interval_below_zero": "reversal confirmed: shallow has lower excess risk than typed at a five-round cap",
+               "interval_above_zero": "reversal refuted: typed has lower excess risk at a five-round cap",
+               "otherwise": "unresolved at 4,800 events"}
+ },
+ "simulator": {"code": "frozen count-sweep p1core.py / campaign.py / config.json (hashes in breakwater_qec.regenerate)",
+               "simulator_commit": "e50dc7a133b8c37fcfe0a610496b0ebb63320472",
+               "calibration_commit": "6b18981ee1a5bbaa72805bcfd71a97a6a75126ca",
+               "readout_tables": "regeneration/frozen_readout_tables"}
+}

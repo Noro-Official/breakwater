@@ -1,0 +1,15 @@
+# Paths left out of the public snapshot made by scripts/export_public.py (one glob per line, relative to
+# the repository root). The private repository keeps all of them. Edit this list, not the script.
+
+# Unpublished PACER paper-run and secondary-analysis results; they also hold developer-machine paths.
+research/experiments/pacer_desktop_v2/**
+# Release-planning notes for the owner.
+docs/OPEN_SOURCE.md
+# Research workflows that need PACER's private simulator and a private-repo token; they cannot run in the
+# public repository, and leaving them out keeps any research token out of the public repository's settings.
+.github/workflows/regenerate.yml
+.github/workflows/rerun.yml
+.github/workflows/confirm-dur5.yml
+.github/workflows/m3.yml
+.github/workflows/vm-bundle.yml
+.github/actions/setup-simulator/**

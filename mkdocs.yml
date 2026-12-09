@@ -1,0 +1,45 @@
+site_name: Breakwater
+site_description: Simulate, measure and mitigate correlated burst errors in quantum error correction
+site_url: https://noro-official.github.io/breakwater/
+repo_url: https://github.com/Noro-Official/breakwater
+repo_name: Noro-Official/breakwater
+edit_uri: edit/main/docs/
+docs_dir: docs
+theme:
+  name: material
+  features: [navigation.sections, navigation.top, content.code.copy, search.suggest]
+  palette:
+    - scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+markdown_extensions:
+  - admonition
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.highlight
+  - pymdownx.superfences
+nav:
+  - Home: index.md
+  - Getting started: GETTING_STARTED.md
+  - API reference: API.md
+  - API stability: API_STABILITY.md
+  - Guides:
+      - Bursts in Stim circuits: BURSTS.md
+      - Reliability: RELIABILITY.md
+      - Benchmark: BENCHMARK.md
+      - "Bring your own decoder (Mitten replay)": BYOD_BENCHMARK.md
+      - File formats: FORMATS.md
+  - Research:
+      - Research status and PACER results: RESEARCH.md
+      - HAL-RISE: projects/HAL_RISE.md
+      - Design: DESIGN.md
+  - Licences: LICENSES.md
+not_in_nav: |
+  AUDIT.md
+  results/
+  RELEASING.md
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info

@@ -1,0 +1,144 @@
+# Breakwater
+
+**Simulate, detect and mitigate particle-impact burst errors in quantum error correction.**
+
+[![CI](https://github.com/Noro-Official/breakwater/actions/workflows/ci.yml/badge.svg)](https://github.com/Noro-Official/breakwater/actions/workflows/ci.yml)
+[![Docs](https://github.com/Noro-Official/breakwater/actions/workflows/docs.yml/badge.svg)](https://noro-official.github.io/breakwater/)
+[![PyPI](https://img.shields.io/pypi/v/breakwater-qec)](https://pypi.org/project/breakwater-qec/)
+[![Python](https://img.shields.io/pypi/pyversions/breakwater-qec)](https://pypi.org/project/breakwater-qec/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Noro-Official/breakwater/blob/main/LICENSE)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_quickstart.ipynb)
+
+Cosmic rays and other particle impacts on superconducting chips cause bursts of correlated errors across
+many qubits, lasting tens to thousands of error-correction rounds. Standard QEC tools assume errors are
+independent. Breakwater adds those bursts to the tools you already use: it injects physically sourced
+bursts into any [Stim](https://github.com/quantumlib/Stim) circuit, finds and fits them in detection-event
+data, decodes with burst-aware [PyMatching](https://github.com/oscarhiggott/PyMatching) models, and scores
+code layouts by how much chip area an impact can make uncorrectable.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Noro-Official/breakwater/main/docs/assets/burst_overview.png" alt="Detection-event fraction of a d = 7 surface code with and without a particle impact, and logical failure rate against code distance for a standard and a burst-informed decoder" width="88%">
+</p>
+
+<sub><b>a</b>, Detection events per round of a d = 7 surface-code memory after one simulated impact at round
+10, against the same circuit without it. <b>b</b>, Logical failure rate of that impact for d = 3 to 9 under a
+standard matching decoder and a reference decoder told the burst. Regenerate with
+<code>python docs/assets/make_readme_figure.py</code>.</sub>
+
+**Contents:** [Install](#install) · [Quick start](#quick-start) · [Features](#features) ·
+[Benchmarks](#benchmarks) · [Documentation](#documentation) · [Evidence and limits](#what-the-evidence-does-and-does-not-show) ·
+[Citing](#citing) · [Contributing](#contributing)
+
+## Install
+
+```bash
+pip install "breakwater-qec[open]"     # with Stim and PyMatching (recommended)
+pip install breakwater-qec              # exposure, reliability and planning only (numpy + scipy)
+```
+
+Python 3.11 or newer on Linux, macOS or Windows. No account, hardware or private data is needed.
+
+## Quick start
+
+Add a burst to a standard Stim surface-code memory circuit and compare logical failure rates:
+
+```python
+import stim
+from breakwater_qec.stim_burst import Burst, failure_rates
+
+circuit = stim.Circuit.generated("surface_code:rotated_memory_x", distance=5, rounds=20,
+                                 after_clifford_depolarization=1e-3, before_measure_flip_probability=1e-3)
+
+# An impact at the centre of the patch in round 5, decaying over 10 rounds and 2.5 coordinate units.
+burst = Burst(x=5, y=5, onset=5, length=2.5, tau=10, p_depol=0.08, p_phase=0.08)
+print(failure_rates(circuit, burst, shots=4000))   # D0: standard decoder, F: decoder told the burst
+```
+
+Or ask a whole question in one call, without Stim:
+
+```python
+import breakwater_qec as bw
+
+result = bw.exposure(bw.Device.surface_code(5), radius_mm=[2.0, 4.0, 6.0], protect=3)
+print(result.report())     # the table, the assumptions it rests on, and the code that reproduces it
+result.save("run1")        # experiment file, CSV, report, provenance and a checkable certificate
+```
+
+The same tasks are available from the command line: `breakwater --help`.
+
+## Features
+
+| You have | Breakwater gives you | Start with |
+| --- | --- | --- |
+| A Stim circuit with qubit coordinates | The same circuit with relaxation, phase and measurement bursts that decay in space and time | [`examples/01`](https://github.com/Noro-Official/breakwater/blob/main/examples/01_bursts_in_any_circuit.py) |
+| Recorded detection events | Where the bursts are, their decay time, footprint and strength, and a calibrated burst model | [`examples/02`](https://github.com/Noro-Official/breakwater/blob/main/examples/02_fit_bursts.py) |
+| A matching decoder | The same decoder reweighted per candidate burst, 50 to 100 times faster than rebuilding Stim's error model | [`examples/03`](https://github.com/Noro-Official/breakwater/blob/main/examples/03_burst_aware_decoding.py) |
+| A layout or a decoder of your own | A score on a frozen open benchmark against reference layouts and decoders | [`examples/04`](https://github.com/Noro-Official/breakwater/blob/main/examples/04_benchmark.py) |
+| A placed code layout (for example from HAL) | The chip area where an impact erases a logical operator, and which qubits to harden first | [HAL-RISE demo](https://github.com/Noro-Official/breakwater/tree/main/examples/hal_rise) |
+| A design choice under uncertain burst physics | Whether the choice holds across the plausible range, and which measurement would settle it | [`examples/00`](https://github.com/Noro-Official/breakwater/blob/main/examples/00_quickstart.py) |
+
+- **Sourced presets.** Burst parameters come from published measurements (Google Sycamore 2022 and Willow
+  2024, gap-engineered devices 2025, and two rate measurements), each with its source, converted to your
+  circuit's units.
+- **Honest decoders.** Every result records which decoder knew what. Decoders given the true burst are
+  references, never presented as deployable.
+- **Reproducible results.** Each run can be saved with its experiment file, provenance and a certificate
+  that `breakwater check` re-verifies.
+
+## Benchmarks
+
+- **Open layout and decoder benchmark.** Frozen tasks with reference layouts and decoders; submit your own
+  with `breakwater bench`. See [docs/BENCHMARK.md](https://github.com/Noro-Official/breakwater/blob/main/docs/BENCHMARK.md).
+- **Mitten burst replay v1 (bring your own decoder).** A fixed, detector-only simulation replay of persistent
+  bursts on the Mitten [[300,60,14]] qLDPC code, with a seeded leaderboard of in-house baselines and the
+  `ldpc` package's BP+OSD-0 over all 16,128 public records. It is a simulation benchmark, not a hidden test
+  or a hardware result. See [docs/BYOD_BENCHMARK.md](https://github.com/Noro-Official/breakwater/blob/main/docs/BYOD_BENCHMARK.md).
+
+## Documentation
+
+Full documentation is at **[noro-official.github.io/breakwater](https://noro-official.github.io/breakwater/)**:
+[getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
+[API reference](https://github.com/Noro-Official/breakwater/blob/main/docs/API.md), [file formats](https://github.com/Noro-Official/breakwater/blob/main/docs/FORMATS.md) and
+[API stability](https://github.com/Noro-Official/breakwater/blob/main/docs/API_STABILITY.md). Changes are listed in [CHANGELOG.md](https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md).
+PACER's own research workflows (archive verification, frozen protocols, the decision report) are under
+`breakwater research` and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
+
+## What the evidence does and does not show
+
+Breakwater reports its limits next to its results, and so does this page.
+
+- **Placement (PACER).** In PACER's lattice-surgery CNOT simulations at d = 9, the typed protection layout had
+  lower logical risk than deep (1.62x) and shallow (3.58x) layouts under a deployable correlated decoder, and
+  this held across the whole robustness map. One archived result (the five-round reversal) did not replicate.
+  Details: [research status](https://github.com/Noro-Official/breakwater/blob/main/docs/RESEARCH.md).
+- **Layout exposure (HAL-RISE).** Among routed HAL layouts of one [[24,4,4]] code within 2% of the cheapest
+  hardware cost, choosing the least-exposed one cut static uncorrectable area from 45.96 to 0.74 mm². Static
+  area is a geometric screen, not a logical error rate. In the first paired circuit-level check (one layout
+  pair), the refined layout showed **no benefit with an ordinary decoder**: no resolved difference under
+  Gaussian bursts, and a higher failure rate under hard-disk bursts. It was better (by 2.5 percentage points)
+  only when the decoder was told about the burst. See [HAL-RISE](https://github.com/Noro-Official/breakwater/blob/main/docs/projects/HAL_RISE.md).
+- **Simulation only.** Every recommendation is a simulation result under stated burst models. None has been
+  validated on hardware.
+
+## Citing
+
+If Breakwater helps your work, please cite it using [CITATION.cff](https://github.com/Noro-Official/breakwater/blob/main/CITATION.cff) (GitHub's "Cite this
+repository" button gives BibTeX) and the PACER paper, [arXiv:2611.14583](https://arxiv.org/abs/2611.14583).
+
+## Contributing
+
+Questions, bug reports and "does this work for my setup?" are all welcome as
+[GitHub issues](https://github.com/Noro-Official/breakwater/issues). If you want help applying Breakwater to
+your own circuit, layout or data, open an issue with the "Try it on my setup" template and we will work
+through it with you. See [CONTRIBUTING.md](https://github.com/Noro-Official/breakwater/blob/main/CONTRIBUTING.md) for development setup, and
+[SECURITY.md](https://github.com/Noro-Official/breakwater/blob/main/SECURITY.md) to report a vulnerability. Everyone taking part is expected to follow the
+[code of conduct](https://github.com/Noro-Official/breakwater/blob/main/CODE_OF_CONDUCT.md).
+
+Breakwater is the software arm of the [PACER](https://arxiv.org/abs/2611.14583) research program. HAL-RISE
+is an independent PACER initiative that reads layouts from MIT EQuS's open-source HAL; it is not an EQuS
+project.
+
+## License
+
+MIT. Published burst measurements and the PACER reproducibility package keep their own terms; see
+[docs/LICENSES.md](https://github.com/Noro-Official/breakwater/blob/main/docs/LICENSES.md).

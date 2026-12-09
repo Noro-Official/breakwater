@@ -1,0 +1,44 @@
+{
+  "layout_benchmark_commit": "855ce173426161281bad13c0dd829e291494df1d",
+  "baseline": "24__4__4___circular_s10",
+  "selection": "24__4__4___circular_s10",
+  "refined": "24__4__4___community_s38_refined",
+  "rounds": 5,
+  "gate_reset_measurement_idle_error_probability": 0.001,
+  "pitch_mm": 1.15,
+  "burst_radius_pitches": 4,
+  "soft_peak_depolarization": 0.35,
+  "soft_decay": 0.5,
+  "soft_rounds": 3,
+  "onset_rounds_zero_based": [
+    1,
+    2
+  ],
+  "events": 256,
+  "shots_per_event_per_basis": 32,
+  "event_seed": 912642,
+  "background_seeds": {
+    "X": 665120,
+    "Z": 665121
+  },
+  "burst_rng_seed": 304921,
+  "bootstrap_seed": 196443,
+  "bootstrap_replicates": 10000,
+  "primary": "soft persistent burst, ordinary decoder, refinement minus baseline in any of four logical bits failing per five-round shot, equally weighted X and Z memory bases",
+  "uncertainty": "paired bootstrap over impact events, including the two bases of a given event in the same block, pointwise 95 percent percentile intervals",
+  "models": {
+    "disk": "one instantaneous disk of fully depolarized data sites, at onset before a randomly chosen X or Z extraction block",
+    "soft": "data and live check sites receive depolarizing faults at the same extraction block across three rounds. Gaussian standard deviation is half the disk radius. Peak decreases geometrically across rounds.",
+    "phase": "Same Gaussian and time envelope as soft. Each site has a weak depolarizing channel at one-quarter intensity and an independent pure Z channel at full intensity."
+  },
+  "domain": "common bounding box of held-out positions, enlarged by four pitches on all sides, sampled uniformly",
+  "decoder": "BP min-sum with OSD-0, up to 20 BP iterations, using full detector plus observable signatures. Informed priors condition on the event, including its position and timing.",
+  "software": {
+    "stim": "1.16.0",
+    "ldpc": "2.2.8",
+    "numpy": "2.2.6",
+    "scipy": "1.17.0"
+  },
+  "phase_depolarizing_fraction": 0.25,
+  "execution_revision": "Shots per event per basis reduced from 128 to 32 because of decoder wall time. Event bank, endpoint, model, decoder and interval procedure were retained. The first run was stopped and no failure outcomes from it were examined."
+}

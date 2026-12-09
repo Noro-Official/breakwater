@@ -1,0 +1,82 @@
+name: hal-rise
+# HAL-RISE layout sweep. Installs EQuS HAL at a pinned commit, places and routes the sweep codes with every
+# layout option, exports PlacedCode JSON, runs the static exposure analysis, and pushes everything to the
+# `results` branch under hal_rise/. Manual only; the full sweep is a few CPU-hours at most.
+
+on:
+  workflow_dispatch:
+    inputs:
+      quick:
+        description: "quick run: one code, two layouts"
+        type: boolean
+        default: true
+      seeds:
+        description: "seeds per layout algorithm (0 = the default set); one job per code"
+        type: number
+        default: 0
+      refine:
+        description: "also refine every layout for exposure at this burst radius in pitches and re-route it in HAL (0 = off)"
+        type: number
+        default: 0
+
+permissions:
+  contents: write
+
+env:
+  HAL_COMMIT: 6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        code: ${{ fromJSON(inputs.seeds > 0 && '["[[24, 4, 4]]", "[[42, 6, 6]]", "[[72, 8, 8]]"]' || '["all"]') }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: EQuS/HAL
+          ref: ${{ env.HAL_COMMIT }}
+          path: hal-src
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install EQuS HAL (pinned) and Breakwater
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libgl1 libegl1 libxkbcommon0 > /dev/null
+          pip install -q -c research/experiments/hal_rise/constraints.txt "hal @ git+https://github.com/EQuS/HAL@${HAL_COMMIT}"
+          pip install -q -c research/experiments/hal_rise/constraints.txt -e .
+          python -c "import hal.hal, qldpc, numpy; print('HAL imports; numpy', numpy.__version__)"
+          pip freeze > pip-freeze.txt
+      - name: Place, route and export layouts
+        env:
+          HAL_SRC: ${{ github.workspace }}/hal-src
+          QT_QPA_PLATFORM: offscreen
+          MPLBACKEND: Agg
+        run: |
+          if [ "${{ matrix.code }}" = "all" ]; then
+            python research/experiments/hal_rise/export_layouts.py layouts ${{ inputs.quick && '--quick' || '' }}
+          else
+            python research/experiments/hal_rise/export_layouts.py layouts --seeds ${{ inputs.seeds }} --codes "${{ matrix.code }}" --refine ${{ inputs.refine }}
+          fi
+      - name: Static exposure analysis
+        if: always()
+        run: breakwater hal-rise layouts --out out --require-routed
+      - name: Push to the results branch
+        if: always()
+        run: |
+          git config user.name "breakwater-ci"
+          git config user.email "breakwater-ci@users.noreply.github.com"
+          git fetch origin results:results
+          git worktree add ../results-wt results
+          tag=$(echo "${{ matrix.code }}" | tr -cd '[:alnum:]')
+          dest=../results-wt/hal_rise/run_${{ github.run_id }}/$tag
+          mkdir -p "$dest/layouts"
+          cp layouts/*.json "$dest/layouts/" || true
+          cp out/* "$dest/" || true
+          cp pip-freeze.txt "$dest/"
+          echo "{\"run_id\": ${{ github.run_id }}, \"commit\": \"${{ github.sha }}\", \"hal_commit\": \"${HAL_COMMIT}\", \"quick\": ${{ inputs.quick }}}" > "$dest/run.json"
+          cd ../results-wt && git add hal_rise && git commit -q -m "hal-rise run ${{ github.run_id }} ${{ matrix.code }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin results && git push -q origin results && break; sleep $((RANDOM % 20 + 5)); done

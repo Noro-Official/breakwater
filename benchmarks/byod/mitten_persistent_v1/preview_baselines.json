@@ -1,0 +1,1973 @@
+{
+  "schema": "breakwater-byod-seeded-raw-v1",
+  "dataset_id": "80d09248c3316c65fb91ab90254c0ad098d91a9b51479ecd3b4ba6358cf78bbd",
+  "records_sha256": "f17302e1deaa9795da2be1c79560fd58bb241dc1417cbeda164bf41ab82035d1",
+  "public_seed": 20261208,
+  "selected_events": [
+    16,
+    19,
+    20,
+    23,
+    35,
+    37,
+    45,
+    50
+  ],
+  "events_total": 56,
+  "records_per_event": 288,
+  "profiles": [
+    "rotated_single",
+    "persistent_drifting",
+    "cross_block"
+  ],
+  "method_results": {
+    "ldpc_bp_osd0": [
+      {
+        "event": 16,
+        "accepted_failures": [
+          [
+            0,
+            13,
+            12
+          ],
+          [
+            0,
+            10,
+            9
+          ],
+          [
+            0,
+            15,
+            17
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 19,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            13
+          ],
+          [
+            0,
+            4,
+            10
+          ],
+          [
+            0,
+            13,
+            19
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 20,
+        "accepted_failures": [
+          [
+            0,
+            17,
+            15
+          ],
+          [
+            0,
+            10,
+            9
+          ],
+          [
+            0,
+            10,
+            16
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 23,
+        "accepted_failures": [
+          [
+            0,
+            13,
+            9
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            0,
+            16,
+            20
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 35,
+        "accepted_failures": [
+          [
+            0,
+            16,
+            12
+          ],
+          [
+            0,
+            9,
+            6
+          ],
+          [
+            0,
+            17,
+            13
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 37,
+        "accepted_failures": [
+          [
+            0,
+            12,
+            12
+          ],
+          [
+            0,
+            9,
+            12
+          ],
+          [
+            0,
+            12,
+            13
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 45,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            10
+          ],
+          [
+            0,
+            7,
+            7
+          ],
+          [
+            0,
+            12,
+            14
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 50,
+        "accepted_failures": [
+          [
+            0,
+            13,
+            17
+          ],
+          [
+            0,
+            11,
+            11
+          ],
+          [
+            0,
+            15,
+            14
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      }
+    ],
+    "inhouse_quiet": [
+      {
+        "event": 16,
+        "accepted_failures": [
+          [
+            0,
+            11,
+            11
+          ],
+          [
+            0,
+            8,
+            6
+          ],
+          [
+            0,
+            11,
+            9
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 19,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            10
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            0,
+            7,
+            15
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 20,
+        "accepted_failures": [
+          [
+            0,
+            14,
+            14
+          ],
+          [
+            0,
+            7,
+            7
+          ],
+          [
+            0,
+            7,
+            13
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 23,
+        "accepted_failures": [
+          [
+            0,
+            8,
+            6
+          ],
+          [
+            0,
+            7,
+            6
+          ],
+          [
+            0,
+            6,
+            13
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 35,
+        "accepted_failures": [
+          [
+            0,
+            15,
+            12
+          ],
+          [
+            0,
+            3,
+            7
+          ],
+          [
+            0,
+            9,
+            11
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 37,
+        "accepted_failures": [
+          [
+            0,
+            8,
+            11
+          ],
+          [
+            0,
+            6,
+            9
+          ],
+          [
+            0,
+            6,
+            11
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 45,
+        "accepted_failures": [
+          [
+            0,
+            5,
+            9
+          ],
+          [
+            0,
+            6,
+            5
+          ],
+          [
+            0,
+            7,
+            9
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      },
+      {
+        "event": 50,
+        "accepted_failures": [
+          [
+            0,
+            6,
+            14
+          ],
+          [
+            0,
+            8,
+            6
+          ],
+          [
+            0,
+            11,
+            11
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32
+      }
+    ],
+    "inhouse_single": [
+      {
+        "event": 16,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            8
+          ],
+          [
+            0,
+            7,
+            7
+          ],
+          [
+            0,
+            9,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            26,
+            30
+          ],
+          [
+            2,
+            11,
+            16
+          ],
+          [
+            1,
+            25,
+            28
+          ]
+        ]
+      },
+      {
+        "event": 19,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            7
+          ],
+          [
+            0,
+            4,
+            3
+          ],
+          [
+            0,
+            9,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            31,
+            30
+          ],
+          [
+            1,
+            7,
+            18
+          ],
+          [
+            1,
+            24,
+            31
+          ]
+        ]
+      },
+      {
+        "event": 20,
+        "accepted_failures": [
+          [
+            0,
+            14,
+            9
+          ],
+          [
+            0,
+            7,
+            6
+          ],
+          [
+            0,
+            13,
+            12
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            29,
+            32
+          ],
+          [
+            1,
+            10,
+            13
+          ],
+          [
+            1,
+            28,
+            29
+          ]
+        ]
+      },
+      {
+        "event": 23,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            5
+          ],
+          [
+            0,
+            8,
+            5
+          ],
+          [
+            0,
+            9,
+            9
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            26,
+            28
+          ],
+          [
+            1,
+            11,
+            15
+          ],
+          [
+            0,
+            27,
+            29
+          ]
+        ]
+      },
+      {
+        "event": 35,
+        "accepted_failures": [
+          [
+            0,
+            16,
+            11
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            0,
+            8,
+            5
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            32,
+            31
+          ],
+          [
+            1,
+            14,
+            17
+          ],
+          [
+            0,
+            29,
+            30
+          ]
+        ]
+      },
+      {
+        "event": 37,
+        "accepted_failures": [
+          [
+            0,
+            9,
+            7
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            0,
+            8,
+            6
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            27,
+            31
+          ],
+          [
+            0,
+            17,
+            14
+          ],
+          [
+            1,
+            27,
+            28
+          ]
+        ]
+      },
+      {
+        "event": 45,
+        "accepted_failures": [
+          [
+            0,
+            9,
+            6
+          ],
+          [
+            0,
+            7,
+            3
+          ],
+          [
+            0,
+            7,
+            8
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            29,
+            30
+          ],
+          [
+            2,
+            10,
+            14
+          ],
+          [
+            0,
+            27,
+            27
+          ]
+        ]
+      },
+      {
+        "event": 50,
+        "accepted_failures": [
+          [
+            0,
+            7,
+            9
+          ],
+          [
+            0,
+            6,
+            6
+          ],
+          [
+            0,
+            9,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            2,
+            32,
+            32
+          ],
+          [
+            0,
+            14,
+            14
+          ],
+          [
+            2,
+            24,
+            30
+          ]
+        ]
+      }
+    ],
+    "inhouse_expanded_population": [
+      {
+        "event": 16,
+        "accepted_failures": [
+          [
+            0,
+            8,
+            10
+          ],
+          [
+            0,
+            6,
+            4
+          ],
+          [
+            0,
+            7,
+            5
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 19,
+        "accepted_failures": [
+          [
+            0,
+            11,
+            9
+          ],
+          [
+            0,
+            3,
+            6
+          ],
+          [
+            0,
+            7,
+            9
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 20,
+        "accepted_failures": [
+          [
+            0,
+            14,
+            14
+          ],
+          [
+            0,
+            5,
+            9
+          ],
+          [
+            0,
+            8,
+            9
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 23,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            3
+          ],
+          [
+            0,
+            8,
+            6
+          ],
+          [
+            0,
+            9,
+            5
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 35,
+        "accepted_failures": [
+          [
+            0,
+            13,
+            11
+          ],
+          [
+            0,
+            4,
+            1
+          ],
+          [
+            0,
+            9,
+            10
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 37,
+        "accepted_failures": [
+          [
+            0,
+            8,
+            10
+          ],
+          [
+            0,
+            4,
+            6
+          ],
+          [
+            0,
+            4,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 45,
+        "accepted_failures": [
+          [
+            0,
+            8,
+            8
+          ],
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            0,
+            8,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "event": 50,
+        "accepted_failures": [
+          [
+            0,
+            4,
+            8
+          ],
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            0,
+            8,
+            8
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "inhouse_expanded_adaptive": [
+      {
+        "event": 16,
+        "accepted_failures": [
+          [
+            0,
+            9,
+            7
+          ],
+          [
+            0,
+            6,
+            4
+          ],
+          [
+            0,
+            10,
+            8
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            28,
+            31
+          ],
+          [
+            2,
+            25,
+            26
+          ],
+          [
+            1,
+            29,
+            30
+          ]
+        ]
+      },
+      {
+        "event": 19,
+        "accepted_failures": [
+          [
+            0,
+            9,
+            7
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            9,
+            3
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            31,
+            30
+          ],
+          [
+            1,
+            25,
+            29
+          ],
+          [
+            1,
+            29,
+            32
+          ]
+        ]
+      },
+      {
+        "event": 20,
+        "accepted_failures": [
+          [
+            0,
+            13,
+            9
+          ],
+          [
+            0,
+            9,
+            5
+          ],
+          [
+            0,
+            10,
+            4
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            31,
+            32
+          ],
+          [
+            1,
+            26,
+            32
+          ],
+          [
+            2,
+            30,
+            32
+          ]
+        ]
+      },
+      {
+        "event": 23,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            5
+          ],
+          [
+            0,
+            5,
+            5
+          ],
+          [
+            0,
+            7,
+            6
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            28,
+            29
+          ],
+          [
+            1,
+            24,
+            30
+          ],
+          [
+            0,
+            32,
+            31
+          ]
+        ]
+      },
+      {
+        "event": 35,
+        "accepted_failures": [
+          [
+            0,
+            16,
+            11
+          ],
+          [
+            0,
+            5,
+            1
+          ],
+          [
+            0,
+            11,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            1,
+            32,
+            31
+          ],
+          [
+            1,
+            25,
+            25
+          ],
+          [
+            0,
+            31,
+            32
+          ]
+        ]
+      },
+      {
+        "event": 37,
+        "accepted_failures": [
+          [
+            0,
+            10,
+            7
+          ],
+          [
+            0,
+            5,
+            4
+          ],
+          [
+            0,
+            5,
+            7
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            28,
+            32
+          ],
+          [
+            0,
+            24,
+            30
+          ],
+          [
+            1,
+            29,
+            31
+          ]
+        ]
+      },
+      {
+        "event": 45,
+        "accepted_failures": [
+          [
+            0,
+            9,
+            6
+          ],
+          [
+            0,
+            8,
+            2
+          ],
+          [
+            0,
+            9,
+            4
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            0,
+            30,
+            32
+          ],
+          [
+            2,
+            26,
+            32
+          ],
+          [
+            0,
+            28,
+            29
+          ]
+        ]
+      },
+      {
+        "event": 50,
+        "accepted_failures": [
+          [
+            0,
+            7,
+            8
+          ],
+          [
+            0,
+            8,
+            5
+          ],
+          [
+            0,
+            14,
+            6
+          ]
+        ],
+        "unknown": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "expected_per_profile_arm": 32,
+        "triggered": [
+          [
+            2,
+            32,
+            32
+          ],
+          [
+            0,
+            27,
+            31
+          ],
+          [
+            2,
+            27,
+            31
+          ]
+        ]
+      }
+    ]
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "stim": "1.16.0",
+    "ldpc": "2.2.8"
+  },
+  "run_seconds": {
+    "ldpc_only": 77.14,
+    "inhouse_four": 59.36
+  },
+  "information": "Detector vectors from shuffled export and fixed basis circuits only. Adaptive methods share one fixed public nominal newer-layout template catalogue across both layout arms. No per-record labels, true burst information, or actual layout IDs used."
+}

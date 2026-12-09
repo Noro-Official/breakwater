@@ -1,0 +1,12 @@
+{
+  "title": "Breakwater: simulate, measure and mitigate correlated burst errors in quantum error correction",
+  "upload_type": "software",
+  "description": "Breakwater adds physically sourced impact bursts to Stim circuits, finds and fits bursts in recorded detection events, decodes with burst-aware matching, and scores code layouts by burst exposure. It is the software arm of the PACER research program (arXiv:2611.14583).",
+  "creators": [{"name": "Kim, Eric"}],
+  "license": "MIT",
+  "keywords": ["quantum error correction", "correlated errors", "burst errors", "cosmic rays", "stim", "decoding", "lattice surgery", "superconducting qubits"],
+  "related_identifiers": [
+    {"identifier": "arXiv:2611.14583", "relation": "isSupplementTo", "scheme": "arxiv"},
+    {"identifier": "10.5281/zenodo.24046121", "relation": "references", "scheme": "doi"}
+  ]
+}

@@ -1,0 +1,99 @@
+{
+ "protocol": "dur5_confirmatory",
+ "n_events": 4800,
+ "events_sha256": "5c9f887788f462b418e87eef37606bdeed9dec6cef99c5714f8c76bac2c053a1",
+ "tasks": 57600,
+ "failures": [],
+ "valid": true,
+ "decision": "unresolved at 4,800 events",
+ "comparisons": [
+  {
+   "comparison": "shallow - typed_paper",
+   "decoder": "D0",
+   "deployable": true,
+   "primary": true,
+   "comparator_excess": 0.00013894653320312503,
+   "typed_excess": 0.00013169352213541666,
+   "diff": 7.253011067708361e-06,
+   "diff_ci95": [
+    -2.131210850430528e-05,
+    3.5780141024131296e-05
+   ],
+   "ratio": 1.0550749266182606,
+   "ratio_ci95": [
+    0.8536560981667224,
+    1.3032010120568713
+   ],
+   "diff_ci_bonferroni": [
+    -2.8129159210803484e-05,
+    4.2643022058246714e-05
+   ]
+  },
+  {
+   "comparison": "memory - typed_paper",
+   "decoder": "D0",
+   "deployable": true,
+   "primary": false,
+   "comparator_excess": 0.0001228688557942709,
+   "typed_excess": 0.00013169352213541666,
+   "diff": -8.824666341145776e-06,
+   "diff_ci95": [
+    -3.565346805361964e-05,
+    2.108958825118228e-05
+   ],
+   "ratio": 0.932990885215511,
+   "ratio_ci95": [
+    0.7542501979354073,
+    1.1810435214088826
+   ],
+   "diff_ci_bonferroni": [
+    -4.2065255604132476e-05,
+    2.9423185488328523e-05
+   ]
+  },
+  {
+   "comparison": "shallow - typed_paper",
+   "decoder": "F",
+   "deployable": false,
+   "primary": false,
+   "comparator_excess": 9.678649902343755e-05,
+   "typed_excess": 9.233601888020831e-05,
+   "diff": 4.450480143229239e-06,
+   "diff_ci95": [
+    -2.450834772639618e-05,
+    3.32423502911776e-05
+   ],
+   "ratio": 1.0481987440784408,
+   "ratio_ci95": [
+    0.7688855006264103,
+    1.4313770858863644
+   ],
+   "diff_ci_bonferroni": [
+    -3.27318044878939e-05,
+    4.031176400619625e-05
+   ]
+  },
+  {
+   "comparison": "memory - typed_paper",
+   "decoder": "F",
+   "deployable": false,
+   "primary": false,
+   "comparator_excess": 8.216857910156247e-05,
+   "typed_excess": 9.233601888020831e-05,
+   "diff": -1.0167439778645845e-05,
+   "diff_ci95": [
+    -3.796949087076213e-05,
+    1.834169163175346e-05
+   ],
+   "ratio": 0.8898865263853695,
+   "ratio_ci95": [
+    0.6367882818338646,
+    1.2300518786778774
+   ],
+   "diff_ci_bonferroni": [
+    -4.623682473758953e-05,
+    2.709966906515383e-05
+   ]
+  }
+ ]
+}

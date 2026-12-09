@@ -1,0 +1,21 @@
+{
+  "source_commit": "d9d4b5ec19a1372b45a88b132d677397777e5ccc",
+  "hal_commit": "6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f",
+  "code": "[[24, 4, 4]]",
+  "seed_start": 10,
+  "seed_stop_inclusive": 39,
+  "algorithms": ["community", "spectral", "circular", "grid", "spring"],
+  "refinement_radius_pitches": 4,
+  "radius_pitches": [1, 2, 3, 4],
+  "cost_tolerances": [0, 0.02, 0.05, 0.10],
+  "primary": {
+    "radius_pitches": 4,
+    "cost_tolerance": 0.02,
+    "grid": "common per code across the full candidate pool, four steps per pitch",
+    "comparison": "cheapest routed original, best eligible original, best eligible rerouted refinement; one cap anchored to the cheapest routed original",
+    "robustness": "repeat the comparison within each seed using its own cheapest original; summarize selection, refinement and combined-pool improvements by seed and disclose repeat layouts"
+  },
+  "sensitivity": "rescore the full cohort at eight steps per pitch at the primary radius and tolerance",
+  "eligibility": "finite nonnegative HAL complexity, refinement retains placed positions after rerouting; retain all attempted export logs; assign no exposure improvement to the combined pool when no refinement qualifies",
+  "environment": {"PYTHONHASHSEED": "0", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "QT_QPA_PLATFORM": "offscreen"}
+}

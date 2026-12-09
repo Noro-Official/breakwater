@@ -1,0 +1,98 @@
+{
+ "name": "m3_chain3_d9",
+ "frozen": "2026-11-24, before any M3 trajectory was sampled",
+ "question": "Does the typed rule keep its advantage on a second, independently built lattice-surgery operation?",
+ "operation": "pacer_chain_surgery three-patch chain, merge interface 0 then interface 1 (both ZZ), simulator e50dc7a",
+ "d": 9,
+ "schedule": {
+  "pre": 12,
+  "t_merge": 9,
+  "gap": 9,
+  "post": 12
+ },
+ "arms": [
+  "shallow",
+  "typed",
+  "memory",
+  "universal"
+ ],
+ "layouts": {
+  "weak_fraction": 0.3,
+  "typed_w": 5,
+  "shallow_band": 4,
+  "note": "memory rule at 30% of each patch's ancillas (10 Z + 14 X per patch, 72 weak in all); typed and shallow move the memory rule's weak sites out of their band to its next donors, so all three have identical per-type budgets. typed_w = 5 is the paper's band width; shallow_band = round(6 * 9 / 13) = 4 lattice units of either seam, the regime cohort's shallow layout at d = 9."
+ },
+ "events": {
+  "pool_seed": 81001,
+  "n_pool": 60000,
+  "alloc": [
+   1200,
+   720,
+   480
+  ],
+  "strata": "total-dose quantiles 0.95 and 0.80 of the pool, as the frozen campaign"
+ },
+ "shots": 4096,
+ "decoders": [
+  "D0",
+  "F"
+ ],
+ "seed_base": 81002,
+ "quiet": {
+  "shots_per_basis": 1048576,
+  "seed": 81003
+ },
+ "block_events": 4,
+ "analysis": {
+  "bootstrap": {
+   "n_boot": 4000,
+   "seed": 20261125,
+   "within_event": "binomial",
+   "quiet_draws": "Jeffreys, seed 81004"
+  },
+  "endpoint": "any declared output wrong, in the worse of the Z and X bases (PACER's excess-risk estimand, estimands.excess_risk), minus the quiet baseline",
+  "primary": {
+   "comparison": "shallow - typed",
+   "decoder": "D0"
+  },
+  "secondary": [
+   {
+    "comparison": "memory - typed",
+    "decoder": "D0"
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F"
+   },
+   {
+    "comparison": "memory - typed",
+    "decoder": "F"
+   }
+  ],
+  "decision": {
+   "rule": "95% interval of the primary excess-risk difference",
+   "interval_above_zero": "typed advantage present: M4 runs as the fabricate-once study",
+   "interval_below_zero": "typed rule reversed: M4 is replaced by the sensing study",
+   "otherwise": "unresolved: M4 is replaced by the sensing study (no typed advantage shown)"
+  }
+ },
+ "pilot": {
+  "pool_seed": 81101,
+  "n_pool": 6000,
+  "alloc": [
+   8,
+   8,
+   8
+  ],
+  "shots": 4096,
+  "seed_base": 81102,
+  "use": "cost and sanity only; its events are never part of the study"
+ },
+ "amendments": [
+  {
+   "date": "2026-11-24",
+   "before_any_trajectory": true,
+   "change": "endpoint text corrected from 'averaged over the Z and X bases' to 'the worse of the Z and X bases', which is what Breakwater's excess_risk computes and what the CNOT study used; no data existed when this was changed"
+  }
+ ]
+}

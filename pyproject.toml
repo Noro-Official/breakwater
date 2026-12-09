@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "breakwater-qec"
+version = "0.12.0"
+description = "Simulate, detect and mitigate particle-impact burst errors in quantum error correction"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Eric Kim" }]
+requires-python = ">=3.11"
+keywords = ["quantum error correction", "lattice surgery", "correlated errors", "cosmic rays", "stim",
+            "burst errors", "superconducting qubits", "decoding"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Operating System :: OS Independent",
+    "Typing :: Typed",
+]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "networkx>=3"]
+dev = ["breakwater-qec[test,all,docs]", "ruff==0.17.6", "pre-commit>=4", "mypy>=1.10", "build", "twine"]
+plot = ["matplotlib>=3.7"]
+docs = ["mkdocs-material>=9.5"]
+all = ["stim>=1.13", "pymatching>=2.2", "matplotlib>=3.7", "pandas>=2", "pyyaml>=6"]
+open = ["stim>=1.13", "pymatching>=2.2"]
+fast = ["numba>=0.60"]
+# HAL (MIT EQuS) is not on PyPI and PyPI refuses direct-URL dependencies, so it is installed separately:
+#   pip install "hal @ git+https://github.com/EQuS/HAL@6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f"
+# (pinned in research/experiments/hal_rise/constraints.txt). See examples/hal_rise/README.md.
+
+[project.urls]
+Homepage = "https://github.com/Noro-Official/breakwater"
+Repository = "https://github.com/Noro-Official/breakwater"
+Documentation = "https://noro-official.github.io/breakwater/"
+Issues = "https://github.com/Noro-Official/breakwater/issues"
+Changelog = "https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md"
+Paper = "https://arxiv.org/abs/2611.14583"
+
+[project.scripts]
+breakwater = "breakwater_qec.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+breakwater_qec = ["protocols/*.json", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["research", "benchmarks/byod", "*.ipynb", "*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# E501: the formatter wraps code; long strings and URLs stay. E741: physics names (l, I) are deliberate; B905: zip(strict=) adoption is tracked separately.
+ignore = ["E501", "E741", "B905", "E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*" = ["E402"]
+"tests/*" = ["B011"]

@@ -1,0 +1,16 @@
+Breakwater: run all pending simulations on this PC
+==================================================
+
+1. Open "Miniforge Prompt" from the Start menu.
+2. Run these three lines (the first two only the first time):
+
+     conda create -y -n bw python=3.12
+     conda activate bw && pip install numpy scipy stim pymatching pyyaml networkx matplotlib
+     cd %USERPROFILE%\pacer_m1_vm\breakwater_m3 && python run_all.py
+
+Leave the window open. It uses all cores but one (add --workers N to change that).
+Closing it or restarting the PC is fine: run the last line again and it continues where it stopped.
+Progress is in runs\run_all.log. Keep the PC from sleeping while it runs.
+
+Rough size: M3 about 17 CPU-hours, the open-model study and benchmark about 10 more,
+then M4 (about 70 CPU-hours if M3 unlocks the fabricate-once form, less for sensing).

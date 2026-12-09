@@ -1,0 +1,431 @@
+[
+ {
+  "config": "cnot_d5_central",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map footprint = 1",
+  "pairing": "central burst against PACER's nominal cell (d = 9)",
+  "open": [
+   0.0013671874999999986,
+   [
+    -5.299886067708349e-05,
+    0.002557351777961457
+   ]
+  ],
+  "pacer": [
+   0.00038055419921874997,
+   [
+    0.00016586068758950295,
+    0.0008726854102964624
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d5_central",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map footprint = 1",
+  "pairing": "central burst against PACER's nominal cell (d = 9)",
+  "open": [
+   0.00022379557291666782,
+   [
+    -0.0008180745442708312,
+    0.0013387044270833336
+   ]
+  ],
+  "pacer": [
+   0.00021956380208333344,
+   [
+    4.457887976509011e-05,
+    0.0005119948539515871
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d5_central",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map footprint = 1",
+  "pairing": "central burst against PACER's nominal cell (d = 9)",
+  "open": [
+   -0.0041544596354166664,
+   [
+    -0.005847638618301113,
+    -0.0029336547851562538
+   ]
+  ],
+  "pacer": [
+   -0.0003374023437499999,
+   [
+    -0.0005329650444896068,
+    -0.00014142004417866275
+   ]
+  ],
+  "verdict": "agree"
+ },
+ {
+  "config": "cnot_d7_central",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map distance = 9",
+  "pairing": "the nearest distance both models cover (open d = 7, PACER d = 9)",
+  "open": [
+   -0.0001464843749999986,
+   [
+    -0.0015319824218750014,
+    0.0014038241736505908
+   ]
+  ],
+  "pacer": [
+   0.0004212723528628211,
+   [
+    0.0002909971869342262,
+    0.0005720518551766074
+   ]
+  ],
+  "verdict": "opposite point, one unresolved"
+ },
+ {
+  "config": "cnot_d7_central",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map distance = 9",
+  "pairing": "the nearest distance both models cover (open d = 7, PACER d = 9)",
+  "open": [
+   0.0003601074218749986,
+   [
+    -0.00115966796875,
+    0.0018249511718749988
+   ]
+  ],
+  "pacer": [
+   0.00017494314488854896,
+   [
+    0.00012186667614987183,
+    0.00026572462054789633
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d7_central",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map distance = 9",
+  "pairing": "the nearest distance both models cover (open d = 7, PACER d = 9)",
+  "open": [
+   -0.0014831542968750042,
+   [
+    -0.0028259277343749972,
+    6.103515624999696e-06
+   ]
+  ],
+  "pacer": null,
+  "verdict": "no PACER value"
+ },
+ {
+  "config": "cnot_d5_short_footprint",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map footprint = 0.7",
+  "pairing": "half the central footprint against PACER's 0.7x",
+  "open": [
+   -0.00023564453125000245,
+   [
+    -0.0012695312500000007,
+    0.0006917317708333323
+   ]
+  ],
+  "pacer": [
+   0.0013535359700520833,
+   [
+    0.0005624125292533747,
+    0.002302354308142122
+   ]
+  ],
+  "verdict": "opposite point, one unresolved"
+ },
+ {
+  "config": "cnot_d5_short_footprint",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map footprint = 0.7",
+  "pairing": "half the central footprint against PACER's 0.7x",
+  "open": [
+   -0.00021158854166666505,
+   [
+    -0.0011625186464414552,
+    0.0006796264648437499
+   ]
+  ],
+  "pacer": [
+   0.0007568562825520832,
+   [
+    0.00030638427547877026,
+    0.0013054139301605897
+   ]
+  ],
+  "verdict": "opposite point, one unresolved"
+ },
+ {
+  "config": "cnot_d5_short_footprint",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map footprint = 0.7",
+  "pairing": "half the central footprint against PACER's 0.7x",
+  "open": [
+   -0.000597786458333336,
+   [
+    -0.0021221596324085224,
+    0.0002564493815104156
+   ]
+  ],
+  "pacer": [
+   -0.0003857421874999999,
+   [
+    -0.0005598752263293547,
+    -0.00020578026301143883
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d5_long_footprint",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map footprint = 2",
+  "pairing": "twice the central footprint against PACER's 2x",
+  "open": [
+   0.004390462239583337,
+   [
+    0.002229817708333345,
+    0.007621358235677091
+   ]
+  ],
+  "pacer": [
+   1.920572916666672e-05,
+   [
+    -0.00017372080030653476,
+    0.00021882509249144855
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d5_long_footprint",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map footprint = 2",
+  "pairing": "twice the central footprint against PACER's 2x",
+  "open": [
+   0.0023681640624999972,
+   [
+    0.00048411317964379056,
+    0.0038763356664775752
+   ]
+  ],
+  "pacer": [
+   4.182942708333328e-05,
+   [
+    -0.00015408081465165897,
+    0.00022877514912547913
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "cnot_d5_long_footprint",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map footprint = 2",
+  "pairing": "twice the central footprint against PACER's 2x",
+  "open": [
+   -0.01997884114583334,
+   [
+    -0.02426798502604167,
+    -0.017264709472656247
+   ]
+  ],
+  "pacer": [
+   -0.0003474934895833332,
+   [
+    -0.0005380892291852353,
+    -0.0001612676957129945
+   ]
+  ],
+  "verdict": "agree"
+ },
+ {
+  "config": "cnot_d5_no_reports",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map report_scale = 0",
+  "pairing": "no report errors in either model",
+  "open": [
+   0.0002929687499999972,
+   [
+    -0.0009114583333333303,
+    0.001385479485699276
+   ]
+  ],
+  "pacer": [
+   0.00013313802083333342,
+   [
+    -5.946883850307351e-05,
+    0.0003298830371379409
+   ]
+  ],
+  "verdict": "unresolved in both"
+ },
+ {
+  "config": "cnot_d5_no_reports",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map report_scale = 0",
+  "pairing": "no report errors in either model",
+  "open": [
+   0.0002278645833333308,
+   [
+    -0.000882975260416665,
+    0.0013020833333333322
+   ]
+  ],
+  "pacer": [
+   9.960937499999998e-05,
+   [
+    -8.617186456395011e-05,
+    0.00028502854432590477
+   ]
+  ],
+  "verdict": "unresolved in both"
+ },
+ {
+  "config": "cnot_d5_no_reports",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map report_scale = 0",
+  "pairing": "no report errors in either model",
+  "open": [
+   -0.0012858072916666664,
+   [
+    -0.0023966471354166657,
+    -0.00025227864583333287
+   ]
+  ],
+  "pacer": [
+   -0.00020377604166666678,
+   [
+    -0.0003891723963954683,
+    -2.3201679056119122e-05
+   ]
+  ],
+  "verdict": "agree"
+ },
+ {
+  "config": "cnot_d5_short_burst",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "map duration_cap = 10",
+  "pairing": "a burst cut at 10 rounds in both",
+  "open": [
+   0.0002197265625000014,
+   [
+    -0.0007853190104166671,
+    0.0012045288085937513
+   ]
+  ],
+  "pacer": [
+   6.250000000000006e-05,
+   [
+    -9.805793793844375e-05,
+    0.0002290814019255885
+   ]
+  ],
+  "verdict": "unresolved in both"
+ },
+ {
+  "config": "cnot_d5_short_burst",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "map duration_cap = 10",
+  "pairing": "a burst cut at 10 rounds in both",
+  "open": [
+   0.00017496744791666366,
+   [
+    -0.0008301798502604143,
+    0.0010213216145833343
+   ]
+  ],
+  "pacer": [
+   2.571614583333343e-05,
+   [
+    -0.00013014740761478136,
+    0.0001746470987309719
+   ]
+  ],
+  "verdict": "unresolved in both"
+ },
+ {
+  "config": "cnot_d5_short_burst",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "map duration_cap = 10",
+  "pairing": "a burst cut at 10 rounds in both",
+  "open": [
+   -0.0017211914062499993,
+   [
+    -0.002686487249589726,
+    -0.0006510416666666678
+   ]
+  ],
+  "pacer": [
+   -0.00015380859374999992,
+   [
+    -0.0002895006029569746,
+    4.161455981729134e-05
+   ]
+  ],
+  "verdict": "same direction, one unresolved"
+ },
+ {
+  "config": "parity3_d5_central",
+  "comparison": "shallow vs typed, D0",
+  "pacer_source": "M3 result",
+  "pairing": "three-patch parity measurement against PACER's three-patch chain (M3, d = 9)",
+  "open": [
+   0.008540852864583334,
+   [
+    0.006563110351562499,
+    0.010591837565104175
+   ]
+  ],
+  "pacer": [
+   0.0015138854980468754,
+   [
+    0.0011353329640267455,
+    0.001963964512426597
+   ]
+  ],
+  "verdict": "agree"
+ },
+ {
+  "config": "parity3_d5_central",
+  "comparison": "shallow vs typed, F (oracle)",
+  "pacer_source": "M3 result",
+  "pairing": "three-patch parity measurement against PACER's three-patch chain (M3, d = 9)",
+  "open": [
+   0.001973470052083332,
+   [
+    0.000817871093750002,
+    0.003165690104166667
+   ]
+  ],
+  "pacer": [
+   0.000865081787109375,
+   [
+    0.0006393657973413087,
+    0.001126419189984191
+   ]
+  ],
+  "verdict": "agree"
+ },
+ {
+  "config": "parity3_d5_central",
+  "comparison": "universal vs typed, D0",
+  "pacer_source": "M3 result",
+  "pairing": "three-patch parity measurement against PACER's three-patch chain (M3, d = 9)",
+  "open": [
+   -0.0021036783854166685,
+   [
+    -0.003332722981770832,
+    -0.000878906250000002
+   ]
+  ],
+  "pacer": null,
+  "verdict": "no PACER value"
+ }
+]

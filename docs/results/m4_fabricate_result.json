@@ -1,0 +1,148 @@
+{
+ "protocol": "m4_fabricate_once_chain3_d9",
+ "valid": true,
+ "failures": [],
+ "comparisons": [
+  {
+   "program": "m3",
+   "comparison": "typed - shallow",
+   "typed": 0.0013320185343424478,
+   "alternative": 0.0025706456502278645,
+   "diff": -0.0012386271158854167,
+   "diff_ci_adjusted": [
+    -0.0018810780637581646,
+    -0.0007037609585138112
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "m3",
+   "comparison": "typed - memory",
+   "typed": 0.0013320185343424478,
+   "alternative": 0.004471117655436198,
+   "diff": -0.00313909912109375,
+   "diff_ci_adjusted": [
+    -0.004236222812910027,
+    -0.0022170198680337844
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "reversed",
+   "comparison": "typed - shallow",
+   "typed": 0.0013208821614583335,
+   "alternative": 0.0026727701822916667,
+   "diff": -0.0013518880208333332,
+   "diff_ci_adjusted": [
+    -0.0020788717774448146,
+    -0.0007543280895417813
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "reversed",
+   "comparison": "typed - memory",
+   "typed": 0.0013208821614583335,
+   "alternative": 0.0039437866210937506,
+   "diff": -0.002622904459635417,
+   "diff_ci_adjusted": [
+    -0.003558337381209327,
+    -0.0018262043578715283
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "back_to_back",
+   "comparison": "typed - shallow",
+   "typed": 0.0012396697998046874,
+   "alternative": 0.002613469441731771,
+   "diff": -0.0013737996419270837,
+   "diff_ci_adjusted": [
+    -0.002083210829377081,
+    -0.0008156336257198639
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "back_to_back",
+   "comparison": "typed - memory",
+   "typed": 0.0012396697998046874,
+   "alternative": 0.004546574910481771,
+   "diff": -0.0033069051106770836,
+   "diff_ci_adjusted": [
+    -0.0044108928447878955,
+    -0.002395679113103694
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "long_merges",
+   "comparison": "typed - shallow",
+   "typed": 0.0012280527750651044,
+   "alternative": 0.001749699910481771,
+   "diff": -0.0005216471354166667,
+   "diff_ci_adjusted": [
+    -0.0010006279158190502,
+    -0.00015101944975468893
+   ],
+   "passes": true,
+   "how": "typed lower"
+  },
+  {
+   "program": "long_merges",
+   "comparison": "typed - memory",
+   "typed": 0.0012280527750651044,
+   "alternative": 0.0023233489990234376,
+   "diff": -0.0010952962239583332,
+   "diff_ci_adjusted": [
+    -0.001981313204074296,
+    -0.0004624995002514263
+   ],
+   "passes": true,
+   "how": "typed lower"
+  }
+ ],
+ "retained_universal_benefit": [
+  {
+   "program": "m3",
+   "share": 0.8001586906465866,
+   "ci_adjusted": [
+    0.727615682914265,
+    0.8540773971217736
+   ]
+  },
+  {
+   "program": "reversed",
+   "share": 0.774100382483803,
+   "ci_adjusted": [
+    0.6805759733188548,
+    0.8390922452543457
+   ]
+  },
+  {
+   "program": "back_to_back",
+   "share": 0.8161327575818438,
+   "ci_adjusted": [
+    0.7468675161838979,
+    0.8667178557217813
+   ]
+  },
+  {
+   "program": "long_merges",
+   "share": 0.578359331356624,
+   "ci_adjusted": [
+    0.36652946785239215,
+    0.7242746019921779
+   ]
+  }
+ ],
+ "level": 0.99375,
+ "certificate": "passes",
+ "conditional_on": "programs outside the suite, other distances, other burst physics, and whether PACER's gap and trapping parameters match a real junction and ground-plane design (that correspondence is an open input)"
+}

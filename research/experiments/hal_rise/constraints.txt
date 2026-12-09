@@ -1,0 +1,3 @@
+# HAL pins qLDPC==0.0.28, which subclasses numpy.typing.NDArray; that fails on numpy >= 2.4 where NDArray is
+# a type alias. HAL's own CI (September 2025) ran against the numpy of that time, so pin it here.
+numpy==2.2.6

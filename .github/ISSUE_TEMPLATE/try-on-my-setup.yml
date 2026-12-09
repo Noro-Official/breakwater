@@ -1,0 +1,28 @@
+name: Try it on my setup
+description: Ask for help applying Breakwater to your own circuit, layout, decoder or data.
+title: "[setup] "
+labels: ["user-setup"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us what you work with and what you want to know. We will help you get a first result and
+        turn it into a reproducible notebook. Please share only public or shareable material.
+  - type: dropdown
+    id: role
+    attributes:
+      label: What do you work on?
+      options: [Decoders, New QEC codes, Experiments / hardware data, Hardware architecture / layouts, Lattice surgery / compilation, Other]
+    validations: {required: true}
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your setup
+      description: Circuit generator, code, layout tool, decoder, or dataset you use.
+    validations: {required: true}
+  - type: textarea
+    id: question
+    attributes:
+      label: The question you want answered
+      description: For example "how much does a 2 mm burst hurt my d=7 circuit?" or "can I find bursts in this data?"
+    validations: {required: true}

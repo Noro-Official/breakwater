@@ -1,0 +1,23 @@
+{
+ "name": "m4_sensing_chain3_d9",
+ "frozen": "2026-11-24, before M3 or M4 sampled any trajectory",
+ "runs_if": "M3 decision is 'typed rule reversed' or 'unresolved' (protocols/m3_chain3_d9.json)",
+ "question": "How accurately must an impact be localised for an event-informed decoder to keep the oracle decoder's gain on the chain?",
+ "method": "M3's events, layouts and trajectories are reused unchanged. Per event, an estimated impact position is drawn as the true position plus isotropic Gaussian error of standard deviation sigma (energy and onset taken as known); the decoder is F built from the burst channels of the estimated event. The trajectories are identical to M3's (same seeds), so each estimate is compared with D0 and the oracle F on the same shots.",
+ "sigma_mm": [0.5, 1.15, 2.3, 4.6],
+ "sigma_note": "0.5 mm, one qubit pitch (1.15 mm), two and four pitches",
+ "estimate_seed": 83001,
+ "arms": ["typed", "memory"],
+ "events": "the M3 event bank (no new events)",
+ "shots": 4096,
+ "decoders": ["D0", "F", "Fest_0.5", "Fest_1.15", "Fest_2.3", "Fest_4.6"],
+ "analysis": {
+   "bootstrap": {"n_boot": 4000, "seed": 20261127, "within_event": "binomial"},
+   "endpoint": "as M3",
+   "reported": "for each layout and sigma, the share of the oracle gain retained, (D0 - Fest) / (D0 - F), with 95% intervals; and the largest sigma whose retained share has its lower end above 0.5",
+   "decides": "nothing about protection layouts; it sets the localisation requirement a witness would have to meet",
+   "says_nothing_about": "whether any witness can meet the requirement: witness value stays unidentified until the spatial-response input (the EQuS question) exists"
+ },
+ "external_inputs": {"EQuS": "none received; the spatial response of nearby protected qubits is not modelled beyond PACER's bridge"},
+ "budget_estimate": "2,400 events x 2 arms x 2 bases = 9,600 tasks, each decoding the same shots with six decoders"
+}

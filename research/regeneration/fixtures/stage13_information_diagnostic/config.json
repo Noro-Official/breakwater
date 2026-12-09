@@ -1,0 +1,75 @@
+{
+  "seed": 2026111603,
+  "records": 8192,
+  "rounds": 256,
+  "round_us": 1.1,
+  "event_probability": 0.5,
+  "event_energies_ev": [
+    50.0,
+    150.0,
+    450.0
+  ],
+  "event_onsets_us": [
+    22.0,
+    44.0,
+    66.0
+  ],
+  "hotspots_xy": [
+    [
+      1.0,
+      3.0
+    ],
+    [
+      5.0,
+      3.0
+    ]
+  ],
+  "witness_xy": [
+    [
+      1.0,
+      3.0
+    ],
+    [
+      5.0,
+      3.0
+    ],
+    [
+      3.0,
+      1.0
+    ],
+    [
+      3.0,
+      5.0
+    ],
+    [
+      3.0,
+      3.0
+    ]
+  ],
+  "spatial_sigma": 1.6,
+  "data_energy_fraction": 0.02,
+  "data_baseline_t1_us": 1000.0,
+  "measurement_flip": 0.002,
+  "recovery_us": 6000.0,
+  "recombination_per_us": 70.0,
+  "sensor_baseline_t1_us": 50.0,
+  "sensor_frequency_ghz": 4.534,
+  "sensor_excited_as_ground": 0.0002,
+  "sensor_ground_as_excited": 0.0002,
+  "sensor_cycle_us": 15.3,
+  "sensor_probe_us": 3.0,
+  "witness_counts": [
+    1,
+    2,
+    5
+  ],
+  "latency_us": [
+    0.0,
+    30.0,
+    100.0,
+    1000.0
+  ],
+  "bootstrap_replicates": 10000,
+  "batch_records": 128,
+  "off_grid": false
+}

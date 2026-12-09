@@ -1,0 +1,31 @@
+{
+ "name": "m4_fabricate_once_chain3_d9",
+ "frozen": "2026-11-24, before M3 or M4 sampled any trajectory",
+ "runs_if": "M3 decision is 'typed advantage present' (protocols/m3_chain3_d9.json)",
+ "question": "Fabricated once, does the typed layout stay at least as good as each budget-matched alternative across a suite of programs on the same chip, including programs it was not chosen for?",
+ "chip": "the M3 three-patch chain at d = 9; one protection pattern per layout, fixed across programs",
+ "programs": ["m3", "reversed", "back_to_back", "long_merges"],
+ "program_definitions": "breakwater_qec.chain_campaign.PROGRAMS: m3 = interface 0, gap of t_merge, interface 1; reversed = interface 1 first; back_to_back = one split round between merges; long_merges = merges of 2d rounds",
+ "d": 9,
+ "schedule": {"pre": 12, "t_merge": 9, "gap": 9, "post": 12},
+ "arms": ["shallow", "typed", "memory", "universal"],
+ "layouts": {"weak_fraction": 0.30, "typed_w": 5, "shallow_band": 4, "note": "identical to M3; the typed pattern is the M3 pattern, chosen before any of these programs was simulated"},
+ "events": {"pool_seed": 82001, "n_pool": 60000, "alloc": [600, 360, 240], "strata": "as M3; one fresh event bank shared by all programs (common random numbers across programs too)"},
+ "shots": 4096,
+ "decoders": ["D0"],
+ "seed_base": 82002,
+ "quiet": {"shots_per_basis": 1048576, "seed": 82003},
+ "block_events": 4,
+ "analysis": {
+   "bootstrap": {"n_boot": 4000, "seed": 20261126, "within_event": "binomial", "quiet_draws": "Jeffreys, seed 82004"},
+   "endpoint": "any declared output wrong, worse of the Z and X bases, minus the quiet baseline (as M3)",
+   "comparisons": "for every program: typed - shallow and typed - memory under D0; 8 comparisons, Bonferroni-adjusted 95% intervals",
+   "certificate": {
+     "passes_if": "every adjusted interval of (typed - alternative) has its upper end below zero, or its upper end below 10% of the alternative's excess risk (a non-inferiority margin)",
+     "reported_also": "for every program, the share of universal protection's benefit over memory that typed retains, (memory - typed) / (memory - universal), with its adjusted interval",
+     "says_nothing_about": "programs outside the suite, other distances, other burst physics, and whether PACER's gap and trapping parameters match a real junction and ground-plane design (that correspondence is an open input)"
+   }
+ },
+ "external_inputs": {"EQuS": "none received; the certificate is conditional on PACER's protection parameters, and the decision report states so"},
+ "budget_estimate": "1,200 events x 4 programs x 4 arms x 2 bases = 38,400 tasks; at the M3 pilot's measured seconds per task on the chosen machine"
+}

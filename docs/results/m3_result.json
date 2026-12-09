@@ -1,0 +1,219 @@
+{
+ "protocol": "m3_chain3_d9",
+ "n_events": 2400,
+ "events_sha256": "a7ef9c52455ba417bedb1463040d0ea1c3e10d467db92d9a4648d0d5d890d3ce",
+ "quiet": {
+  "Z": {
+   "fails": 378,
+   "shots": 1048576
+  },
+  "X": {
+   "fails": 490,
+   "shots": 1048576
+  }
+ },
+ "seconds_per_task": {
+  "shallow": 4.333134379562498,
+  "typed": 4.295326331083349,
+  "memory": 4.294852663020829,
+  "universal": 4.150485014395837
+ },
+ "failures": [],
+ "valid": true,
+ "decoder_comparisons": [
+  {
+   "arm": "shallow",
+   "comparison": "D0 - F",
+   "diff": 0.0011879170735677085,
+   "diff_ci95": [
+    0.0010201120742282194,
+    0.0013787449540955655
+   ],
+   "resampling": "paired",
+   "deployable": false
+  },
+  {
+   "arm": "typed",
+   "comparison": "D0 - F",
+   "diff": 0.0005391133626302081,
+   "diff_ci95": [
+    0.00048717072033518423,
+    0.0005948997171474522
+   ],
+   "resampling": "paired",
+   "deployable": false
+  },
+  {
+   "arm": "memory",
+   "comparison": "D0 - F",
+   "diff": 0.0010347493489583333,
+   "diff_ci95": [
+    0.0009266014218256304,
+    0.0011538936718872485
+   ],
+   "resampling": "paired",
+   "deployable": false
+  },
+  {
+   "arm": "universal",
+   "comparison": "D0 - F",
+   "diff": 0.0001808268229166667,
+   "diff_ci95": [
+    0.00016484640465547144,
+    0.0001974471886555138
+   ],
+   "resampling": "paired",
+   "deployable": false
+  }
+ ],
+ "decision": "typed advantage present: M4 runs as the fabricate-once study",
+ "typed_advantage_present": true,
+ "comparisons": [
+  {
+   "comparison": "shallow - typed",
+   "decoder": "D0",
+   "deployable": true,
+   "primary": true,
+   "comparator_excess": 0.0027543487548828127,
+   "reference_excess": 0.0012404632568359373,
+   "diff": 0.0015138854980468754,
+   "diff_ci95": [
+    0.0011353329640267455,
+    0.001963964512426597
+   ],
+   "ratio": 2.22041945999139,
+   "ratio_ci95": [
+    1.888678835945899,
+    2.6107169980871427
+   ],
+   "diff_ci_bonferroni": [
+    0.001036954570387629,
+    0.002066146646980801
+   ]
+  },
+  {
+   "comparison": "memory - typed",
+   "decoder": "D0",
+   "deployable": true,
+   "primary": false,
+   "comparator_excess": 0.003867955525716146,
+   "reference_excess": 0.0012404632568359373,
+   "diff": 0.002627492268880209,
+   "diff_ci95": [
+    0.002193258001839064,
+    0.0030903586896026416
+   ],
+   "ratio": 3.118154048014434,
+   "ratio_ci95": [
+    2.7248631010428057,
+    3.564233361755351
+   ],
+   "diff_ci_bonferroni": [
+    0.0021066930862416854,
+    0.0032043557271785937
+   ]
+  },
+  {
+   "comparison": "shallow - typed",
+   "decoder": "F",
+   "deployable": false,
+   "primary": false,
+   "comparator_excess": 0.0015664316813151042,
+   "reference_excess": 0.0007013498942057292,
+   "diff": 0.000865081787109375,
+   "diff_ci95": [
+    0.0006393657973413087,
+    0.001126419189984191
+   ],
+   "ratio": 2.233452509590909,
+   "ratio_ci95": [
+    1.8925286773801335,
+    2.6357741893423703
+   ],
+   "diff_ci_bonferroni": [
+    0.0005924605051366471,
+    0.0011950148712070563
+   ]
+  },
+  {
+   "comparison": "memory - typed",
+   "decoder": "F",
+   "deployable": false,
+   "primary": false,
+   "comparator_excess": 0.002833206176757813,
+   "reference_excess": 0.0007013498942057292,
+   "diff": 0.002131856282552084,
+   "diff_ci95": [
+    0.001791601911676491,
+    0.0024981418160312284
+   ],
+   "ratio": 4.039647257616523,
+   "ratio_ci95": [
+    3.4799668084317052,
+    4.691030949943801
+   ],
+   "diff_ci_bonferroni": [
+    0.0017076985404199199,
+    0.0025976758180903787
+   ]
+  }
+ ],
+ "arms": {
+  "shallow|D0": {
+   "excess": 0.0027543487548828127,
+   "ci95": [
+    0.0023736577553133235,
+    0.003198287071533926
+   ]
+  },
+  "shallow|F": {
+   "excess": 0.0015664316813151042,
+   "ci95": [
+    0.0013406317199869079,
+    0.0018276665734360926
+   ]
+  },
+  "typed|D0": {
+   "excess": 0.0012404632568359373,
+   "ci95": [
+    0.0011486907663410017,
+    0.001338714366081783
+   ]
+  },
+  "typed|F": {
+   "excess": 0.0007013498942057292,
+   "ci95": [
+    0.000638636018396301,
+    0.0007630222923799637
+   ]
+  },
+  "memory|D0": {
+   "excess": 0.003867955525716146,
+   "ci95": [
+    0.0034444015442794858,
+    0.004322452038528511
+   ]
+  },
+  "memory|F": {
+   "excess": 0.002833206176757813,
+   "ci95": [
+    0.002501386305505395,
+    0.003194566689303984
+   ]
+  },
+  "universal|D0": {
+   "excess": 0.0005075632731119792,
+   "ci95": [
+    0.0004533035885986212,
+    0.0005607325278537429
+   ]
+  },
+  "universal|F": {
+   "excess": 0.00032673645019531245,
+   "ci95": [
+    0.00027239806180576773,
+    0.00037716117183925045
+   ]
+  }
+ }
+}

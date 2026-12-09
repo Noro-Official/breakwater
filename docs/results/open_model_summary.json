@@ -1,0 +1,1730 @@
+{
+ "cnot_d5_central": {
+  "config": {
+   "name": "cnot_d5_central",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7927803145833461,
+   "shallow": 0.7923376510416688,
+   "none": 0.7991060420832847,
+   "universal": 0.7825966510416454
+  },
+  "excess": {
+   "typed|D0": 0.012370436197916664,
+   "typed|F": 0.007731764322916664,
+   "shallow|D0": 0.013737623697916663,
+   "shallow|F": 0.007955559895833332,
+   "none|D0": 0.020866529947916667,
+   "none|F": 0.010173170572916664,
+   "universal|D0": 0.008215976562499998,
+   "universal|F": 0.0065843033854166635
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.0013671874999999986,
+    "diff_ci95": [
+     -5.299886067708349e-05,
+     0.002557351777961457
+    ],
+    "ratio": 1.1105205570867622,
+    "ratio_ci95": [
+     0.9959012773739233,
+     1.2085515502605646
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.008496093750000003,
+    "diff_ci95": [
+     0.005369798646644198,
+     0.01068532307942708
+    ],
+    "ratio": 1.6868063190391662,
+    "ratio_ci95": [
+     1.4243657969038497,
+     1.83478402962037
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0041544596354166664,
+    "diff_ci95": [
+     0.0029336547851562538,
+     0.005847638618301113
+    ],
+    "ratio": 1.5056562179569468,
+    "ratio_ci95": [
+     1.2968865112325147,
+     1.8065611439745368
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.00022379557291666782,
+    "diff_ci95": [
+     -0.0008180745442708312,
+     0.0013387044270833336
+    ],
+    "ratio": 1.0289449553258299,
+    "ratio_ci95": [
+     0.8994599114666498,
+     1.1848476796909984
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.004638671875,
+   "diff_ci95": [
+    0.00384928385416667,
+    0.005851338704427087
+   ]
+  }
+ },
+ "cnot_d5_long_burst": {
+  "config": {
+   "name": "cnot_d5_long_burst",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 20.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 20.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.8017488770833704,
+   "shallow": 0.8094835422916693,
+   "none": 0.818844256666667,
+   "universal": 0.780182151666717
+  },
+  "excess": {
+   "typed|D0": 0.04327050130208333,
+   "typed|F": 0.025497063802083334,
+   "shallow|D0": 0.04791731119791667,
+   "shallow|F": 0.027446119791666664,
+   "none|D0": 0.07185936848958334,
+   "none|F": 0.034119296874999996,
+   "universal|D0": 0.026469557291666664,
+   "universal|F": 0.02117577473958333
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.00464680989583334,
+    "diff_ci95": [
+     0.0015706380208333343,
+     0.007872888456938395
+    ],
+    "ratio": 1.1073897864827744,
+    "ratio_ci95": [
+     1.0355868675188835,
+     1.1860354153316524
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.028588867187500006,
+    "diff_ci95": [
+     0.02301411946614583,
+     0.03464864095052084
+    ],
+    "ratio": 1.6607010856637232,
+    "ratio_ci95": [
+     1.5382821052142928,
+     1.7916488447806618
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.01680094401041667,
+    "diff_ci95": [
+     0.013097839355468759,
+     0.02089040120442709
+    ],
+    "ratio": 1.6347270498440132,
+    "ratio_ci95": [
+     1.441527768946032,
+     1.9056918322999608
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.00194905598958333,
+    "diff_ci95": [
+     0.00034576416015624816,
+     0.0035115559895833315
+    ],
+    "ratio": 1.0764423701769172,
+    "ratio_ci95": [
+     1.0134514022976164,
+     1.1458475420908114
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.0177734375,
+   "diff_ci95": [
+    0.014762369791666667,
+    0.020947367350260412
+   ]
+  }
+ },
+ "cnot_d5_long_footprint": {
+  "config": {
+   "name": "cnot_d5_long_footprint",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 4.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 4.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.81213706812498,
+   "shallow": 0.8138879672916839,
+   "none": 0.8277201037500087,
+   "universal": 0.783727771874995
+  },
+  "excess": {
+   "typed|D0": 0.04575666666666667,
+   "typed|F": 0.024125807291666666,
+   "shallow|D0": 0.050147128906250005,
+   "shallow|F": 0.026493971354166663,
+   "none|D0": 0.074841953125,
+   "none|F": 0.03103905598958333,
+   "universal|D0": 0.02577782552083333,
+   "universal|F": 0.019902174479166663
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.004390462239583337,
+    "diff_ci95": [
+     0.002229817708333345,
+     0.007621358235677091
+    ],
+    "ratio": 1.0959524056148466,
+    "ratio_ci95": [
+     1.0463427632253977,
+     1.1661321518629055
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.02908528645833333,
+    "diff_ci95": [
+     0.02216530593505561,
+     0.03352121988932292
+    ],
+    "ratio": 1.6356513395133678,
+    "ratio_ci95": [
+     1.4780136264685408,
+     1.7074109184128556
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.01997884114583334,
+    "diff_ci95": [
+     0.017264709472656247,
+     0.02426798502604167
+    ],
+    "ratio": 1.7750398158947378,
+    "ratio_ci95": [
+     1.594577978531478,
+     2.0345166332181743
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.0023681640624999972,
+    "diff_ci95": [
+     0.00048411317964379056,
+     0.0038763356664775752
+    ],
+    "ratio": 1.0981589562525433,
+    "ratio_ci95": [
+     1.0194203372231834,
+     1.1569978817517619
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.021630859375000002,
+   "diff_ci95": [
+    0.019230041503906246,
+    0.024967651367187493
+   ]
+  }
+ },
+ "cnot_d5_no_reports": {
+  "config": {
+   "name": "cnot_d5_no_reports",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.0,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.0,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7857829316666236,
+   "shallow": 0.7880597964583445,
+   "none": 0.7887294614583539,
+   "universal": 0.7796521845833126
+  },
+  "excess": {
+   "typed|D0": 0.0055422786458333324,
+   "typed|F": 0.004842408854166667,
+   "shallow|D0": 0.00583524739583333,
+   "shallow|F": 0.005070273437499998,
+   "none|D0": 0.005754225260416666,
+   "none|F": 0.004525026041666665,
+   "universal|D0": 0.004256471354166666,
+   "universal|F": 0.004142539062499999
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.0002929687499999972,
+    "diff_ci95": [
+     -0.0009114583333333303,
+     0.001385479485699276
+    ],
+    "ratio": 1.0528607038226507,
+    "ratio_ci95": [
+     0.8546176334257948,
+     1.274996237391844
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.0002119466145833332,
+    "diff_ci95": [
+     -0.0008422851562499973,
+     0.0016730565527969124
+    ],
+    "ratio": 1.0382417825099202,
+    "ratio_ci95": [
+     0.8689607647611066,
+     1.3377899818518324
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0012858072916666664,
+    "diff_ci95": [
+     0.00025227864583333287,
+     0.0023966471354166657
+    ],
+    "ratio": 1.3020829190846046,
+    "ratio_ci95": [
+     1.0511841669062716,
+     1.6439878213400168
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.0002278645833333308,
+    "diff_ci95": [
+     -0.000882975260416665,
+     0.0013020833333333322
+    ],
+    "ratio": 1.0470560397099191,
+    "ratio_ci95": [
+     0.8438623446907887,
+     1.2945928316739714
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.000699869791666665,
+   "diff_ci95": [
+    0.00044759114583333565,
+    0.00103352864583333
+   ]
+  }
+ },
+ "cnot_d5_phase_errors": {
+  "config": {
+   "name": "cnot_d5_phase_errors",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.2
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.2,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.8631958745833572,
+   "shallow": 0.8643058049999998,
+   "none": 0.8732997085416742,
+   "universal": 0.8508826035416632
+  },
+  "excess": {
+   "typed|D0": 0.16027896484374998,
+   "typed|F": 0.13757388671874998,
+   "shallow|D0": 0.1649054296875,
+   "shallow|F": 0.14414533854166667,
+   "none|D0": 0.1784755794270833,
+   "none|F": 0.15758527994791666,
+   "universal|D0": 0.13778140625,
+   "universal|F": 0.10742251953125
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.004626464843750011,
+    "diff_ci95": [
+     0.0013304646809895943,
+     0.008003946940104159
+    ],
+    "ratio": 1.0288650781358626,
+    "ratio_ci95": [
+     1.0082356054783204,
+     1.04998754040136
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.018196614583333326,
+    "diff_ci95": [
+     0.014420369466145846,
+     0.022070515950520828
+    ],
+    "ratio": 1.113530896590657,
+    "ratio_ci95": [
+     1.0909582315692856,
+     1.1365053408364314
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.022497558593749994,
+    "diff_ci95": [
+     0.018912760416666674,
+     0.02628621419270835
+    ],
+    "ratio": 1.1632844315213977,
+    "ratio_ci95": [
+     1.1389891969014565,
+     1.1880215910906997
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.006571451822916685,
+    "diff_ci95": [
+     0.0029011027018229153,
+     0.010254007975260417
+    ],
+    "ratio": 1.0477667090728568,
+    "ratio_ci95": [
+     1.021042652763677,
+     1.0748400464261467
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.022705078125,
+   "diff_ci95": [
+    0.01968180338541667,
+    0.026070963541666718
+   ]
+  }
+ },
+ "cnot_d5_phase_only": {
+  "config": {
+   "name": "cnot_d5_phase_only",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.0,
+    "p_ancilla": 0.0,
+    "p_report": 0.0,
+    "p_phase": 0.3
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.0,
+     "p_ancilla": 0.0,
+     "p_report": 0.0,
+     "data_factor": 0.1,
+     "p_phase": 0.3,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7924197125000053,
+   "shallow": 0.7937166308334099,
+   "none": 0.78695229083332,
+   "universal": 0.7942187372916503
+  },
+  "excess": {
+   "typed|D0": 0.189197421875,
+   "typed|F": 0.13710595052083333,
+   "shallow|D0": 0.189197421875,
+   "shallow|F": 0.13710595052083333,
+   "none|D0": 0.189197421875,
+   "none|F": 0.13710595052083333,
+   "universal|D0": 0.189197421875,
+   "universal|F": 0.13710595052083333
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.0,
+    "diff_ci95": [
+     -0.0020751953125,
+     0.0021241251627604272
+    ],
+    "ratio": 1.0,
+    "ratio_ci95": [
+     0.9890695207749028,
+     1.0113097706555314
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.0,
+    "diff_ci95": [
+     -0.002112121582031217,
+     0.0021037801106770855
+    ],
+    "ratio": 1.0,
+    "ratio_ci95": [
+     0.9889614969778975,
+     1.0112042113458934
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0,
+    "diff_ci95": [
+     -0.0021282958984374795,
+     0.0021687825520833315
+    ],
+    "ratio": 1.0,
+    "ratio_ci95": [
+     0.9888110353547027,
+     1.011503311181406
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.0,
+    "diff_ci95": [
+     -0.00189208984375,
+     0.0018637084960937485
+    ],
+    "ratio": 1.0,
+    "ratio_ci95": [
+     0.9861496173230124,
+     1.0137303474736508
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.05209147135416667,
+   "diff_ci95": [
+    0.04671223958333333,
+    0.057829996744791674
+   ]
+  }
+ },
+ "cnot_d5_report_only": {
+  "config": {
+   "name": "cnot_d5_report_only",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.0,
+    "p_ancilla": 0.0,
+    "p_report": 0.4,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.0,
+     "p_ancilla": 0.0,
+     "p_report": 0.4,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7109550881250167,
+   "shallow": 0.7077878879166747,
+   "none": 0.7134057864583458,
+   "universal": 0.7048526779166839
+  },
+  "excess": {
+   "typed|D0": 0.0057338802083333335,
+   "typed|F": 0.003430820312499999,
+   "shallow|D0": 0.0064337499999999985,
+   "shallow|F": 0.003735996093749999,
+   "none|D0": 0.00993309895833333,
+   "none|F": 0.004411451822916666,
+   "universal|D0": 0.004334140625,
+   "universal|F": 0.0032273697916666635
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.000699869791666665,
+    "diff_ci95": [
+     -0.00037027994791666644,
+     0.0017781575520833329
+    ],
+    "ratio": 1.1220586699124808,
+    "ratio_ci95": [
+     0.9374770337723876,
+     1.3636432583890978
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.004199218749999997,
+    "diff_ci95": [
+     0.0026204427083333336,
+     0.005928649902343753
+    ],
+    "ratio": 1.732352019474886,
+    "ratio_ci95": [
+     1.4525429958276803,
+     2.14099250644905
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0013997395833333336,
+    "diff_ci95": [
+     0.00037424723307291657,
+     0.0024454752604166664
+    ],
+    "ratio": 1.3229566607182557,
+    "ratio_ci95": [
+     1.0699320342553686,
+     1.7983283582497374
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.00030517578125,
+    "diff_ci95": [
+     -0.0006470743815104176,
+     0.0012776692708333336
+    ],
+    "ratio": 1.0889512575572988,
+    "ratio_ci95": [
+     0.8248420874359079,
+     1.472696960676935
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.0023030598958333343,
+   "diff_ci95": [
+    0.001708984375,
+    0.002954101562500002
+   ]
+  }
+ },
+ "cnot_d5_short_burst": {
+  "config": {
+   "name": "cnot_d5_short_burst",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 2.0,
+    "duration_rounds": 10,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 2.0,
+     "duration_rounds": 10,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7575740218750298,
+   "shallow": 0.758772497708397,
+   "none": 0.7563075897916519,
+   "universal": 0.7491149216666334
+  },
+  "excess": {
+   "typed|D0": 0.0047532486979166635,
+   "typed|F": 0.00305240234375,
+   "shallow|D0": 0.004972975260416665,
+   "shallow|F": 0.0032273697916666635,
+   "none|D0": 0.006502923177083331,
+   "none|F": 0.0037685481770833307,
+   "universal|D0": 0.0030320572916666642,
+   "universal|F": 0.00262515625
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.0002197265625000014,
+    "diff_ci95": [
+     -0.0007853190104166671,
+     0.0012045288085937513
+    ],
+    "ratio": 1.0462266076244457,
+    "ratio_ci95": [
+     0.8582044916890037,
+     1.273059891329107
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.0017496744791666678,
+    "diff_ci95": [
+     0.0004964192708333329,
+     0.002714029947916665
+    ],
+    "ratio": 1.368100764416881,
+    "ratio_ci95": [
+     1.0897119611707362,
+     1.6014630891650552
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0017211914062499993,
+    "diff_ci95": [
+     0.0006510416666666678,
+     0.002686487249589726
+    ],
+    "ratio": 1.567664539512673,
+    "ratio_ci95": [
+     1.1638318112599564,
+     1.9786993640103496
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.00017496744791666366,
+    "diff_ci95": [
+     -0.0008301798502604143,
+     0.0010213216145833343
+    ],
+    "ratio": 1.0573212270901708,
+    "ratio_ci95": [
+     0.7763274038770529,
+     1.3744122305993973
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.0017008463541666637,
+   "diff_ci95": [
+    0.00122467041015625,
+    0.002197265625
+   ]
+  }
+ },
+ "cnot_d5_short_footprint": {
+  "config": {
+   "name": "cnot_d5_short_footprint",
+   "op": "cnot",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 1.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 1.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Zrow_C@13",
+       "Zrow_A@9*Zrow_T@5*Zrow_seam_xx@7*outcome_zz"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1796,
+      "detectors": 1728,
+      "observables": [
+       "Xcol_T@13",
+       "Xcol_C@7*Xcol_seam_zz@9*outcome_xx"
+      ],
+      "observable_terms": 27,
+      "redundant_detectors_dropped": 4,
+      "rounds": 25,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.7791684462499613,
+   "shallow": 0.7828533518749698,
+   "none": 0.782977782291611,
+   "universal": 0.7791469993750184
+  },
+  "excess": {
+   "typed|D0": 0.0029706640624999996,
+   "typed|F": 0.0021694270833333314,
+   "shallow|D0": 0.002735019531249997,
+   "shallow|F": 0.0019578385416666663,
+   "none|D0": 0.004049309895833332,
+   "none|F": 0.002381015625,
+   "universal|D0": 0.0023728776041666635,
+   "universal|F": 0.002096184895833332
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": -0.00023564453125000245,
+    "diff_ci95": [
+     -0.0012695312500000007,
+     0.0006917317708333323
+    ],
+    "ratio": 0.9206761430130566,
+    "ratio_ci95": [
+     0.6570893201218627,
+     1.2657733961399724
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.0010786458333333325,
+    "diff_ci95": [
+     -0.0003946940104166685,
+     0.0021322631835937506
+    ],
+    "ratio": 1.3630992298824878,
+    "ratio_ci95": [
+     0.8992557318690031,
+     1.8184949123707426
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.000597786458333336,
+    "diff_ci95": [
+     -0.0002564493815104156,
+     0.0021221596324085224
+    ],
+    "ratio": 1.251924691473193,
+    "ratio_ci95": [
+     0.9157591457814146,
+     2.251648626059546
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": -0.00021158854166666505,
+    "diff_ci95": [
+     -0.0011625186464414552,
+     0.0006796264648437499
+    ],
+    "ratio": 0.902468009507119,
+    "ratio_ci95": [
+     0.5795839054047076,
+     1.3631523742573008
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.0008012369791666682,
+   "diff_ci95": [
+    0.0004516601562499986,
+    0.0012289428710937499
+   ]
+  }
+ },
+ "cnot_d7_central": {
+  "config": {
+   "name": "cnot_d7_central",
+   "op": "cnot",
+   "d": 7,
+   "w": 3,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 160,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "cnot_d7",
+    "distance": 7,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 48,
+     "shallow": 48,
+     "none": 0,
+     "universal": 144
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 4918,
+      "detectors": 4800,
+      "observables": [
+       "Zrow_C@17",
+       "Zrow_A@13*Zrow_T@9*Zrow_seam_xx@11*outcome_zz"
+      ],
+      "observable_terms": 37,
+      "redundant_detectors_dropped": 6,
+      "rounds": 35,
+      "qubits": 321
+     },
+     "X": {
+      "candidates": 4918,
+      "detectors": 4800,
+      "observables": [
+       "Xcol_T@17",
+       "Xcol_C@11*Xcol_seam_zz@13*outcome_xx"
+      ],
+      "observable_terms": 37,
+      "redundant_detectors_dropped": 6,
+      "rounds": 35,
+      "qubits": 321
+     }
+    }
+   }
+  },
+  "events_done": 160,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 1.8915212262499665,
+   "shallow": 1.8848418681248973,
+   "none": 1.8911964800000192,
+   "universal": 1.8614505378124193
+  },
+  "excess": {
+   "typed|D0": 0.004453076171875001,
+   "typed|F": 0.0029577148437500006,
+   "shallow|D0": 0.004306591796875002,
+   "shallow|F": 0.003317822265624999,
+   "none|D0": 0.005986679687499998,
+   "none|F": 0.002768505859374999,
+   "universal|D0": 0.0029699218749999964,
+   "universal|F": 0.0027868164062499964
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": -0.0001464843749999986,
+    "diff_ci95": [
+     -0.0015319824218750014,
+     0.0014038241736505908
+    ],
+    "ratio": 0.9671049024660361,
+    "ratio_ci95": [
+     0.708814877352894,
+     1.3761921616961401
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.0015336035156249973,
+    "diff_ci95": [
+     -0.0001098632812499974,
+     0.004064941406249998
+    ],
+    "ratio": 1.344391934122084,
+    "ratio_ci95": [
+     0.9806337719611662,
+     2.1290047671139445
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0014831542968750042,
+    "diff_ci95": [
+     -6.103515624999696e-06,
+     0.0028259277343749972
+    ],
+    "ratio": 1.4993916874917816,
+    "ratio_ci95": [
+     0.9984525406824994,
+     2.2223953986159524
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.0003601074218749986,
+    "diff_ci95": [
+     -0.00115966796875,
+     0.0018249511718749988
+    ],
+    "ratio": 1.1217519067586748,
+    "ratio_ci95": [
+     0.6786344234152076,
+     1.9000797726442094
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.001495361328125,
+   "diff_ci95": [
+    0.0009948730468749972,
+    0.002302924081091165
+   ]
+  }
+ },
+ "parity3_d5_central": {
+  "config": {
+   "name": "parity3_d5_central",
+   "op": "parity3",
+   "d": 5,
+   "w": 2,
+   "p": 0.001,
+   "shots": 1024,
+   "events": 240,
+   "seed": 91001,
+   "burst": {
+    "length_mm": 2.0,
+    "tau_rounds": 5.0,
+    "duration_rounds": 25,
+    "p_data": 0.2,
+    "p_ancilla": 0.3,
+    "p_report": 0.3,
+    "p_phase": 0.0
+   },
+   "describe": {
+    "operation": "z_parity_3patch_d5",
+    "distance": 5,
+    "p": 0.001,
+    "shots": 1024,
+    "burst": {
+     "x_mm": 0.0,
+     "y_mm": 0.0,
+     "onset": 0,
+     "length_mm": 2.0,
+     "tau_rounds": 5.0,
+     "duration_rounds": 25,
+     "p_data": 0.2,
+     "p_ancilla": 0.3,
+     "p_report": 0.3,
+     "data_factor": 0.1,
+     "p_phase": 0.0,
+     "pitch_mm": 1.15,
+     "protection_factor": 0.1
+    },
+    "layouts": {
+     "typed": 24,
+     "shallow": 24,
+     "none": 0,
+     "universal": 72
+    },
+    "compiled": {
+     "Z": {
+      "candidates": 1200,
+      "detectors": 1128,
+      "observables": [
+       "Zrow_P0@1",
+       "Zrow_P1@13",
+       "Zrow_P2@25",
+       "outcome_merged"
+      ],
+      "observable_terms": 26,
+      "redundant_detectors_dropped": 0,
+      "rounds": 15,
+      "qubits": 169
+     },
+     "X": {
+      "candidates": 1200,
+      "detectors": 1128,
+      "observables": [
+       "Xcol_P0@1*Xcol_P1@1*Xcol_P2@1*Xcol_seam_0@1*Xcol_seam_1@1"
+      ],
+      "observable_terms": 26,
+      "redundant_detectors_dropped": 8,
+      "rounds": 15,
+      "qubits": 169
+     }
+    }
+   }
+  },
+  "events_done": 240,
+  "failures": [],
+  "seconds_per_task": {
+   "typed": 0.5139771668749934,
+   "shallow": 0.5192757322917487,
+   "none": 0.5220452277083079,
+   "universal": 0.501207910625006
+  },
+  "excess": {
+   "typed|D0": 0.026468932291666667,
+   "typed|F": 0.017810078125,
+   "shallow|D0": 0.03500978515625,
+   "shallow|F": 0.019783548177083332,
+   "none|D0": 0.043660501302083335,
+   "none|F": 0.021956399739583334,
+   "universal|D0": 0.02436525390625,
+   "universal|F": 0.017126484375
+  },
+  "comparisons": [
+   {
+    "comparison": "shallow - typed",
+    "decoder": "D0",
+    "diff": 0.008540852864583334,
+    "diff_ci95": [
+     0.006563110351562499,
+     0.010591837565104175
+    ],
+    "ratio": 1.322674627388438,
+    "ratio_ci95": [
+     1.2394063530729507,
+     1.4179510517462495
+    ]
+   },
+   {
+    "comparison": "none - typed",
+    "decoder": "D0",
+    "diff": 0.017191569010416668,
+    "diff_ci95": [
+     0.014749959309895835,
+     0.01978769938151042
+    ],
+    "ratio": 1.6494999050577182,
+    "ratio_ci95": [
+     1.5512446734793184,
+     1.7620019853361044
+    ]
+   },
+   {
+    "comparison": "typed - universal",
+    "decoder": "D0",
+    "diff": 0.0021036783854166685,
+    "diff_ci95": [
+     0.000878906250000002,
+     0.003332722981770832
+    ],
+    "ratio": 1.086339276147541,
+    "ratio_ci95": [
+     1.03419661425948,
+     1.1448842572510607
+    ]
+   },
+   {
+    "comparison": "shallow - typed",
+    "decoder": "F",
+    "diff": 0.001973470052083332,
+    "diff_ci95": [
+     0.000817871093750002,
+     0.003165690104166667
+    ],
+    "ratio": 1.1108063669475527,
+    "ratio_ci95": [
+     1.0442196633777243,
+     1.186381126813393
+    ]
+   }
+  ],
+  "oracle_gain_typed": {
+   "diff": 0.008658854166666667,
+   "diff_ci95": [
+    0.007128906250000001,
+    0.010396321614583336
+   ]
+  }
+ }
+}

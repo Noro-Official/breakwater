@@ -1,0 +1,75 @@
+name: open-model
+# Layout study on Breakwater's open burst model (no private simulator). One job per configuration x shard.
+on:
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: "JSON list of configuration names (breakwater_qec.open_model.study.CONFIGS)"
+        default: '["cnot_d5_central"]'
+      shards:
+        description: "JSON list of shard indices"
+        default: '[0, 1, 2, 3]'
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        config: ${{ fromJSON(inputs.configs) }}
+        shard: ${{ fromJSON(inputs.shards) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
+      - run: |
+          python - <<'PY'
+          import json
+          from breakwater_qec.open_model import study
+          study.run("${{ matrix.config }}", "out", shard=${{ matrix.shard }}, of=len(json.loads('${{ inputs.shards }}')))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: om-${{ matrix.config }}-${{ matrix.shard }}
+          path: out
+
+  collect:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          pattern: om-*
+          path: parts
+      - run: |
+          mkdir -p out
+          for d in parts/*; do cp -rn "$d"/. out/; done
+          python - <<'PY'
+          import json, pathlib
+          from breakwater_qec.open_model import study
+          res = {p.name: study.analyze(p) for p in sorted(pathlib.Path("out").iterdir()) if p.is_dir()}
+          pathlib.Path("out/summary.json").write_text(json.dumps(res, indent=1, default=float))
+          PY
+          breakwater certify out --kind open_model --no-recompute
+          breakwater check out --recompute
+      - run: |
+          git config user.name "breakwater-ci"
+          git config user.email "breakwater-ci@users.noreply.github.com"
+          git fetch origin results:results
+          git worktree add ../results-wt results
+          dest=../results-wt/open_model/run_${{ github.run_id }}
+          mkdir -p "$dest" && cp -r out/. "$dest/"
+          cd ../results-wt && git add open_model && git commit -q -m "open-model run ${{ github.run_id }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin results && git push -q origin results && break; sleep 10; done

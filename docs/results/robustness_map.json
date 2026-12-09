@@ -1,0 +1,4436 @@
+{
+ "level": 0.95,
+ "simultaneous_critical_value": 3.7328728718699153,
+ "within_event": "binomial",
+ "uncertainty": "monte_carlo_under_frozen_models",
+ "map": [
+  {
+   "axis": "distance",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.0011238710377837358,
+     "typed_excess": 0.0007025986849209147,
+     "diff": 0.0004212723528628211,
+     "diff_ci_nominal": [
+      0.0002909971869342262,
+      0.0005720518551766074
+     ],
+     "diff_ci_simultaneous": [
+      0.00015441198842493253,
+      0.0006881327173007097
+     ],
+     "ratio": 1.5995917184363075,
+     "ratio_ci_nominal": [
+      1.4108811750476038,
+      1.8282655333504856
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 0.0004916003764823244,
+     "typed_excess": 2.6163960504748207e-05,
+     "diff": 0.0004654364159775762,
+     "diff_ci_nominal": [
+      0.00020551853166195198,
+      0.0008199067130725046
+     ],
+     "diff_ci_simultaneous": [
+      -0.00013128006786454954,
+      0.0010621528998197018
+     ],
+     "ratio": 18.789218719127376,
+     "ratio_ci_nominal": [
+      8.318748486632135,
+      36.47380038144227
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0C",
+   "deployable": true,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.0008569820224127423,
+     "typed_excess": 0.00023964488522711374,
+     "diff": 0.0006173371371856286,
+     "diff_ci_nominal": [
+      0.0004943870526020602,
+      0.0007552928553898832
+     ],
+     "diff_ci_simultaneous": [
+      0.0003703106548326085,
+      0.0008643636195386486
+     ],
+     "ratio": 3.5760497103894884,
+     "ratio_ci_nominal": [
+      3.0267585013522114,
+      4.223289928728046
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 0.00043159059923449404,
+     "typed_excess": 5.330800285277968e-06,
+     "diff": 0.00042625979894921604,
+     "diff_ci_nominal": [
+      0.0001883464729426431,
+      0.0007570645106366885
+     ],
+     "diff_ci_simultaneous": [
+      -0.0001256965893189553,
+      0.0009782161872173875
+     ],
+     "ratio": 80.96168982852623,
+     "ratio_ci_nominal": [
+      30.478017776260614,
+      207.78773482584495
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006185445887118242,
+     "typed_excess": 0.0004436014438232753,
+     "diff": 0.00017494314488854896,
+     "diff_ci_nominal": [
+      0.00012186667614987183,
+      0.00026572462054789633
+     ],
+     "diff_ci_simultaneous": [
+      3.7482298787238825e-05,
+      0.0003124039909898591
+     ],
+     "ratio": 1.3943700980338647,
+     "ratio_ci_nominal": [
+      1.2645840575440837,
+      1.6149417687456145
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 0.00011551412172802609,
+     "typed_excess": 1.4252833154023913e-05,
+     "diff": 0.00010126128857400218,
+     "diff_ci_nominal": [
+      4.1445601643589936e-05,
+      0.00017540070465372828
+     ],
+     "diff_ci_simultaneous": [
+      -2.9854917735119943e-05,
+      0.0002323774948831243
+     ],
+     "ratio": 8.104642808886998,
+     "ratio_ci_nominal": [
+      3.65948005642235,
+      17.52268784027725
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "FC",
+   "deployable": false,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.00031834371209130976,
+     "typed_excess": 0.00013750032463117652,
+     "diff": 0.00018084338746013324,
+     "diff_ci_nominal": [
+      0.00012839174206187887,
+      0.000237037156030627
+     ],
+     "diff_ci_simultaneous": [
+      7.661808567368439e-05,
+      0.0002850686892465821
+     ],
+     "ratio": 2.3152215308961472,
+     "ratio_ci_nominal": [
+      1.8915737930841674,
+      2.8062927521191985
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 5.852396528702775e-05,
+     "typed_excess": 2.9145496448030837e-06,
+     "diff": 5.560941564222466e-05,
+     "diff_ci_nominal": [
+      2.273084222021436e-05,
+      9.57491842906874e-05
+     ],
+     "diff_ci_simultaneous": [
+      -1.5210536670655735e-05,
+      0.00012642936795510506
+     ],
+     "ratio": 20.07993426750561,
+     "ratio_ci_nominal": [
+      7.094633060111581,
+      60.14667261079563
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.0009543502935220145,
+     "typed_excess": 0.0007025986849209147,
+     "diff": 0.0002517516086010998,
+     "diff_ci_nominal": [
+      0.0001875462190809853,
+      0.0003239325564085722
+     ],
+     "diff_ci_simultaneous": [
+      0.0001222406438712345,
+      0.00038126257333096506
+     ],
+     "ratio": 1.3583149442265712,
+     "ratio_ci_nominal": [
+      1.26525939376347,
+      1.464759657700235
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 4.315588385433202e-05,
+     "typed_excess": 2.6163960504748207e-05,
+     "diff": 1.699192334958381e-05,
+     "diff_ci_nominal": [
+      2.7350074174299465e-06,
+      3.388319216157804e-05
+     ],
+     "diff_ci_simultaneous": [
+      -1.2965224831869179e-05,
+      4.6949071531036805e-05
+     ],
+     "ratio": 1.6494400320815397,
+     "ratio_ci_nominal": [
+      1.0858803124305503,
+      2.666926367561236
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0C",
+   "deployable": true,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.000388870839008214,
+     "typed_excess": 0.00023964488522711374,
+     "diff": 0.00014922595378110028,
+     "diff_ci_nominal": [
+      0.00011359522348720461,
+      0.00018800997891704359
+     ],
+     "diff_ci_simultaneous": [
+      7.801610702438044e-05,
+      0.00022043580053782012
+     ],
+     "ratio": 1.6226961766351802,
+     "ratio_ci_nominal": [
+      1.4704569388311513,
+      1.7938272332562952
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 1.6774260829159085e-05,
+     "typed_excess": 5.330800285277968e-06,
+     "diff": 1.1443460543881116e-05,
+     "diff_ci_nominal": [
+      4.302761282111605e-06,
+      1.9028285449394114e-05
+     ],
+     "diff_ci_simultaneous": [
+      -2.733619135416115e-06,
+      2.5620540223178348e-05
+     ],
+     "ratio": 3.1466684046454407,
+     "ratio_ci_nominal": [
+      1.542267013422912,
+      7.449837075014697
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.000569603598685941,
+     "typed_excess": 0.0004436014438232753,
+     "diff": 0.00012600215486266572,
+     "diff_ci_nominal": [
+      8.534215239095723e-05,
+      0.0001658094574490663
+     ],
+     "diff_ci_simultaneous": [
+      5.044877394407467e-05,
+      0.00020155553578125678
+     ],
+     "ratio": 1.2840436085525078,
+     "ratio_ci_nominal": [
+      1.1858578433611078,
+      1.3830188307613607
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 1.3640222399515563e-05,
+     "typed_excess": 1.4252833154023913e-05,
+     "diff": -6.126107545083491e-07,
+     "diff_ci_nominal": [
+      -8.822151561136689e-06,
+      8.543306391067307e-06
+     ],
+     "diff_ci_simultaneous": [
+      -1.7403658374725498e-05,
+      1.61784368657088e-05
+     ],
+     "ratio": 0.9570183171382038,
+     "ratio_ci_nominal": [
+      0.5244831488882575,
+      1.9106034985121012
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "distance",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "FC",
+   "deployable": false,
+   "admissible": [
+    9.0,
+    13.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 9.0,
+     "uncapped": false,
+     "comparator_excess": 0.0001970993582162845,
+     "typed_excess": 0.00013750032463117652,
+     "diff": 5.959903358510797e-05,
+     "diff_ci_nominal": [
+      4.0488146728346076e-05,
+      7.865654086775839e-05
+     ],
+     "diff_ci_simultaneous": [
+      2.2732590234617907e-05,
+      9.646547693559804e-05
+     ],
+     "ratio": 1.4334464936353657,
+     "ratio_ci_nominal": [
+      1.2809222725469196,
+      1.6013279282770103
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 13.0,
+     "uncapped": false,
+     "comparator_excess": 3.2698964033025767e-06,
+     "typed_excess": 2.9145496448030837e-06,
+     "diff": 3.55346758499493e-07,
+     "diff_ci_nominal": [
+      -3.181118849326518e-06,
+      3.7107258765736613e-06
+     ],
+     "diff_ci_simultaneous": [
+      -6.005316203524931e-06,
+      6.716009720523917e-06
+     ],
+     "ratio": 1.1219216694878091,
+     "ratio_ci_nominal": [
+      0.35057537225171265,
+      3.356949922949307
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0007017517089843751,
+     "typed_excess": 0.0005686136881510417,
+     "diff": 0.00013313802083333342,
+     "diff_ci_nominal": [
+      -5.946883850307351e-05,
+      0.0003298830371379409
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023961128166471345,
+      0.0005058873233313803
+     ],
+     "ratio": 1.2341449451670037,
+     "ratio_ci_nominal": [
+      0.9086165872354645,
+      1.6927544260252982
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0007567647298177083,
+     "typed_excess": 0.0005983988444010417,
+     "diff": 0.00015836588541666657,
+     "diff_ci_nominal": [
+      -4.541595146557376e-05,
+      0.00036392631443516875
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023424707173415787,
+      0.000550978842567491
+     ],
+     "ratio": 1.2646493837654056,
+     "ratio_ci_nominal": [
+      0.9328675917910889,
+      1.715734276048955
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0008549092610677083,
+     "typed_excess": 0.0006493428548177084,
+     "diff": 0.0002055664062499999,
+     "diff_ci_nominal": [
+      -1.3362221744768206e-05,
+      0.00043648287731508313
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022596827268629716,
+      0.000637101085186297
+     ],
+     "ratio": 1.316576065671361,
+     "ratio_ci_nominal": [
+      0.9817835289058574,
+      1.7741578181884037
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0011295064290364582,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.00038055419921874997,
+     "diff_ci_nominal": [
+      0.00016586068758950295,
+      0.0008726854102964624
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029699028849627376,
+      0.0010580986869337737
+     ],
+     "ratio": 1.5081154499151104,
+     "ratio_ci_nominal": [
+      1.198029704256065,
+      2.2800454881861043
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0031633605957031253,
+     "typed_excess": 0.0009885355631510417,
+     "diff": 0.0021748250325520834,
+     "diff_ci_nominal": [
+      0.0012918565867336654,
+      0.0031990190277979527
+     ],
+     "diff_ci_simultaneous": [
+      0.0003492322036427434,
+      0.004000417861461424
+     ],
+     "ratio": 3.200047336303858,
+     "ratio_ci_nominal": [
+      2.2614085781862197,
+      4.41664654698342
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0004528910319010417,
+     "typed_excess": 0.0003532816569010417,
+     "diff": 9.960937499999998e-05,
+     "diff_ci_nominal": [
+      -8.617186456395011e-05,
+      0.00028502854432590477
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002506159051175659,
+      0.00044983465511756586
+     ],
+     "ratio": 1.281954562469406,
+     "ratio_ci_nominal": [
+      0.8044360671325117,
+      2.0320671607895107
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0004911397298177084,
+     "typed_excess": 0.00037395222981770836,
+     "diff": 0.0001171875,
+     "diff_ci_nominal": [
+      -6.997583442100647e-05,
+      0.00030771551946832563
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023987449726904636,
+      0.00047424949726904635
+     ],
+     "ratio": 1.3133755882592966,
+     "ratio_ci_nominal": [
+      0.8459077710407679,
+      2.062929096078531
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0005300394694010417,
+     "typed_excess": 0.0004061787923177083,
+     "diff": 0.00012386067708333346,
+     "diff_ci_nominal": [
+      -7.243327648375008e-05,
+      0.0003200797093735261
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002578171388595834,
+      0.0005055384930262503
+     ],
+     "ratio": 1.3049412707555916,
+     "ratio_ci_nominal": [
+      0.8490619955719402,
+      2.0082495287181703
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006822204589843751,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00021956380208333344,
+     "diff_ci_nominal": [
+      4.457887976509011e-05,
+      0.0005119948539515871
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022712276979970457,
+      0.0006662503739663715
+     ],
+     "ratio": 1.4745717992128584,
+     "ratio_ci_nominal": [
+      1.0785323753259737,
+      2.3868053282446726
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.001796173095703125,
+     "typed_excess": 0.0005988871256510419,
+     "diff": 0.0011972859700520831,
+     "diff_ci_nominal": [
+      0.0006443802660787722,
+      0.0018397618127851934
+     ],
+     "diff_ci_simultaneous": [
+      4.797619587142252e-05,
+      0.002346595744232744
+     ],
+     "ratio": 2.9991846856793427,
+     "ratio_ci_nominal": [
+      1.9720380494477046,
+      4.457819787617137
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006242777506510417,
+     "typed_excess": 0.0005686136881510417,
+     "diff": 5.566406249999994e-05,
+     "diff_ci_nominal": [
+      -0.00013944559848890696,
+      0.0002509920844322337
+     ],
+     "diff_ci_simultaneous": [
+      -0.000320342667364218,
+      0.0004316707923642179
+     ],
+     "ratio": 1.0978943413778914,
+     "ratio_ci_nominal": [
+      0.7837781790222533,
+      1.5327574431815645
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0006892191569010417,
+     "typed_excess": 0.0005983988444010417,
+     "diff": 9.082031249999997e-05,
+     "diff_ci_nominal": [
+      -0.00010754942392814764,
+      0.00029657795797646304
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029304211393262124,
+      0.0004746827389326212
+     ],
+     "ratio": 1.1517722056948576,
+     "ratio_ci_nominal": [
+      0.846114495084269,
+      1.5885832117504033
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0007517191569010417,
+     "typed_excess": 0.0006493428548177084,
+     "diff": 0.00010237630208333333,
+     "diff_ci_nominal": [
+      -0.0001066808381528128,
+      0.0003030466168790941
+     ],
+     "diff_ci_simultaneous": [
+      -0.00028929067151523544,
+      0.0004940432756819021
+     ],
+     "ratio": 1.1576613977096486,
+     "ratio_ci_nominal": [
+      0.853526362897054,
+      1.545635626625369
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0009372660319010417,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0001883138020833334,
+     "diff_ci_nominal": [
+      -3.232435221176587e-05,
+      0.00041454453573778143
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002367361589868865,
+      0.0006133637631535534
+     ],
+     "ratio": 1.2514363327674025,
+     "ratio_ci_nominal": [
+      0.9618015919214159,
+      1.6298212334007929
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0014528910319010417,
+     "typed_excess": 0.0009885355631510417,
+     "diff": 0.00046435546875000003,
+     "diff_ci_nominal": [
+      0.00023530264315270243,
+      0.0009292810393822146
+     ],
+     "diff_ci_simultaneous": [
+      -0.0001778493515575474,
+      0.0011065602890575474
+     ],
+     "ratio": 1.4697407822838737,
+     "ratio_ci_nominal": [
+      1.2301916382765203,
+      1.983048620070619
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "unresolved everywhere",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0003938090006510418,
+     "typed_excess": 0.0003532816569010417,
+     "diff": 4.052734375000009e-05,
+     "diff_ci_nominal": [
+      -0.00012351807028460876,
+      0.00020139075176938087
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002705984417956955,
+      0.0003516531292956957
+     ],
+     "ratio": 1.1147168072792193,
+     "ratio_ci_nominal": [
+      0.7150673351747406,
+      1.743809352780079
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.000424407958984375,
+     "typed_excess": 0.00037395222981770836,
+     "diff": 5.045572916666664e-05,
+     "diff_ci_nominal": [
+      -0.00012325859724685622,
+      0.00021603557055261102
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002690226597537071,
+      0.0003699341180870404
+     ],
+     "ratio": 1.1349256005005304,
+     "ratio_ci_nominal": [
+      0.727149099611316,
+      1.7427962084988873
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.00045337931315104173,
+     "typed_excess": 0.0004061787923177083,
+     "diff": 4.720052083333345e-05,
+     "diff_ci_nominal": [
+      -0.00011897710888695008,
+      0.00021409364880519102
+     ],
+     "diff_ci_simultaneous": [
+      -0.00027285710207072616,
+      0.00036725814373739305
+     ],
+     "ratio": 1.1162062661223675,
+     "ratio_ci_nominal": [
+      0.7532494050359209,
+      1.6768701926928964
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0005389912923177084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 7.633463541666672e-05,
+     "diff_ci_nominal": [
+      -0.0001036460505726531,
+      0.0002566877464091789
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002651764767572299,
+      0.0004178457475905633
+     ],
+     "ratio": 1.1649919746707418,
+     "ratio_ci_nominal": [
+      0.8136454511326132,
+      1.6840109574643447
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0007483011881510417,
+     "typed_excess": 0.0005988871256510419,
+     "diff": 0.0001494140624999998,
+     "diff_ci_nominal": [
+      -4.922359011807289e-05,
+      0.0003582576378338982
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023706930564150501,
+      0.0005358974306415047
+     ],
+     "ratio": 1.249486182120836,
+     "ratio_ci_nominal": [
+      0.9280391061044686,
+      1.704910474481702
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006276957194010417,
+     "typed_excess": 0.0005686136881510417,
+     "diff": 5.908203125e-05,
+     "diff_ci_nominal": [
+      -0.0001363250867538832,
+      0.0002522201263557433
+     ],
+     "diff_ci_simultaneous": [
+      -0.00031499080657615495,
+      0.00043315486907615495
+     ],
+     "ratio": 1.1039053974274111,
+     "ratio_ci_nominal": [
+      0.7905470448561119,
+      1.5174395005869303
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0007341410319010417,
+     "typed_excess": 0.0005983988444010417,
+     "diff": 0.0001357421875,
+     "diff_ci_nominal": [
+      -7.66592131791151e-05,
+      0.0003674443927527791
+     ],
+     "diff_ci_simultaneous": [
+      -0.00028154282516220134,
+      0.0005530272001622014
+     ],
+     "ratio": 1.2268423289417765,
+     "ratio_ci_nominal": [
+      0.8870487026319483,
+      1.7116577918649136
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0009218037923177083,
+     "typed_excess": 0.0006493428548177084,
+     "diff": 0.0002724609374999999,
+     "diff_ci_nominal": [
+      1.619949926359953e-05,
+      0.0005535608370943414
+     ],
+     "diff_ci_simultaneous": [
+      -0.00024165283393041276,
+      0.0007865747089304126
+     ],
+     "ratio": 1.41959488039102,
+     "ratio_ci_nominal": [
+      1.0221922902206528,
+      1.982360830079821
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0019286600748697918,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0011797078450520835,
+     "diff_ci_nominal": [
+      0.0006769916407855556,
+      0.0019976395038599653
+     ],
+     "diff_ci_simultaneous": [
+      -7.573843679197618e-05,
+      0.002435154126896143
+     ],
+     "ratio": 2.5751443123938884,
+     "ratio_ci_nominal": [
+      1.8313944599099379,
+      3.864317426129826
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0074796040852864575,
+     "typed_excess": 0.0009885355631510417,
+     "diff": 0.006491068522135416,
+     "diff_ci_nominal": [
+      0.003724897525152653,
+      0.010704085572920663
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003309402625512473,
+      0.013313077306822078
+     ],
+     "ratio": 7.566348004157361,
+     "ratio_ci_nominal": [
+      4.655171014078245,
+      12.325397331178097
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.00039299519856770843,
+     "typed_excess": 0.0003532816569010417,
+     "diff": 3.971354166666674e-05,
+     "diff_ci_nominal": [
+      -0.0001347861074212319,
+      0.00021165701884514563
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029141414384045337,
+      0.00037084122717378684
+     ],
+     "ratio": 1.112413256932247,
+     "ratio_ci_nominal": [
+      0.6921500220241315,
+      1.79415553622885
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.00046542358398437493,
+     "typed_excess": 0.00037395222981770836,
+     "diff": 9.147135416666657e-05,
+     "diff_ci_nominal": [
+      -0.00010249134038243539,
+      0.00028536735864386777
+     ],
+     "diff_ci_simultaneous": [
+      -0.000278829076746222,
+      0.0004617717850795551
+     ],
+     "ratio": 1.2446070563912839,
+     "ratio_ci_nominal": [
+      0.7786228037860891,
+      2.000651618083082
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.000619232177734375,
+     "typed_excess": 0.0004061787923177083,
+     "diff": 0.00021305338541666673,
+     "diff_ci_nominal": [
+      -1.1492646256816515e-05,
+      0.00044462221947578687
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002241313471268827,
+      0.0006502381179602162
+     ],
+     "ratio": 1.5245310426006162,
+     "ratio_ci_nominal": [
+      0.9780516923404121,
+      2.3549130979442405
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0012825012207031252,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.0008198445638020835,
+     "diff_ci_nominal": [
+      0.0005226979381984994,
+      0.0013097807221696595
+     ],
+     "diff_ci_simultaneous": [
+      7.390246292982949e-05,
+      0.0015657866646743375
+     ],
+     "ratio": 2.7720366746553506,
+     "ratio_ci_nominal": [
+      1.978871157699234,
+      4.4469990555284
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.005602162679036458,
+     "typed_excess": 0.0005988871256510419,
+     "diff": 0.005003275553385416,
+     "diff_ci_nominal": [
+      0.0029519261991127095,
+      0.00818331458976719
+     ],
+     "diff_ci_simultaneous": [
+      -7.730038285464272e-05,
+      0.010083851489625475
+     ],
+     "ratio": 9.354288043755199,
+     "ratio_ci_nominal": [
+      5.539829175492422,
+      15.576938628208984
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.0007645772298177085,
+     "typed_excess": 0.0005686136881510417,
+     "diff": 0.00019596354166666677,
+     "diff_ci_nominal": [
+      1.1370022696741447e-05,
+      0.0003839603950665158
+     ],
+     "diff_ci_simultaneous": [
+      -0.0001582622855015067,
+      0.0005501893688348402
+     ],
+     "ratio": 1.3446338801724602,
+     "ratio_ci_nominal": [
+      1.0158320966621397,
+      1.805844090932334
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0009398701985677085,
+     "typed_excess": 0.0005983988444010417,
+     "diff": 0.0003414713541666668,
+     "diff_ci_nominal": [
+      0.00014564268966910793,
+      0.0005424820083391963
+     ],
+     "diff_ci_simultaneous": [
+      -4.058539287136895e-05,
+      0.0007235281012047026
+     ],
+     "ratio": 1.5706417339566512,
+     "ratio_ci_nominal": [
+      1.212788998264584,
+      2.093072475718532
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.001233978271484375,
+     "typed_excess": 0.0006493428548177084,
+     "diff": 0.0005846354166666667,
+     "diff_ci_nominal": [
+      0.00036185928110557666,
+      0.0008127150152943542
+     ],
+     "diff_ci_simultaneous": [
+      0.00015733091593176496,
+      0.0010119399174015685
+     ],
+     "ratio": 1.9003493490827628,
+     "ratio_ci_nominal": [
+      1.4795256341385115,
+      2.4683267086153684
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0023454691569010423,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.001596516927083334,
+     "diff_ci_nominal": [
+      0.001218100191751174,
+      0.002012952317773758
+     ],
+     "diff_ci_simultaneous": [
+      0.000832623479961203,
+      0.002360410374205465
+     ],
+     "ratio": 3.131667232597624,
+     "ratio_ci_nominal": [
+      2.4580389778166105,
+      4.0238373534737235
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0055230407714843745,
+     "typed_excess": 0.0009885355631510417,
+     "diff": 0.004534505208333333,
+     "diff_ci_nominal": [
+      0.003652445887582236,
+      0.00549718519615614
+     ],
+     "diff_ci_simultaneous": [
+      0.0027800089169149815,
+      0.006289001499751683
+     ],
+     "ratio": 5.587093653848132,
+     "ratio_ci_nominal": [
+      4.508970057062022,
+      6.9469600448946425
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.00048755900065104165,
+     "typed_excess": 0.0003532816569010417,
+     "diff": 0.00013427734374999996,
+     "diff_ci_nominal": [
+      -4.52111401975507e-05,
+      0.0003091517955959906
+     ],
+     "diff_ci_simultaneous": [
+      -0.00020029202378806497,
+      0.0004688467112880649
+     ],
+     "ratio": 1.3800858072504245,
+     "ratio_ci_nominal": [
+      0.9026588812268818,
+      2.1475665179648438
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0005481058756510416,
+     "typed_excess": 0.00037395222981770836,
+     "diff": 0.00017415364583333324,
+     "diff_ci_nominal": [
+      -4.997446099349891e-06,
+      0.00035166800296301446
+     ],
+     "diff_ci_simultaneous": [
+      -0.00016904206393180343,
+      0.0005173493555984699
+     ],
+     "ratio": 1.465710943663121,
+     "ratio_ci_nominal": [
+      0.9878019754799416,
+      2.2277797875150243
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0006294860839843751,
+     "typed_excess": 0.0004061787923177083,
+     "diff": 0.0002233072916666668,
+     "diff_ci_nominal": [
+      4.088151681573145e-05,
+      0.0004055536880764537
+     ],
+     "diff_ci_simultaneous": [
+      -0.00011776984005716938,
+      0.000564384423390503
+     ],
+     "ratio": 1.5497758521375444,
+     "ratio_ci_nominal": [
+      1.0785577663546697,
+      2.2422411862276785
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0008695576985677084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00040690104166666674,
+     "diff_ci_nominal": [
+      0.00022324688687608865,
+      0.0005987940442755037
+     ],
+     "diff_ci_simultaneous": [
+      4.886113711312113e-05,
+      0.0007649409462202124
+     ],
+     "ratio": 1.8794881379037403,
+     "ratio_ci_nominal": [
+      1.392795647594765,
+      2.6349276781180473
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0015197855631510415,
+     "typed_excess": 0.0005988871256510419,
+     "diff": 0.0009208984374999996,
+     "diff_ci_nominal": [
+      0.000668460744152854,
+      0.0011781329566371507
+     ],
+     "diff_ci_simultaneous": [
+      0.0004334038818132896,
+      0.0014083929931867096
+     ],
+     "ratio": 2.5376828087578334,
+     "ratio_ci_nominal": [
+      1.9532750103582763,
+      3.33545166021536
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "comparator lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "comparator robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.00036483764648437495,
+     "typed_excess": 0.0005686136881510417,
+     "diff": -0.00020377604166666678,
+     "diff_ci_nominal": [
+      -0.0003891723963954683,
+      -2.3201679056119122e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.000553541186799832,
+      0.00014598910346649846
+     ],
+     "ratio": 0.6416265631429234,
+     "ratio_ci_nominal": [
+      0.3999842556827239,
+      0.9520732744945322
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0003718363444010417,
+     "typed_excess": 0.0005983988444010417,
+     "diff": -0.00022656249999999998,
+     "diff_ci_nominal": [
+      -0.0004105644809877854,
+      -3.843995306594483e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0005807235066561879,
+      0.00012759850665618796
+     ],
+     "ratio": 0.6213854653633659,
+     "ratio_ci_nominal": [
+      0.3964009994193466,
+      0.9266875663685145
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0003884379069010416,
+     "typed_excess": 0.0006493428548177084,
+     "diff": -0.00026090494791666677,
+     "diff_ci_nominal": [
+      -0.00045033754201346903,
+      -7.365208756434525e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0006200989183136377,
+      9.828902248030423e-05
+     ],
+     "ratio": 0.598201557188288,
+     "ratio_ci_nominal": [
+      0.3873253751032447,
+      0.8696017469683142
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.00041154988606770834,
+     "typed_excess": 0.0007489522298177083,
+     "diff": -0.0003374023437499999,
+     "diff_ci_nominal": [
+      -0.0005329650444896068,
+      -0.00014142004417866275
+     ],
+     "diff_ci_simultaneous": [
+      -0.000712181532228652,
+      3.737684472865214e-05
+     ],
+     "ratio": 0.5495008488964347,
+     "ratio_ci_nominal": [
+      0.36371688479781356,
+      0.7889664250768289
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.00046965535481770845,
+     "typed_excess": 0.0009885355631510417,
+     "diff": -0.0005188802083333332,
+     "diff_ci_nominal": [
+      -0.0007252663446035338,
+      -0.00031441326482513327
+     ],
+     "diff_ci_simultaneous": [
+      -0.0009117403136876092,
+      -0.0001260201029790572
+     ],
+     "ratio": 0.47510213322082395,
+     "ratio_ci_nominal": [
+      0.32934956064597687,
+      0.6502988784054861
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": -1
+    }
+   ]
+  },
+  {
+   "axis": "report_scale",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.0,
+    0.25,
+    0.5,
+    1.0,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "comparator lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.0,
+     "uncapped": false,
+     "comparator_excess": 0.000251068115234375,
+     "typed_excess": 0.0003532816569010417,
+     "diff": -0.00010221354166666669,
+     "diff_ci_nominal": [
+      -0.00027028137541732297,
+      7.246289055485307e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.00042445433321289456,
+      0.0002200272498795612
+     ],
+     "ratio": 0.7106740764202827,
+     "ratio_ci_nominal": [
+      0.36427891189978806,
+      1.246076745674578
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.25,
+     "uncapped": false,
+     "comparator_excess": 0.0002572530110677084,
+     "typed_excess": 0.00037395222981770836,
+     "diff": -0.00011669921874999994,
+     "diff_ci_nominal": [
+      -0.00028774203726904485,
+      6.073766839021103e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.00044683989926518606,
+      0.00021344146176518618
+     ],
+     "ratio": 0.6879301433584507,
+     "ratio_ci_nominal": [
+      0.3586996079012224,
+      1.1935239547905068
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 0.5,
+     "uncapped": false,
+     "comparator_excess": 0.0002614847819010417,
+     "typed_excess": 0.0004061787923177083,
+     "diff": -0.00014469401041666656,
+     "diff_ci_nominal": [
+      -0.00031362086468792605,
+      3.0357635489665025e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0004695537269061357,
+      0.00018016570607280258
+     ],
+     "ratio": 0.6437676876455711,
+     "ratio_ci_nominal": [
+      0.35354335034250345,
+      1.0921172890921704
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.00029208374023437494,
+     "typed_excess": 0.0004626566569010417,
+     "diff": -0.00017057291666666675,
+     "diff_ci_nominal": [
+      -0.00034385679984815724,
+      1.5086160404884637e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0005131063674109254,
+      0.0001719605340775919
+     ],
+     "ratio": 0.631318572590752,
+     "ratio_ci_nominal": [
+      0.36017983243443646,
+      1.037905014731446
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0003265889485677084,
+     "typed_excess": 0.0005988871256510419,
+     "diff": -0.0002722981770833335,
+     "diff_ci_nominal": [
+      -0.00045195501167533337,
+      -8.410686539549739e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.000621810082304977,
+      7.721372813831014e-05
+     ],
+     "ratio": 0.5453263805139876,
+     "ratio_ci_nominal": [
+      0.33821071167067274,
+      0.8348183422388424
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 6.000773111979171e-05,
+     "typed_excess": 3.526814778645834e-05,
+     "diff": 2.4739583333333373e-05,
+     "diff_ci_nominal": [
+      -0.0001138626232145416,
+      0.00014904785660458075
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022800971080379906,
+      0.0002774888774704658
+     ],
+     "ratio": 1.7014710124026546,
+     "ratio_ci_nominal": [
+      -8.4503133240509,
+      11.421406344918504
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00012997436523437496,
+     "typed_excess": 0.00021753946940104168,
+     "diff": -8.756510416666673e-05,
+     "diff_ci_nominal": [
+      -0.0002371939334135083,
+      6.49330302342771e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.00036913101430243,
+      0.00019400080596909653
+     ],
+     "ratio": 0.5974748655599716,
+     "ratio_ci_nominal": [
+      0.15421527075876132,
+      1.466881923454839
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.00038794962565104167,
+     "typed_excess": 0.0003254496256510416,
+     "diff": 6.250000000000006e-05,
+     "diff_ci_nominal": [
+      -9.805793793844375e-05,
+      0.0002290814019255885
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002473675823739574,
+      0.0003723675823739575
+     ],
+     "ratio": 1.1920420091895103,
+     "ratio_ci_nominal": [
+      0.764739190650601,
+      1.9556352202357186
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0008653259277343751,
+     "typed_excess": 0.0006159769694010417,
+     "diff": 0.0002493489583333334,
+     "diff_ci_nominal": [
+      2.5825258532184878e-05,
+      0.0005039356695594908
+     ],
+     "diff_ci_simultaneous": [
+      -0.00021459001357035086,
+      0.0007132879302370177
+     ],
+     "ratio": 1.4048024045051444,
+     "ratio_ci_nominal": [
+      1.0370117853007677,
+      1.9338756673315498
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0011295064290364582,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.00038055419921874997,
+     "diff_ci_nominal": [
+      0.00016586068758950295,
+      0.0008726854102964624
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029699028849627376,
+      0.0010580986869337737
+     ],
+     "ratio": 1.5081154499151104,
+     "ratio_ci_nominal": [
+      1.198029704256065,
+      2.2800454881861043
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 5.740356445312501e-05,
+     "typed_excess": 3.543090820312504e-05,
+     "diff": 2.1972656249999965e-05,
+     "diff_ci_nominal": [
+      -0.000128202495106638,
+      0.00014336453481236797
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023370875364984718,
+      0.0002776540661498471
+     ],
+     "ratio": 1.6201550387596881,
+     "ratio_ci_nominal": [
+      -7.9968686714811446,
+      10.745185595505731
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 8.179728190104172e-05,
+     "typed_excess": 0.00015992228190104169,
+     "diff": -7.812499999999996e-05,
+     "diff_ci_nominal": [
+      -0.0002171905429401934,
+      6.396916350517371e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003493679268606864,
+      0.00019311792686068648
+     ],
+     "ratio": 0.5114814579225243,
+     "ratio_ci_nominal": [
+      -0.06502932934716582,
+      1.837821955750329
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0002338155110677084,
+     "typed_excess": 0.00020809936523437497,
+     "diff": 2.571614583333343e-05,
+     "diff_ci_nominal": [
+      -0.00013014740761478136,
+      0.0001746470987309719
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002656813356099147,
+      0.00031711362727658153
+     ],
+     "ratio": 1.1235762819572768,
+     "ratio_ci_nominal": [
+      0.5392818166623906,
+      2.321707800742343
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0004932556152343751,
+     "typed_excess": 0.000377044677734375,
+     "diff": 0.0001162109375000001,
+     "diff_ci_nominal": [
+      -6.904763029551109e-05,
+      0.000300856774915862
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023650813762452367,
+      0.0004689300126245239
+     ],
+     "ratio": 1.308215297450425,
+     "ratio_ci_nominal": [
+      0.8546732111432419,
+      2.041269290854149
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0006822204589843751,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00021956380208333344,
+     "diff_ci_nominal": [
+      4.457887976509011e-05,
+      0.0005119948539515871
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022712276979970457,
+      0.0006662503739663715
+     ],
+     "ratio": 1.4745717992128584,
+     "ratio_ci_nominal": [
+      1.0785323753259737,
+      2.3868053282446726
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "unresolved everywhere",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 4.680379231770829e-05,
+     "typed_excess": 3.526814778645834e-05,
+     "diff": 1.153564453124995e-05,
+     "diff_ci_nominal": [
+      -0.00014712155312097809,
+      0.00011922745116668187
+     ],
+     "diff_ci_simultaneous": [
+      -0.00024162925910129997,
+      0.00026470054816379987
+     ],
+     "ratio": 1.327083934237091,
+     "ratio_ci_nominal": [
+      -6.396094031299273,
+      8.42427064921711
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.0001763610839843751,
+     "typed_excess": 0.00021753946940104168,
+     "diff": -4.117838541666658e-05,
+     "diff_ci_nominal": [
+      -0.00019061576303469718,
+      0.0001204290563591734
+     ],
+     "diff_ci_simultaneous": [
+      -0.00033537436007500463,
+      0.0002530175892416715
+     ],
+     "ratio": 0.8107084404956749,
+     "ratio_ci_nominal": [
+      0.3384110773540473,
+      1.9057184209550075
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0003872985839843751,
+     "typed_excess": 0.0003254496256510416,
+     "diff": 6.184895833333346e-05,
+     "diff_ci_nominal": [
+      -0.0001143400140610418,
+      0.00023761988872295734
+     ],
+     "diff_ci_simultaneous": [
+      -0.00027514624178570814,
+      0.00039884415845237506
+     ],
+     "ratio": 1.1900415715937867,
+     "ratio_ci_nominal": [
+      0.7199891051276914,
+      1.9989843363175601
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.000801361083984375,
+     "typed_excess": 0.0006159769694010417,
+     "diff": 0.0001853841145833333,
+     "diff_ci_nominal": [
+      -2.4489901007678954e-05,
+      0.0004071449348171566
+     ],
+     "diff_ci_simultaneous": [
+      -0.00021959963452565073,
+      0.0005903678636923174
+     ],
+     "ratio": 1.3009594900335242,
+     "ratio_ci_nominal": [
+      0.9660873896116926,
+      1.7481602403052214
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0009372660319010417,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0001883138020833334,
+     "diff_ci_nominal": [
+      -3.232435221176587e-05,
+      0.00041454453573778143
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002367361589868865,
+      0.0006133637631535534
+     ],
+     "ratio": 1.2514363327674025,
+     "ratio_ci_nominal": [
+      0.9618015919214159,
+      1.6298212334007929
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "unresolved everywhere",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 4.2897542317708284e-05,
+     "typed_excess": 3.543090820312504e-05,
+     "diff": 7.466634114583243e-06,
+     "diff_ci_nominal": [
+      -0.0001512748827788992,
+      0.00012152544069032989
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002506749943693303,
+      0.0002656082625984968
+     ],
+     "ratio": 1.2107378696525954,
+     "ratio_ci_nominal": [
+      -6.020732731265827,
+      8.793664128440794
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00013274129231770836,
+     "typed_excess": 0.00015992228190104169,
+     "diff": -2.718098958333332e-05,
+     "diff_ci_nominal": [
+      -0.0001688072961000322,
+      0.0001308233935245359
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003097624347508616,
+      0.00025540045558419496
+     ],
+     "ratio": 0.8300362572355449,
+     "ratio_ci_nominal": [
+      0.23670830172052792,
+      2.7104557699847702
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.00025774129231770837,
+     "typed_excess": 0.00020809936523437497,
+     "diff": 4.9641927083333395e-05,
+     "diff_ci_nominal": [
+      -0.00011010778921589036,
+      0.0002126356344163247
+     ],
+     "diff_ci_simultaneous": [
+      -0.00025855295906710845,
+      0.00035783681323377524
+     ],
+     "ratio": 1.2385491518795526,
+     "ratio_ci_nominal": [
+      0.5954591637767157,
+      2.6960724436584593
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.000450775146484375,
+     "typed_excess": 0.000377044677734375,
+     "diff": 7.373046875000001e-05,
+     "diff_ci_nominal": [
+      -9.246690176637118e-05,
+      0.00024727433108002523
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002487784290473641,
+      0.00039623936654736413
+     ],
+     "ratio": 1.1955483609874544,
+     "ratio_ci_nominal": [
+      0.7949265153764297,
+      1.8428407718261413
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0005389912923177084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 7.633463541666672e-05,
+     "diff_ci_nominal": [
+      -0.0001036460505726531,
+      0.0002566877464091789
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002651764767572299,
+      0.0004178457475905633
+     ],
+     "ratio": 1.1649919746707418,
+     "ratio_ci_nominal": [
+      0.8136454511326132,
+      1.6840109574643447
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 4.501342773437504e-05,
+     "typed_excess": 3.526814778645834e-05,
+     "diff": 9.745279947916705e-06,
+     "diff_ci_nominal": [
+      -0.00014320095115911185,
+      0.0001229802683890332
+     ],
+     "diff_ci_simultaneous": [
+      -0.00024062826775045034,
+      0.00026011882764628375
+     ],
+     "ratio": 1.2763195846553226,
+     "ratio_ci_nominal": [
+      -7.134831555188009,
+      8.455819180785186
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00010556030273437504,
+     "typed_excess": 0.00021753946940104168,
+     "diff": -0.00011197916666666664,
+     "diff_ci_nominal": [
+      -0.00024208007600864956,
+      6.147707812377138e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.000402682585991209,
+      0.00017872425265787575
+     ],
+     "ratio": 0.4852466682253918,
+     "ratio_ci_nominal": [
+      0.1394569074439915,
+      1.4763535122498035
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0004602152506510416,
+     "typed_excess": 0.0003254496256510416,
+     "diff": 0.000134765625,
+     "diff_ci_nominal": [
+      -6.075274489997743e-05,
+      0.0003624296604490653
+     ],
+     "diff_ci_simultaneous": [
+      -0.00026810026556590625,
+      0.0005376315155659063
+     ],
+     "ratio": 1.4140905823148815,
+     "ratio_ci_nominal": [
+      0.8424476501026679,
+      2.434194749517252
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0014533793131510416,
+     "typed_excess": 0.0006159769694010417,
+     "diff": 0.0008374023437499999,
+     "diff_ci_nominal": [
+      0.0003856965791972786,
+      0.0013997796236974024
+     ],
+     "diff_ci_simultaneous": [
+      -0.00014227563455755134,
+      0.0018170803220575512
+     ],
+     "ratio": 2.3594702161742602,
+     "ratio_ci_nominal": [
+      1.586247442653116,
+      3.478649793048169
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0019286600748697918,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0011797078450520835,
+     "diff_ci_nominal": [
+      0.0006769916407855556,
+      0.0019976395038599653
+     ],
+     "diff_ci_simultaneous": [
+      -7.573843679197618e-05,
+      0.002435154126896143
+     ],
+     "ratio": 2.5751443123938884,
+     "ratio_ci_nominal": [
+      1.8313944599099379,
+      3.864317426129826
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 3.280639648437498e-05,
+     "typed_excess": 3.543090820312504e-05,
+     "diff": -2.6245117187500633e-06,
+     "diff_ci_nominal": [
+      -0.00015570420777100195,
+      0.0001103302971895407
+     ],
+     "diff_ci_simultaneous": [
+      -0.00025583717226556414,
+      0.000250588148828064
+     ],
+     "ratio": 0.9259259259259243,
+     "ratio_ci_nominal": [
+      -5.628373271109949,
+      8.170277313611875
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 6.568400065104166e-05,
+     "typed_excess": 0.00015992228190104169,
+     "diff": -9.423828125000003e-05,
+     "diff_ci_nominal": [
+      -0.0002150653339275808,
+      7.875015540045824e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003729005946375685,
+      0.00018442403213756847
+     ],
+     "ratio": 0.41072450861904447,
+     "ratio_ci_nominal": [
+      0.009705805866536684,
+      2.0074016635105463
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0002504170735677084,
+     "typed_excess": 0.00020809936523437497,
+     "diff": 4.231770833333344e-05,
+     "diff_ci_nominal": [
+      -0.00011440172951860147,
+      0.00020448242309652423
+     ],
+     "diff_ci_simultaneous": [
+      -0.00025745710849120706,
+      0.00034209252515787395
+     ],
+     "ratio": 1.2033533753727337,
+     "ratio_ci_nominal": [
+      0.6075608433746943,
+      2.5658401686688186
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0009323832194010418,
+     "typed_excess": 0.000377044677734375,
+     "diff": 0.0005553385416666668,
+     "diff_ci_nominal": [
+      0.0002087423688126656,
+      0.0010079550985471707
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002114679515042672,
+      0.0013221450348376007
+     ],
+     "ratio": 2.4728719816538516,
+     "ratio_ci_nominal": [
+      1.4668460829732686,
+      4.160933127503491
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0012825012207031252,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.0008198445638020835,
+     "diff_ci_nominal": [
+      0.0005226979381984994,
+      0.0013097807221696595
+     ],
+     "diff_ci_simultaneous": [
+      7.390246292982949e-05,
+      0.0015657866646743375
+     ],
+     "ratio": 2.7720366746553506,
+     "ratio_ci_nominal": [
+      1.978871157699234,
+      4.4469990555284
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 5.168660481770829e-05,
+     "typed_excess": 3.526814778645834e-05,
+     "diff": 1.6418457031249954e-05,
+     "diff_ci_nominal": [
+      -0.0001218849173244156,
+      0.00014113705139964458
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023328506099171305,
+      0.00026612197505421296
+     ],
+     "ratio": 1.465532160369194,
+     "ratio_ci_nominal": [
+      -8.576413483924687,
+      9.997782446908234
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00020956420898437503,
+     "typed_excess": 0.00021753946940104168,
+     "diff": -7.975260416666656e-06,
+     "diff_ci_nominal": [
+      -0.0001687081421408253,
+      0.0001597337394066048
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003152262691961687,
+      0.0002992757483628354
+     ],
+     "ratio": 0.9633387888707038,
+     "ratio_ci_nominal": [
+      0.43137932277591867,
+      2.2438597265548546
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0005822855631510417,
+     "typed_excess": 0.0003254496256510416,
+     "diff": 0.0002568359375000001,
+     "diff_ci_nominal": [
+      8.58862894436374e-05,
+      0.00042984797396849474
+     ],
+     "diff_ci_simultaneous": [
+      -6.64041911974176e-05,
+      0.0005800760661974179
+     ],
+     "ratio": 1.789172631513144,
+     "ratio_ci_nominal": [
+      1.2060830631954804,
+      2.826562994980689
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0014756774902343751,
+     "typed_excess": 0.0006159769694010417,
+     "diff": 0.0008597005208333334,
+     "diff_ci_nominal": [
+      0.0006130304961283248,
+      0.0011166913044879322
+     ],
+     "diff_ci_simultaneous": [
+      0.0003735764889040844,
+      0.0013458245527625825
+     ],
+     "ratio": 2.3956699090053344,
+     "ratio_ci_nominal": [
+      1.8656932542639413,
+      3.1031556097551967
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0023454691569010423,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.001596516927083334,
+     "diff_ci_nominal": [
+      0.001218100191751174,
+      0.002012952317773758
+     ],
+     "diff_ci_simultaneous": [
+      0.000832623479961203,
+      0.002360410374205465
+     ],
+     "ratio": 3.131667232597624,
+     "ratio_ci_nominal": [
+      2.4580389778166105,
+      4.0238373534737235
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 4.680379231770829e-05,
+     "typed_excess": 3.543090820312504e-05,
+     "diff": 1.1372884114583246e-05,
+     "diff_ci_nominal": [
+      -0.00012465851929239474,
+      0.00013318726813824901
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023413999004512847,
+      0.00025688575827429496
+     ],
+     "ratio": 1.3209876543209849,
+     "ratio_ci_nominal": [
+      -7.4112518132320195,
+      11.613478921015497
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00015764363606770833,
+     "typed_excess": 0.00015992228190104169,
+     "diff": -2.2786458333333534e-06,
+     "diff_ci_nominal": [
+      -0.000152314971727216,
+      0.00016003951344618705
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029983735436129195,
+      0.00029528006269462524
+     ],
+     "ratio": 0.9857515425227401,
+     "ratio_ci_nominal": [
+      0.30330388591707086,
+      3.2402334727592708
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0003244730631510417,
+     "typed_excess": 0.00020809936523437497,
+     "diff": 0.00011637369791666675,
+     "diff_ci_nominal": [
+      -4.4703045836058455e-05,
+      0.00025835174259521577
+     ],
+     "diff_ci_simultaneous": [
+      -0.00017053399195985156,
+      0.00040328138779318506
+     ],
+     "ratio": 1.5592217822750163,
+     "ratio_ci_nominal": [
+      0.851335699173857,
+      2.9886002556502045
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006454366048177084,
+     "typed_excess": 0.000377044677734375,
+     "diff": 0.0002683919270833334,
+     "diff_ci_nominal": [
+      9.035876185483659e-05,
+      0.0004443984093371597
+     ],
+     "diff_ci_simultaneous": [
+      -6.349557604368476e-05,
+      0.0006002794302103515
+     ],
+     "ratio": 1.7118305679212196,
+     "ratio_ci_nominal": [
+      1.1960971702248713,
+      2.5591040192493493
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.0008695576985677084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00040690104166666674,
+     "diff_ci_nominal": [
+      0.00022324688687608865,
+      0.0005987940442755037
+     ],
+     "diff_ci_simultaneous": [
+      4.886113711312113e-05,
+      0.0007649409462202124
+     ],
+     "ratio": 1.8794881379037403,
+     "ratio_ci_nominal": [
+      1.392795647594765,
+      2.6349276781180473
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "comparator lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 7.074991861979167e-05,
+     "typed_excess": 3.526814778645834e-05,
+     "diff": 3.548177083333333e-05,
+     "diff_ci_nominal": [
+      -0.00011067943823285861,
+      0.00016445048014350637
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022964601813203886,
+      0.0003006095597987055
+     ],
+     "ratio": 2.006057109893279,
+     "ratio_ci_nominal": [
+      -8.96074790321389,
+      12.520009273744485
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.00014722696940104167,
+     "typed_excess": 0.00021753946940104168,
+     "diff": -7.031250000000001e-05,
+     "diff_ci_nominal": [
+      -0.00022124070826960398,
+      8.793882516932035e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.00036700945507782493,
+      0.00022638445507782492
+     ],
+     "ratio": 0.6767827916764086,
+     "ratio_ci_nominal": [
+      0.18711331832638,
+      1.6927771407564807
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.0001716410319010417,
+     "typed_excess": 0.0003254496256510416,
+     "diff": -0.00015380859374999992,
+     "diff_ci_nominal": [
+      -0.0002895006029569746,
+      4.161455981729134e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.00046813319515374584,
+      0.000160516007653746
+     ],
+     "ratio": 0.5273966180101899,
+     "ratio_ci_nominal": [
+      0.2786848413215133,
+      1.1677378629263553
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.0003461201985677084,
+     "typed_excess": 0.0006159769694010417,
+     "diff": -0.0002698567708333333,
+     "diff_ci_nominal": [
+      -0.0004486166849220945,
+      -8.818164472262692e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0006157191061354651,
+      7.60055644687985e-05
+     ],
+     "ratio": 0.5619044473436494,
+     "ratio_ci_nominal": [
+      0.35571274688948945,
+      0.8366101460281258
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.00041154988606770834,
+     "typed_excess": 0.0007489522298177083,
+     "diff": -0.0003374023437499999,
+     "diff_ci_nominal": [
+      -0.0005329650444896068,
+      -0.00014142004417866275
+     ],
+     "diff_ci_simultaneous": [
+      -0.000712181532228652,
+      3.737684472865214e-05
+     ],
+     "ratio": 0.5495008488964347,
+     "ratio_ci_nominal": [
+      0.36371688479781356,
+      0.7889664250768289
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "duration_cap",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    2.0,
+    5.0,
+    10.0,
+    20.0,
+    null
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "unresolved everywhere",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 6.847127278645831e-05,
+     "typed_excess": 3.543090820312504e-05,
+     "diff": 3.304036458333327e-05,
+     "diff_ci_nominal": [
+      -0.00011849537673600426,
+      0.00016159733134815145
+     ],
+     "diff_ci_simultaneous": [
+      -0.00023293811895039074,
+      0.0002990188481170573
+     ],
+     "ratio": 1.932529428653457,
+     "ratio_ci_nominal": [
+      -11.00501925375344,
+      13.01843566708829
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 5.0,
+     "uncapped": false,
+     "comparator_excess": 0.0001257425944010417,
+     "typed_excess": 0.00015992228190104169,
+     "diff": -3.4179687499999976e-05,
+     "diff_ci_nominal": [
+      -0.00018414438395475584,
+      0.00011715456157907011
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003163970772884082,
+      0.00024803770228840825
+     ],
+     "ratio": 0.7862731378411044,
+     "ratio_ci_nominal": [
+      0.1370650381008297,
+      2.568691443873416
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 10.0,
+     "uncapped": false,
+     "comparator_excess": 0.00014236450195312497,
+     "typed_excess": 0.00020809936523437497,
+     "diff": -6.573486328125e-05,
+     "diff_ci_nominal": [
+      -0.00021137923585379446,
+      0.00011783524653118789
+     ],
+     "diff_ci_simultaneous": [
+      -0.00037470178888573453,
+      0.00024323206232323454
+     ],
+     "ratio": 0.6841179058512978,
+     "ratio_ci_nominal": [
+      0.25780260419334833,
+      1.8523289772496538
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 20.0,
+     "uncapped": false,
+     "comparator_excess": 0.00025513712565104166,
+     "typed_excess": 0.000377044677734375,
+     "diff": -0.00012190755208333335,
+     "diff_ci_nominal": [
+      -0.0002820536591251117,
+      5.5488048526368824e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0004373595834360365,
+      0.00019354447926936977
+     ],
+     "ratio": 0.6766761095372993,
+     "ratio_ci_nominal": [
+      0.3713239491035821,
+      1.1749714159467382
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": null,
+     "uncapped": true,
+     "comparator_excess": 0.00029208374023437494,
+     "typed_excess": 0.0004626566569010417,
+     "diff": -0.00017057291666666675,
+     "diff_ci_nominal": [
+      -0.00034385679984815724,
+      1.5086160404884637e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0005131063674109254,
+      0.0001719605340775919
+     ],
+     "ratio": 0.631318572590752,
+     "ratio_ci_nominal": [
+      0.36017983243443646,
+      1.037905014731446
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.002088490804036458,
+     "typed_excess": 0.000734954833984375,
+     "diff": 0.0013535359700520833,
+     "diff_ci_nominal": [
+      0.0005624125292533747,
+      0.002302354308142122
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003128966987787083,
+      0.003019968638882875
+     ],
+     "ratio": 2.8416587080790046,
+     "ratio_ci_nominal": [
+      1.7260789184473733,
+      4.32632043145357
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0011295064290364582,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.00038055419921874997,
+     "diff_ci_nominal": [
+      0.00016586068758950295,
+      0.0008726854102964624
+     ],
+     "diff_ci_simultaneous": [
+      -0.00029699028849627376,
+      0.0010580986869337737
+     ],
+     "ratio": 1.5081154499151104,
+     "ratio_ci_nominal": [
+      1.198029704256065,
+      2.2800454881861043
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0008225199381510417,
+     "typed_excess": 0.0006140238444010416,
+     "diff": 0.00020849609375000013,
+     "diff_ci_nominal": [
+      -1.521931944495453e-06,
+      0.0004393310759501899
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002072960264896965,
+      0.0006242882139896968
+     ],
+     "ratio": 1.339556998724342,
+     "ratio_ci_nominal": [
+      0.9977127229456028,
+      1.8299865139714924
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.000658294677734375,
+     "typed_excess": 0.0006390889485677083,
+     "diff": 1.920572916666672e-05,
+     "diff_ci_nominal": [
+      -0.00017372080030653476,
+      0.00021882509249144855
+     ],
+     "diff_ci_simultaneous": [
+      -0.00035829389204047814,
+      0.0003967053503738116
+     ],
+     "ratio": 1.0300517309988062,
+     "ratio_ci_nominal": [
+      0.7661978023668671,
+      1.411520913865145
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "shallow",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0011509908040364582,
+     "typed_excess": 0.0003941345214843751,
+     "diff": 0.0007568562825520832,
+     "diff_ci_nominal": [
+      0.00030638427547877026,
+      0.0013054139301605897
+     ],
+     "diff_ci_simultaneous": [
+      -0.00019109169241483023,
+      0.0017048042575189964
+     ],
+     "ratio": 2.9202993934701245,
+     "ratio_ci_nominal": [
+      1.6871229683328106,
+      4.980219424706779
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006822204589843751,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00021956380208333344,
+     "diff_ci_nominal": [
+      4.457887976509011e-05,
+      0.0005119948539515871
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022712276979970457,
+      0.0006662503739663715
+     ],
+     "ratio": 1.4745717992128584,
+     "ratio_ci_nominal": [
+      1.0785323753259737,
+      2.3868053282446726
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.000513763427734375,
+     "typed_excess": 0.0004139912923177083,
+     "diff": 9.977213541666674e-05,
+     "diff_ci_nominal": [
+      -7.671986740755954e-05,
+      0.000296533972008188
+     ],
+     "diff_ci_simultaneous": [
+      -0.00025296364112144547,
+      0.00045250791195477894
+     ],
+     "ratio": 1.2410005651522227,
+     "ratio_ci_nominal": [
+      0.8428787398698627,
+      1.9027127446434087
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.000535736083984375,
+     "typed_excess": 0.0004939066569010417,
+     "diff": 4.182942708333328e-05,
+     "diff_ci_nominal": [
+      -0.00015408081465165897,
+      0.00022877514912547913
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003231758546863495,
+      0.00040683470885301607
+     ],
+     "ratio": 1.0846909562745863,
+     "ratio_ci_nominal": [
+      0.7431441412404358,
+      1.575402811335096
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0009675394694010418,
+     "typed_excess": 0.000734954833984375,
+     "diff": 0.00023258463541666686,
+     "diff_ci_nominal": [
+      1.8109059094749106e-05,
+      0.0004708427678193093
+     ],
+     "diff_ci_simultaneous": [
+      -0.00019554650259350533,
+      0.000660715773426839
+     ],
+     "ratio": 1.316461127489654,
+     "ratio_ci_nominal": [
+      1.0217153282898812,
+      1.730909522065402
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0009372660319010417,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0001883138020833334,
+     "diff_ci_nominal": [
+      -3.232435221176587e-05,
+      0.00041454453573778143
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002367361589868865,
+      0.0006133637631535534
+     ],
+     "ratio": 1.2514363327674025,
+     "ratio_ci_nominal": [
+      0.9618015919214159,
+      1.6298212334007929
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0009011332194010417,
+     "typed_excess": 0.0006140238444010416,
+     "diff": 0.00028710937500000015,
+     "diff_ci_nominal": [
+      8.581446749324347e-05,
+      0.000495704615274493
+     ],
+     "diff_ci_simultaneous": [
+      -0.00010210609532046981,
+      0.0006763248453204702
+     ],
+     "ratio": 1.4675866867679466,
+     "ratio_ci_nominal": [
+      1.1207190515837528,
+      1.9235549674276562
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.000813568115234375,
+     "typed_excess": 0.0006390889485677083,
+     "diff": 0.00017447916666666664,
+     "diff_ci_nominal": [
+      -3.236890401561208e-05,
+      0.0003768700426458469
+     ],
+     "diff_ci_simultaneous": [
+      -0.00021567043678678898,
+      0.0005646287701201223
+     ],
+     "ratio": 1.2730123358535614,
+     "ratio_ci_nominal": [
+      0.9557198451426145,
+      1.7061702940474186
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "deep",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0005557556152343751,
+     "typed_excess": 0.0003941345214843751,
+     "diff": 0.00016162109374999998,
+     "diff_ci_nominal": [
+      -3.988686202062651e-05,
+      0.0003661394013409108
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022512830138115837,
+      0.0005483704888811583
+     ],
+     "ratio": 1.4100658149438636,
+     "ratio_ci_nominal": [
+      0.9159256854320361,
+      2.233633743220512
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0005389912923177084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 7.633463541666672e-05,
+     "diff_ci_nominal": [
+      -0.0001036460505726531,
+      0.0002566877464091789
+     ],
+     "diff_ci_simultaneous": [
+      -0.0002651764767572299,
+      0.0004178457475905633
+     ],
+     "ratio": 1.1649919746707418,
+     "ratio_ci_nominal": [
+      0.8136454511326132,
+      1.6840109574643447
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0006234639485677083,
+     "typed_excess": 0.0004139912923177083,
+     "diff": 0.00020947265625000002,
+     "diff_ci_nominal": [
+      2.326039418858685e-05,
+      0.000405165042542851
+     ],
+     "diff_ci_simultaneous": [
+      -0.00015622384926261085,
+      0.0005751691617626108
+     ],
+     "ratio": 1.5059832420080106,
+     "ratio_ci_nominal": [
+      1.0497060238122937,
+      2.245356790068713
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006345316569010416,
+     "typed_excess": 0.0004939066569010417,
+     "diff": 0.0001406249999999999,
+     "diff_ci_nominal": [
+      -5.1764316964083474e-05,
+      0.00033572059011116156
+     ],
+     "diff_ci_simultaneous": [
+      -0.00022780700762055437,
+      0.0005090570076205542
+     ],
+     "ratio": 1.284719790744135,
+     "ratio_ci_nominal": [
+      0.9118608262828088,
+      1.8121913510058352
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.004035268147786458,
+     "typed_excess": 0.000734954833984375,
+     "diff": 0.0033003133138020833,
+     "diff_ci_nominal": [
+      0.001850278255088356,
+      0.005452624398259368
+     ],
+     "diff_ci_simultaneous": [
+      -0.00019399035352673025,
+      0.006794616981130897
+     ],
+     "ratio": 5.490498138382539,
+     "ratio_ci_nominal": [
+      3.41513635938449,
+      8.781603599392957
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0019286600748697918,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.0011797078450520835,
+     "diff_ci_nominal": [
+      0.0006769916407855556,
+      0.0019976395038599653
+     ],
+     "diff_ci_simultaneous": [
+      -7.573843679197618e-05,
+      0.002435154126896143
+     ],
+     "ratio": 2.5751443123938884,
+     "ratio_ci_nominal": [
+      1.8313944599099379,
+      3.864317426129826
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.001032806396484375,
+     "typed_excess": 0.0006140238444010416,
+     "diff": 0.0004187825520833335,
+     "diff_ci_nominal": [
+      0.00016061326415255775,
+      0.000722285612270468
+     ],
+     "diff_ci_simultaneous": [
+      -0.00011741552886544097,
+      0.000954980633032108
+     ],
+     "ratio": 1.6820297874455363,
+     "ratio_ci_nominal": [
+      1.2261404572242562,
+      2.3481502899021245
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0006469014485677083,
+     "typed_excess": 0.0006390889485677083,
+     "diff": 7.812500000000007e-06,
+     "diff_ci_nominal": [
+      -0.00019581943733934677,
+      0.00021084059190157992
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003803461888825436,
+      0.0003959711888825436
+     ],
+     "ratio": 1.012224432948667,
+     "ratio_ci_nominal": [
+      0.7364848832334454,
+      1.406256130410732
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "memory",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0027252095540364583,
+     "typed_excess": 0.0003941345214843751,
+     "diff": 0.002331075032552083,
+     "diff_ci_nominal": [
+      0.0014294162906586876,
+      0.003681253119602504
+     ],
+     "diff_ci_simultaneous": [
+      0.0001587090214697326,
+      0.004503441043634433
+     ],
+     "ratio": 6.91441476319525,
+     "ratio_ci_nominal": [
+      4.270684100669527,
+      11.78537345948607
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0012825012207031252,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.0008198445638020835,
+     "diff_ci_nominal": [
+      0.0005226979381984994,
+      0.0013097807221696595
+     ],
+     "diff_ci_simultaneous": [
+      7.390246292982949e-05,
+      0.0015657866646743375
+     ],
+     "ratio": 2.7720366746553506,
+     "ratio_ci_nominal": [
+      1.978871157699234,
+      4.4469990555284
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.000734954833984375,
+     "typed_excess": 0.0004139912923177083,
+     "diff": 0.00032096354166666666,
+     "diff_ci_nominal": [
+      0.00010639376119140901,
+      0.0005808379062741794
+     ],
+     "diff_ci_simultaneous": [
+      -0.00013485439954624614,
+      0.0007767814828795795
+     ],
+     "ratio": 1.775290561957884,
+     "ratio_ci_nominal": [
+      1.2111752570189864,
+      2.734890820847027
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0004956970214843751,
+     "typed_excess": 0.0004939066569010417,
+     "diff": 1.790364583333353e-06,
+     "diff_ci_nominal": [
+      -0.00018480466498125875,
+      0.0001868593956832864
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003580063086203715,
+      0.0003615870377870382
+     ],
+     "ratio": 1.0036249047432704,
+     "ratio_ci_nominal": [
+      0.685181301566142,
+      1.4665270720262076
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "typed robustly lower",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0031914978027343752,
+     "typed_excess": 0.000734954833984375,
+     "diff": 0.0024565429687500003,
+     "diff_ci_nominal": [
+      0.0019054758453483716,
+      0.00311573950848781
+     ],
+     "diff_ci_simultaneous": [
+      0.0012921881297501213,
+      0.0036208978077498792
+     ],
+     "ratio": 4.342440725823195,
+     "ratio_ci_nominal": [
+      3.39151879617309,
+      5.71783072004404
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0023454691569010423,
+     "typed_excess": 0.0007489522298177083,
+     "diff": 0.001596516927083334,
+     "diff_ci_nominal": [
+      0.001218100191751174,
+      0.002012952317773758
+     ],
+     "diff_ci_simultaneous": [
+      0.000832623479961203,
+      0.002360410374205465
+     ],
+     "ratio": 3.131667232597624,
+     "ratio_ci_nominal": [
+      2.4580389778166105,
+      4.0238373534737235
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0017805277506510418,
+     "typed_excess": 0.0006140238444010416,
+     "diff": 0.0011665039062500001,
+     "diff_ci_nominal": [
+      0.0008908960186499208,
+      0.001457728552320697
+     ],
+     "diff_ci_simultaneous": [
+      0.000622153981238229,
+      0.0017108538312617712
+     ],
+     "ratio": 2.8997697188582037,
+     "ratio_ci_nominal": [
+      2.275653828580759,
+      3.7708514221902316
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.001218841552734375,
+     "typed_excess": 0.0006390889485677083,
+     "diff": 0.0005797526041666667,
+     "diff_ci_nominal": [
+      0.00035215623206466903,
+      0.000800983255105015
+     ],
+     "diff_ci_simultaneous": [
+      0.00015315000967695277,
+      0.0010063551986563806
+     ],
+     "ratio": 1.9071547950656587,
+     "ratio_ci_nominal": [
+      1.475315338439664,
+      2.5155808199572256
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "priority",
+   "typed": "typed_paper",
+   "budget_matched": true,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0007841084798177083,
+     "typed_excess": 0.0003941345214843751,
+     "diff": 0.0003899739583333332,
+     "diff_ci_nominal": [
+      0.00020357735835744618,
+      0.0005884303305823715
+     ],
+     "diff_ci_simultaneous": [
+      2.3612004945097287e-05,
+      0.0007563359117215691
+     ],
+     "ratio": 1.9894437991998963,
+     "ratio_ci_nominal": [
+      1.419253884721464,
+      2.9436703409388234
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.0008695576985677084,
+     "typed_excess": 0.0004626566569010417,
+     "diff": 0.00040690104166666674,
+     "diff_ci_nominal": [
+      0.00022324688687608865,
+      0.0005987940442755037
+     ],
+     "diff_ci_simultaneous": [
+      4.886113711312113e-05,
+      0.0007649409462202124
+     ],
+     "ratio": 1.8794881379037403,
+     "ratio_ci_nominal": [
+      1.392795647594765,
+      2.6349276781180473
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0009694925944010418,
+     "typed_excess": 0.0004139912923177083,
+     "diff": 0.0005555013020833335,
+     "diff_ci_nominal": [
+      0.00035482216965006843,
+      0.0007659807480925714
+     ],
+     "diff_ci_simultaneous": [
+      0.00016466552901538785,
+      0.0009463370751512792
+     ],
+     "ratio": 2.3418188072830928,
+     "ratio_ci_nominal": [
+      1.7042973587555617,
+      3.3376830405611355
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0008376566569010418,
+     "typed_excess": 0.0004939066569010417,
+     "diff": 0.0003437500000000001,
+     "diff_ci_nominal": [
+      0.00014595212536056037,
+      0.0005561314718729242
+     ],
+     "diff_ci_simultaneous": [
+      -4.9562714552504796e-05,
+      0.000737062714552505
+     ],
+     "ratio": 1.6959817107078863,
+     "ratio_ci_nominal": [
+      1.242530794622538,
+      2.38353131137489
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "D0",
+   "deployable": true,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "comparator lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "comparator robustly lower",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.00034921264648437504,
+     "typed_excess": 0.000734954833984375,
+     "diff": -0.0003857421874999999,
+     "diff_ci_nominal": [
+      -0.0005598752263293547,
+      -0.00020578026301143883
+     ],
+     "diff_ci_simultaneous": [
+      -0.000723046837529176,
+      -4.8437537470823785e-05
+     ],
+     "ratio": 0.47514844496117603,
+     "ratio_ci_nominal": [
+      0.31893917018181234,
+      0.6816962949512675
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": -1
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.00041154988606770834,
+     "typed_excess": 0.0007489522298177083,
+     "diff": -0.0003374023437499999,
+     "diff_ci_nominal": [
+      -0.0005329650444896068,
+      -0.00014142004417866275
+     ],
+     "diff_ci_simultaneous": [
+      -0.000712181532228652,
+      3.737684472865214e-05
+     ],
+     "ratio": 0.5495008488964347,
+     "ratio_ci_nominal": [
+      0.36371688479781356,
+      0.7889664250768289
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0003200785319010418,
+     "typed_excess": 0.0006140238444010416,
+     "diff": -0.00029394531249999983,
+     "diff_ci_nominal": [
+      -0.0004652778488791586,
+      -0.0001326907336049914
+     ],
+     "diff_ci_simultaneous": [
+      -0.0006123217972970423,
+      2.443117229704257e-05
+     ],
+     "ratio": 0.5212802968804363,
+     "ratio_ci_nominal": [
+      0.3337079931739229,
+      0.753707233661919
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0002915954589843751,
+     "typed_excess": 0.0006390889485677083,
+     "diff": -0.0003474934895833332,
+     "diff_ci_nominal": [
+      -0.0005380892291852353,
+      -0.0001612676957129945
+     ],
+     "diff_ci_simultaneous": [
+      -0.0007013496109691544,
+      6.362631802487868e-06
+     ],
+     "ratio": 0.4562674094707522,
+     "ratio_ci_nominal": [
+      0.2752570257127782,
+      0.7023584953179032
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "footprint",
+   "comparator": "universal",
+   "typed": "typed_paper",
+   "budget_matched": false,
+   "decoder": "F",
+   "deployable": false,
+   "admissible": [
+    0.7,
+    1.0,
+    1.4,
+    2.0
+   ],
+   "verdict_simultaneous": "unresolved everywhere",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "comparator lower where resolved",
+   "frontiers_nominal": [],
+   "note": "",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 0.7,
+     "uncapped": false,
+     "comparator_excess": 0.0001997985839843749,
+     "typed_excess": 0.0003941345214843751,
+     "diff": -0.00019433593750000017,
+     "diff_ci_nominal": [
+      -0.00035909969828923713,
+      -2.6141969195281535e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.000510254121279754,
+      0.00012158224627975366
+     ],
+     "ratio": 0.5069299264421212,
+     "ratio_ci_nominal": [
+      0.22721871325353454,
+      0.9153360157728626
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.0,
+     "uncapped": false,
+     "comparator_excess": 0.00029208374023437494,
+     "typed_excess": 0.0004626566569010417,
+     "diff": -0.00017057291666666675,
+     "diff_ci_nominal": [
+      -0.00034385679984815724,
+      1.5086160404884637e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0005131063674109254,
+      0.0001719605340775919
+     ],
+     "ratio": 0.631318572590752,
+     "ratio_ci_nominal": [
+      0.36017983243443646,
+      1.037905014731446
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 1.4,
+     "uncapped": false,
+     "comparator_excess": 0.0002536722819010417,
+     "typed_excess": 0.0004139912923177083,
+     "diff": -0.00016031901041666657,
+     "diff_ci_nominal": [
+      -0.0003204544816649411,
+      3.1896533379281213e-06
+     ],
+     "diff_ci_simultaneous": [
+      -0.00046874277170352803,
+      0.00014810475087019488
+     ],
+     "ratio": 0.6127478683932478,
+     "ratio_ci_nominal": [
+      0.33094471509281953,
+      1.00924489783677
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 2.0,
+     "uncapped": false,
+     "comparator_excess": 0.0002351175944010417,
+     "typed_excess": 0.0004939066569010417,
+     "diff": -0.0002587890625,
+     "diff_ci_nominal": [
+      -0.00042919860566038425,
+      -7.304017948652423e-05
+     ],
+     "diff_ci_simultaneous": [
+      -0.0005951490614389015,
+      7.757093643890147e-05
+     ],
+     "ratio": 0.47603649620002886,
+     "ratio_ci_nominal": [
+      0.2591167619219166,
+      0.8184439537374616
+     ],
+     "sign_nominal": -1,
+     "sign_simultaneous": 0
+    }
+   ]
+  },
+  {
+   "axis": "protected_count",
+   "comparator": "shallow (168)",
+   "typed": "typed (n)",
+   "budget_matched": true,
+   "decoder": "D0C",
+   "deployable": true,
+   "admissible": [
+    117.0,
+    123.0,
+    132.0,
+    150.0,
+    168.0,
+    204.0
+   ],
+   "verdict_simultaneous": "typed lower where resolved",
+   "frontiers_simultaneous": [],
+   "verdict_nominal": "typed lower where resolved",
+   "frontiers_nominal": [],
+   "note": "typed matches shallow-168 at 118.8 (117.0-133.1) protected ancillas; 28% of replicates sit at the lowest swept count",
+   "observations": "not assessed: no observational constraint on these parameters is available yet",
+   "cells": [
+    {
+     "value": 117.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.00082867431640625,
+     "diff": -7.080078125000001e-05,
+     "diff_ci_nominal": [
+      -0.0004948419860516634,
+      0.00025060377246199846
+     ],
+     "diff_ci_simultaneous": [
+      -0.000771514948639003,
+      0.000629913386139003
+     ],
+     "ratio": 0.9145613905870221,
+     "ratio_ci_nominal": [
+      0.5321136205241324,
+      1.3236598067698646
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 123.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.0006190388997395833,
+     "diff": 0.00013883463541666666,
+     "diff_ci_nominal": [
+      -0.00014539219222823305,
+      0.000455595477021513
+     ],
+     "diff_ci_simultaneous": [
+      -0.0004401313439439537,
+      0.000717800614777287
+     ],
+     "ratio": 1.2242744930489369,
+     "ratio_ci_nominal": [
+      0.7768604111922188,
+      1.7837379539320835
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 132.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.0005099894205729166,
+     "diff": 0.00024788411458333335,
+     "diff_ci_nominal": [
+      -3.328867185936938e-05,
+      0.0005653703429518105
+     ],
+     "diff_ci_simultaneous": [
+      -0.0003190336101895981,
+      0.0008148018393562648
+     ],
+     "ratio": 1.4860573662584275,
+     "ratio_ci_nominal": [
+      0.9421526792725815,
+      2.2250266776354524
+     ],
+     "sign_nominal": 0,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 150.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.0003070271809895834,
+     "diff": 0.0004508463541666666,
+     "diff_ci_nominal": [
+      0.0001772703331236798,
+      0.0007613789994202514
+     ],
+     "diff_ci_simultaneous": [
+      -0.0001056310462352993,
+      0.0010073237545686325
+     ],
+     "ratio": 2.4684248890066924,
+     "ratio_ci_nominal": [
+      1.531936025217871,
+      3.8208614721912104
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 168.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.00024241129557291667,
+     "diff": 0.0005154622395833334,
+     "diff_ci_nominal": [
+      0.0002429761232219572,
+      0.0008301211651367555
+     ],
+     "diff_ci_simultaneous": [
+      -5.00149626722926e-05,
+      0.0010809394418389595
+     ],
+     "ratio": 3.1263953000419638,
+     "ratio_ci_nominal": [
+      1.8465341286684602,
+      5.337208345337851
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 0
+    },
+    {
+     "value": 204.0,
+     "uncapped": false,
+     "comparator_excess": 0.00075787353515625,
+     "typed_excess": 0.00011106363932291666,
+     "diff": 0.0006468098958333333,
+     "diff_ci_nominal": [
+      0.0003806917601490589,
+      0.0009570586453968044
+     ],
+     "diff_ci_simultaneous": [
+      9.424857967078946e-05,
+      0.0011993712119958773
+     ],
+     "ratio": 6.823777248580327,
+     "ratio_ci_nominal": [
+      3.574974040137469,
+      17.887851780872282
+     ],
+     "sign_nominal": 1,
+     "sign_simultaneous": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+name: Bug report
+description: Something does not work or gives a wrong answer.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    id: repro
+    attributes:
+      label: Code to reproduce
+      render: python
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "Output of: python -c \"import breakwater_qec, stim, pymatching, sys; print(breakwater_qec.__version__, stim.__version__, pymatching.__version__, sys.version)\""

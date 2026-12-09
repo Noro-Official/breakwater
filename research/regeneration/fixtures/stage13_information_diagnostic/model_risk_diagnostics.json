@@ -1,0 +1,28 @@
+{
+  "syndrome_only": {
+    "mean_model_risk": 0.05682533354130582,
+    "standard_error_across_records": 0.0012008543827774206
+  },
+  "two_witnesses": {
+    "mean_model_risk": 0.05587327178251854,
+    "standard_error_across_records": 0.0011810358062633074
+  },
+  "perfect_presence": {
+    "mean_model_risk": 0.056481758551180136,
+    "standard_error_across_records": 0.00118953245245157
+  },
+  "perfect_presence_and_location": {
+    "mean_model_risk": 0.05625982809535356,
+    "standard_error_across_records": 0.001183335943894384
+  },
+  "perfect_full_event": {
+    "mean_model_risk": 0.05584205669484897,
+    "standard_error_across_records": 0.0011684812758654937
+  },
+  "perfect_information_headroom": {
+    "mean": 0.0009832768464568438,
+    "standard_error": 0.00010397664983221914,
+    "fraction_records_with_positive_headroom": 0.0784912109375,
+    "interpretation": "Expected maximum benefit of event information for this fixed finite model; not a hardware bound."
+  }
+}

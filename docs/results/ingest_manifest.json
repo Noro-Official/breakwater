@@ -1,0 +1,212 @@
+{
+ "ingested_at": "2026-11-24T23:07:40Z",
+ "results_root": "/tmp/resb",
+ "campaigns": {
+  "status": "ingested",
+  "source": "/tmp/resb/campaigns/state",
+  "certificate": "valid",
+  "chain_root": "ab0bbd2a856b05ed88f68937aaaec0dae7f990b1f35f47b2e9e9015c1b23ccdd",
+  "checks": [
+   "1204 files hashed and chained",
+   "protocol m3_chain3_d9.json matches the frozen copy",
+   "analysis re-run from the inputs: point estimates identical, interval bounds within 0.7% of their widths (numpy unrecorded at certification, 2.3.5 now)"
+  ],
+  "problems": [],
+  "recomputed": true,
+  "reproduction": {
+   "exact": false,
+   "numpy_certified": null,
+   "numpy_now": "2.3.5",
+   "interval_bounds_differing": 19,
+   "max_rel_interval": 0.006930714216722257,
+   "point_values_differing": 0,
+   "max_rel_point": 0.0,
+   "other_differences": [],
+   "examples": [
+    "/decoder_comparisons[0]/diff_ci95[0]",
+    "/decoder_comparisons[2]/diff_ci95[1]",
+    "/decoder_comparisons[0]/diff_ci95[1]",
+    "/comparisons[3]/diff_ci95[1]",
+    "/comparisons[3]/diff_ci_bonferroni[1]"
+   ]
+  },
+  "m4_form": "fabricate",
+  "decision": "typed advantage present: M4 runs as the fabricate-once study"
+ },
+ "open_model": {
+  "status": "ingested",
+  "source": "/tmp/resb/open_model/run_local_20261124",
+  "certificate": "valid",
+  "chain_root": "17d8bd4a907adb574ccf6f5c09d6363147409796a6799f3f45b85c4ce5bebe78",
+  "checks": [
+   "2594 files hashed and chained",
+   "analysis re-run from the inputs: point estimates identical, interval bounds within 1.9% of their widths (numpy unrecorded at certification, 2.3.5 now)"
+  ],
+  "problems": [],
+  "recomputed": true,
+  "reproduction": {
+   "exact": false,
+   "numpy_certified": null,
+   "numpy_now": "2.3.5",
+   "interval_bounds_differing": 62,
+   "max_rel_interval": 0.01921276223485324,
+   "point_values_differing": 0,
+   "max_rel_point": 0.0,
+   "other_differences": [],
+   "examples": [
+    "/cnot_d5_phase_errors/comparisons[0]/ratio_ci95[1]",
+    "/cnot_d5_phase_errors/comparisons[0]/diff_ci95[1]",
+    "/cnot_d5_long_footprint/oracle_gain_typed/diff_ci95[0]",
+    "/cnot_d5_central/comparisons[2]/diff_ci95[1]",
+    "/cnot_d5_phase_only/comparisons[0]/ratio_ci95[0]"
+   ]
+  },
+  "incomplete_configs": [],
+  "verdicts": {
+   "same direction, one unresolved": 7,
+   "agree": 5,
+   "opposite point, one unresolved": 3,
+   "no PACER value": 2,
+   "unresolved in both": 4
+  }
+ },
+ "benchmark": {
+  "status": "ingested",
+  "sources": [
+   "/tmp/resb/bench/full_test_typed_local_20261124"
+  ],
+  "runs": {
+   "full_test_typed_local_20261124": {
+    "tier": "full",
+    "split": "test",
+    "policy": "builtin:typed",
+    "headline": {
+     "submission": 0.2769768643026463,
+     "typed": 0.2769768643026463,
+     "shallow": 0.2677365074816485
+    }
+   }
+  }
+ },
+ "hal_rise": {
+  "status": "ingested",
+  "source": "/tmp/resb/hal_rise/run_local_20261124",
+  "codes": {
+   "2444": {
+    "refined": 50,
+    "positions_kept": 50,
+    "area_before": 44.826137499999994,
+    "area_after": 22.996621874999995,
+    "complexity_change_median": -0.06351814899165953,
+    "complexity_worse": 21,
+    "errors": [],
+    "selection": {
+     "HAL only": {
+      "code": "[[24, 4, 4]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 50,
+      "eligible": 12,
+      "chosen": "24__4__4___circular_s0",
+      "chosen_complexity": 1.7578029319928623,
+      "chosen_uncorrectable_mm2": 45.95687499999999,
+      "cheapest": "24__4__4___spring_s2",
+      "cheapest_uncorrectable_mm2": 75.96109374999999,
+      "median_eligible_uncorrectable_mm2": 45.95687499999999
+     },
+     "HAL + refined": {
+      "code": "[[24, 4, 4]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 100,
+      "eligible": 1,
+      "chosen": "24__4__4___spring_s5_refined",
+      "chosen_complexity": 1.6373488644321976,
+      "chosen_uncorrectable_mm2": 33.641093749999996,
+      "cheapest": "24__4__4___spring_s5_refined",
+      "cheapest_uncorrectable_mm2": 33.641093749999996,
+      "median_eligible_uncorrectable_mm2": 33.641093749999996
+     }
+    }
+   },
+   "4266": {
+    "refined": 50,
+    "positions_kept": 50,
+    "area_before": 22.237837499999998,
+    "area_after": 9.981568749999997,
+    "complexity_change_median": -0.0626256915728618,
+    "complexity_worse": 2,
+    "errors": [],
+    "selection": {
+     "HAL only": {
+      "code": "[[42, 6, 6]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 50,
+      "eligible": 15,
+      "chosen": "42__6__6___spring_s1",
+      "chosen_complexity": 1.9877708145286404,
+      "chosen_uncorrectable_mm2": 0.0,
+      "cheapest": "42__6__6___community_s8",
+      "cheapest_uncorrectable_mm2": 20.581406249999997,
+      "median_eligible_uncorrectable_mm2": 46.53546874999999
+     },
+     "HAL + refined": {
+      "code": "[[42, 6, 6]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 100,
+      "eligible": 17,
+      "chosen": "42__6__6___spring_s9_refined",
+      "chosen_complexity": 1.9475315941018518,
+      "chosen_uncorrectable_mm2": 0.0,
+      "cheapest": "42__6__6___spring_s2_refined",
+      "cheapest_uncorrectable_mm2": 12.315781249999999,
+      "median_eligible_uncorrectable_mm2": 34.05437499999999
+     }
+    }
+   },
+   "7288": {
+    "refined": 50,
+    "positions_kept": 50,
+    "area_before": 1.6217156249999998,
+    "area_after": 0.04959374999999999,
+    "complexity_change_median": -0.05596087849327547,
+    "complexity_worse": 5,
+    "errors": [],
+    "selection": {
+     "HAL only": {
+      "code": "[[72, 8, 8]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 50,
+      "eligible": 13,
+      "chosen": "72__8__8___community_s3",
+      "chosen_complexity": 2.431775939438435,
+      "chosen_uncorrectable_mm2": 0.0,
+      "cheapest": "72__8__8___community_s3",
+      "cheapest_uncorrectable_mm2": 0.0,
+      "median_eligible_uncorrectable_mm2": 0.0
+     },
+     "HAL + refined": {
+      "code": "[[72, 8, 8]]",
+      "radius_pitches": 4.0,
+      "tolerance": 0.02,
+      "layouts": 100,
+      "eligible": 10,
+      "chosen": "72__8__8___spectral_s0_refined",
+      "chosen_complexity": 2.3482211556823724,
+      "chosen_uncorrectable_mm2": 0.0,
+      "cheapest": "72__8__8___spectral_s0_refined",
+      "cheapest_uncorrectable_mm2": 0.0,
+      "median_eligible_uncorrectable_mm2": 0.0
+     }
+    }
+   }
+  }
+ },
+ "local_run_notes": [
+  "/tmp/resb/local_runs/20261124/DONE.md"
+ ],
+ "refused": []
+}

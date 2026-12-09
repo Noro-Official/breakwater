@@ -1,0 +1,345 @@
+{
+  "primary_comparison": "witness_2_latency_0us versus syndrome_only",
+  "primary_effect": {
+    "failure_reduction": 0.000732421875,
+    "paired_95_ci": [
+      -0.000732421875,
+      0.0023193359375
+    ],
+    "witness_wins": 22,
+    "witness_losses": 16,
+    "mcnemar_exact_two_sided_p": 0.417692190836533,
+    "records": 8192
+  },
+  "all_effects_exploratory": {
+    "witness_1_latency_0us": {
+      "failure_reduction": 0.000244140625,
+      "paired_95_ci": [
+        -0.0010986328125,
+        0.0015869140625
+      ],
+      "witness_wins": 17,
+      "witness_losses": 15,
+      "mcnemar_exact_two_sided_p": 0.860050065908581,
+      "records": 8192
+    },
+    "witness_2_latency_0us": {
+      "failure_reduction": 0.000732421875,
+      "paired_95_ci": [
+        -0.000732421875,
+        0.0023193359375
+      ],
+      "witness_wins": 22,
+      "witness_losses": 16,
+      "mcnemar_exact_two_sided_p": 0.417692190836533,
+      "records": 8192
+    },
+    "witness_5_latency_0us": {
+      "failure_reduction": 0.0003662109375,
+      "paired_95_ci": [
+        -0.001220703125,
+        0.001953125
+      ],
+      "witness_wins": 23,
+      "witness_losses": 20,
+      "mcnemar_exact_two_sided_p": 0.7607916425613439,
+      "records": 8192
+    },
+    "witness_1_latency_30us": {
+      "failure_reduction": 0.0001220703125,
+      "paired_95_ci": [
+        -0.0010986328125,
+        0.0013427734375
+      ],
+      "witness_wins": 14,
+      "witness_losses": 13,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "records": 8192
+    },
+    "witness_2_latency_30us": {
+      "failure_reduction": 0.0008544921875,
+      "paired_95_ci": [
+        -0.0006103515625,
+        0.0023193359375
+      ],
+      "witness_wins": 23,
+      "witness_losses": 16,
+      "mcnemar_exact_two_sided_p": 0.3367836351899315,
+      "records": 8192
+    },
+    "witness_5_latency_30us": {
+      "failure_reduction": 0.000244140625,
+      "paired_95_ci": [
+        -0.0013427734375,
+        0.001708984375
+      ],
+      "witness_wins": 22,
+      "witness_losses": 20,
+      "mcnemar_exact_two_sided_p": 0.8776143287523154,
+      "records": 8192
+    },
+    "witness_1_latency_100us": {
+      "failure_reduction": 0.0006103515625,
+      "paired_95_ci": [
+        -0.000732421875,
+        0.001953125
+      ],
+      "witness_wins": 17,
+      "witness_losses": 12,
+      "mcnemar_exact_two_sided_p": 0.45825831964612007,
+      "records": 8192
+    },
+    "witness_2_latency_100us": {
+      "failure_reduction": 0.0010986328125,
+      "paired_95_ci": [
+        -0.0003662109375,
+        0.0025634765625
+      ],
+      "witness_wins": 24,
+      "witness_losses": 15,
+      "mcnemar_exact_two_sided_p": 0.19959086691960698,
+      "records": 8192
+    },
+    "witness_5_latency_100us": {
+      "failure_reduction": 0.00048828125,
+      "paired_95_ci": [
+        -0.0009765625,
+        0.001953125
+      ],
+      "witness_wins": 21,
+      "witness_losses": 17,
+      "mcnemar_exact_two_sided_p": 0.6271025701571489,
+      "records": 8192
+    },
+    "witness_1_latency_1000us": {
+      "failure_reduction": 0.0,
+      "paired_95_ci": [
+        0.0,
+        0.0
+      ],
+      "witness_wins": 0,
+      "witness_losses": 0,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "records": 8192
+    },
+    "witness_2_latency_1000us": {
+      "failure_reduction": 0.0,
+      "paired_95_ci": [
+        0.0,
+        0.0
+      ],
+      "witness_wins": 0,
+      "witness_losses": 0,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "records": 8192
+    },
+    "witness_5_latency_1000us": {
+      "failure_reduction": 0.0,
+      "paired_95_ci": [
+        0.0,
+        0.0
+      ],
+      "witness_wins": 0,
+      "witness_losses": 0,
+      "mcnemar_exact_two_sided_p": 1.0,
+      "records": 8192
+    }
+  },
+  "failure_rates": [
+    {
+      "decoder": "background",
+      "failures": 688,
+      "records": 8192,
+      "failure_probability": 0.083984375,
+      "event_failures": 673,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "syndrome_only",
+      "failures": 497,
+      "records": 8192,
+      "failure_probability": 0.0606689453125,
+      "event_failures": 481,
+      "event_records": 4152,
+      "null_failures": 16,
+      "null_records": 4040
+    },
+    {
+      "decoder": "known_event_reference",
+      "failures": 493,
+      "records": 8192,
+      "failure_probability": 0.0601806640625,
+      "event_failures": 478,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_1_latency_0us",
+      "failures": 495,
+      "records": 8192,
+      "failure_probability": 0.0604248046875,
+      "event_failures": 480,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_2_latency_0us",
+      "failures": 491,
+      "records": 8192,
+      "failure_probability": 0.0599365234375,
+      "event_failures": 476,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_5_latency_0us",
+      "failures": 494,
+      "records": 8192,
+      "failure_probability": 0.060302734375,
+      "event_failures": 479,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_1_latency_30us",
+      "failures": 496,
+      "records": 8192,
+      "failure_probability": 0.060546875,
+      "event_failures": 481,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_2_latency_30us",
+      "failures": 490,
+      "records": 8192,
+      "failure_probability": 0.059814453125,
+      "event_failures": 475,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_5_latency_30us",
+      "failures": 495,
+      "records": 8192,
+      "failure_probability": 0.0604248046875,
+      "event_failures": 480,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_1_latency_100us",
+      "failures": 492,
+      "records": 8192,
+      "failure_probability": 0.06005859375,
+      "event_failures": 477,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_2_latency_100us",
+      "failures": 488,
+      "records": 8192,
+      "failure_probability": 0.0595703125,
+      "event_failures": 473,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_5_latency_100us",
+      "failures": 493,
+      "records": 8192,
+      "failure_probability": 0.0601806640625,
+      "event_failures": 478,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_1_latency_1000us",
+      "failures": 497,
+      "records": 8192,
+      "failure_probability": 0.0606689453125,
+      "event_failures": 481,
+      "event_records": 4152,
+      "null_failures": 16,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_2_latency_1000us",
+      "failures": 497,
+      "records": 8192,
+      "failure_probability": 0.0606689453125,
+      "event_failures": 481,
+      "event_records": 4152,
+      "null_failures": 16,
+      "null_records": 4040
+    },
+    {
+      "decoder": "witness_5_latency_1000us",
+      "failures": 497,
+      "records": 8192,
+      "failure_probability": 0.0606689453125,
+      "event_failures": 481,
+      "event_records": 4152,
+      "null_failures": 16,
+      "null_records": 4040
+    },
+    {
+      "decoder": "control_shuffled_two_witnesses",
+      "failures": 552,
+      "records": 8192,
+      "failure_probability": 0.0673828125,
+      "event_failures": 530,
+      "event_records": 4152,
+      "null_failures": 22,
+      "null_records": 4040
+    },
+    {
+      "decoder": "ablation_selected_shots_two_witnesses",
+      "failures": 489,
+      "records": 8192,
+      "failure_probability": 0.0596923828125,
+      "event_failures": 474,
+      "event_records": 4152,
+      "null_failures": 15,
+      "null_records": 4040
+    }
+  ],
+  "sensor": {
+    "frequency_ghz": 4.534,
+    "baseline_t1_us": 50.0,
+    "recombination_per_us": 70.0,
+    "recovery_us": 6000.0,
+    "probe_us": 3.0,
+    "cycle_us": 15.3,
+    "readout_complete_us": 5.0,
+    "excited_as_ground": 0.0002,
+    "ground_as_excited": 0.0002
+  },
+  "sensor_shots_per_channel": 19,
+  "record_deadline_us": 281.6,
+  "limitations": [
+    "Synthetic spatial coupling, event prior and code timing.",
+    "Single X-error sector; phenomenological measurements; perfect terminal syndrome.",
+    "Additional witness qubits; not an equal-total-hardware comparison.",
+    "Exact final-block decoding; not a real-time implemented feedback controller.",
+    "No hardware records, no event-triggered cuts, no validation of incident energy reconstruction."
+  ],
+  "versions": {
+    "python": "3.11.18",
+    "numpy": "2.4.6"
+  },
+  "elapsed_seconds": 59.46495723724365
+}

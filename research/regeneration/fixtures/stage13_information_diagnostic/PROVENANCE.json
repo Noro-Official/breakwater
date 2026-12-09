@@ -1,0 +1,11 @@
+{
+ "source": "PACER_Seven_Research_Evidence_Groups_2026-11-23.zip / 02_Decision_relevant_witness/original_packet/stage13_witness/results/information_diagnostic",
+ "note": "Arrays copied unchanged from the originals; raw syndrome and witness records omitted. likelihood_cache.npz and paired_records.npz here are subsets.",
+ "original_sha256": {
+  "likelihood_cache.npz": "63741ecac3b94958b8ff41d751802dcb4a5922de583035981a8db2be80c07893",
+  "paired_records.npz": "6a3836c9022dd7ac15f8ed028eb198e0ad1fdf848dab65c28d58e7e3233ccc23",
+  "model_risk_diagnostics.json": "9cce0f5eec500aee1eee25029b39aafd050cf456368286d68d1ab1c30356a699",
+  "result.json": "65c1e7c16d8a919497e12ebc02b65f38a7730565bc2c44b74d82627d206811c1",
+  "config.json": "833bef298470fca531253513c5b4f89dcc15408cfc139a8ecf80215cdf5956e5"
+ }
+}

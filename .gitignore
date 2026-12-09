@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+lattice-surgery-burst-protection/
+.ruff_cache/
+.mypy_cache/
+site/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/

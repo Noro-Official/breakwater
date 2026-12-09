@@ -1,0 +1,285 @@
+{
+  "schema": "breakwater-byod-seeded-leaderboard-v1",
+  "dataset_id": "80d09248c3316c65fb91ab90254c0ad098d91a9b51479ecd3b4ba6358cf78bbd",
+  "status": "synthetic_public_test_seed_preview",
+  "public_seed": 20261208,
+  "selected_events": [
+    16,
+    19,
+    20,
+    23,
+    35,
+    37,
+    45,
+    50
+  ],
+  "full_fixture_n": 16128,
+  "leaderboard_records_n": 2304,
+  "matched_complete_pairwise": [
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_expanded_population",
+      "risk_difference": -0.006510416666666667,
+      "simultaneous_95_interval": [
+        -0.03710937500000002,
+        0.02408854166666669
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_single",
+      "risk_difference": -0.02278645833333333,
+      "simultaneous_95_interval": [
+        -0.053385416666666685,
+        0.007812500000000028
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.052083333333333336,
+      "simultaneous_95_interval": [
+        -0.08268229166666669,
+        -0.02148437499999998
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.15755208333333334,
+      "simultaneous_95_interval": [
+        -0.18815104166666669,
+        -0.126953125
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "inhouse_single",
+      "risk_difference": -0.016276041666666668,
+      "simultaneous_95_interval": [
+        -0.04687500000000003,
+        0.014322916666666689
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.04557291666666666,
+      "simultaneous_95_interval": [
+        -0.07617187500000001,
+        -0.014973958333333301
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.15104166666666669,
+      "simultaneous_95_interval": [
+        -0.18164062500000006,
+        -0.12044270833333333
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.029296875,
+      "simultaneous_95_interval": [
+        -0.059895833333333356,
+        0.0013020833333333565
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.134765625,
+      "simultaneous_95_interval": [
+        -0.16536458333333337,
+        -0.10416666666666664
+      ]
+    },
+    {
+      "method": "inhouse_quiet",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.10546875000000001,
+      "simultaneous_95_interval": [
+        -0.13606770833333337,
+        -0.07486979166666666
+      ]
+    }
+  ],
+  "untested_full_fixture_records_n": 13824,
+  "rows": [
+    {
+      "method": "inhouse_expanded_adaptive",
+      "rank": 1,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 1536,
+          "accepted_failures": 339,
+          "unknown": 0,
+          "identification_interval": [
+            0.220703125,
+            0.220703125
+          ],
+          "event_bootstrap_95_interval": [
+            0.19791666666666663,
+            0.24348958333333337
+          ]
+        },
+        "nominal_quiet": {
+          "n": 768,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0,
+            0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": false,
+      "full_fixture_identification_interval": [
+        0.02101934523809524,
+        0.8781622023809523
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "rank": 2,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 1536,
+          "accepted_failures": 349,
+          "unknown": 0,
+          "identification_interval": [
+            0.22721354166666666,
+            0.22721354166666666
+          ],
+          "event_bootstrap_95_interval": [
+            0.20442708333333331,
+            0.25000000000000006
+          ]
+        },
+        "nominal_quiet": {
+          "n": 768,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0,
+            0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": false,
+      "full_fixture_identification_interval": [
+        0.02163938492063492,
+        0.8787822420634921
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "rank": 3,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 1536,
+          "accepted_failures": 374,
+          "unknown": 0,
+          "identification_interval": [
+            0.24348958333333334,
+            0.24348958333333334
+          ],
+          "event_bootstrap_95_interval": [
+            0.22135416666666666,
+            0.265625
+          ]
+        },
+        "nominal_quiet": {
+          "n": 768,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0,
+            0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": false,
+      "full_fixture_identification_interval": [
+        0.023189484126984128,
+        0.8803323412698413
+      ]
+    },
+    {
+      "method": "inhouse_quiet",
+      "rank": 4,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 1536,
+          "accepted_failures": 419,
+          "unknown": 0,
+          "identification_interval": [
+            0.2727864583333333,
+            0.2727864583333333
+          ],
+          "event_bootstrap_95_interval": [
+            0.25000000000000006,
+            0.2955729166666667
+          ]
+        },
+        "nominal_quiet": {
+          "n": 768,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0,
+            0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": false,
+      "full_fixture_identification_interval": [
+        0.0259796626984127,
+        0.8831225198412699
+      ]
+    },
+    {
+      "method": "ldpc_bp_osd0",
+      "rank": 5,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 1536,
+          "accepted_failures": 581,
+          "unknown": 0,
+          "identification_interval": [
+            0.3782552083333333,
+            0.3782552083333333
+          ],
+          "event_bootstrap_95_interval": [
+            0.3567708333333333,
+            0.3997395833333333
+          ]
+        },
+        "nominal_quiet": {
+          "n": 768,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0,
+            0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": false,
+      "full_fixture_identification_interval": [
+        0.03602430555555555,
+        0.8931671626984127
+      ]
+    }
+  ],
+  "sort_rule": "Stratified equal-weight burst risk; lower is better; no rank for any in-cohort abstention.",
+  "caution": "Not blind, not hardware validation, and not evidence that ranked differences are resolved."
+}

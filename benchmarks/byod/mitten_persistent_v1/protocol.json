@@ -1,0 +1,10 @@
+{
+ "title":"Held-out stress and time-extended recovery",
+ "scope":"Public [[300,60,14]] layouts, synthetic four-round memory, retrospective full syndrome inference with matching-basis 600-detector correction; no hardware calibration or yarn decoder claim.",
+ "event_seed":835703121,"quiet_seed":8171394,"burst_seed":8871013,"events":56,"shots":8,
+ "profiles":["rotated_single","persistent_drifting","cross_block"],
+ "decoder_arms":["ordinary","single-pulse","expanded-population","expanded-adaptive"],
+ "truth":"A single rotated, equal-area elliptical Gaussian (peak .24, aspect 1.8); same-check pulses in consecutive rounds with drifting center (peaks .16/.10, aspect 1.35, drift 1.2); or opposite check blocks in chronological order (peaks .17/.10, aspect 1.45, drift 0.8). Center in [6,18]^2, random orientation. Both onset blocks equally represented. Actual layers drawn from 4 and 8. If Z onset, opposite X starts next round; if X onset, opposite Z starts same round. Training templates are circular, fixed layer 6, no drift. All pulses are independent categorical Pauli conditional on the shared parameters.",
+ "template":"Single: peak .18; persistence / cross: .16 first pulse and .09 tail; three families at both cuts, 25 grid points each, all radius 7.25 with Gaussian sigma 3.625. Gate margin 10 versus quiet envelope 1x,3x,6x. Extended arms share gate. Population decoder averages priors across templates (not a mixture-of-decoder-votes).",
+ "endpoint":"Any logical error. Simultaneous 95% whole-event bootstrap intervals for extended adaptive vs ordinary, vs single, vs extended-population for all three truth models. Rescue means improvement over single pulse. Quiet-background multipliers 1,2,4,6 separately, with gate and logical failures reported; no noninferiority claim from zero observed failures."
+}

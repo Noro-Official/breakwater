@@ -1,0 +1,91 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q ruff==0.17.6
+      - run: ruff check .
+      - run: ruff format --check .
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: Noro-Official/lattice-surgery-burst-protection
+          path: lattice-surgery-burst-protection
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[test]"
+      - run: breakwater research verify
+        env:
+          BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+      - name: Robustness map is up to date
+        run: |
+          breakwater research robustness --out /tmp/rmap > /dev/null
+          python scripts/check_fresh.py docs/results/robustness_map.md /tmp/rmap/robustness_map.md
+        env:
+          BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+      - name: Exposure maps are up to date
+        run: |
+          breakwater exposure --out /tmp/exposure_maps.md
+          diff docs/results/exposure_maps.md /tmp/exposure_maps.md
+      - name: Decision report is up to date
+        run: |
+          breakwater research report --out /tmp/decision_report.md
+          python scripts/check_fresh.py docs/results/decision_report.md /tmp/decision_report.md
+      - name: Archived confirmatory shards for the protocol-analysis regression test
+        run: |
+          git fetch -q --depth 1 origin results
+          mkdir -p /tmp/dur5 && git archive FETCH_HEAD confirm/dur5 | tar -x -C /tmp/dur5
+      - name: Open-model dependencies (Stim, PyMatching)
+        run: pip install -q stim==1.16.0 pymatching==2.4.0
+      - name: Type check
+        run: pip install -q mypy && mypy src/breakwater_qec --ignore-missing-imports
+      - name: Nothing private in tracked files
+        run: python scripts/check_public.py
+      - run: pytest -q
+        env:
+          BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+          BREAKWATER_DUR5_DIR: /tmp/dur5/confirm/dur5
+
+  fresh-install:
+    # What an outside user does: a clean virtual environment, a non-editable install, the public archive,
+    # and every command of docs/GETTING_STARTED.md run from outside the source tree.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          path: breakwater
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: Noro-Official/lattice-surgery-burst-protection
+          path: lattice-surgery-burst-protection
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Install and run as a new user would
+        run: |
+          python -m venv /tmp/venv && . /tmp/venv/bin/activate
+          pip install -q ./breakwater
+          mkdir /tmp/user && cd /tmp/user
+          export BREAKWATER_PACER_ARCHIVE=$GITHUB_WORKSPACE/lattice-surgery-burst-protection
+          breakwater research verify
+          breakwater research robustness --out /tmp/user/map > /dev/null
+          breakwater exposure --operation parity3 > /dev/null
+          breakwater research report --results $GITHUB_WORKSPACE/breakwater/docs/results > /dev/null
+          python -c "import breakwater_qec.campaigns as c; assert c.M3['name'] == 'm3_chain3_d9'"

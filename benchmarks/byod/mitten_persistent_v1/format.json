@@ -1,0 +1,33 @@
+{
+  "protocol_sha256": "a0e4c82421361ffcfcca44606c7d1290eeb574d1b43a73540ecd3a8af690e6f1",
+  "basis": [
+    "X",
+    "Z"
+  ],
+  "profiles": [
+    "rotated_single",
+    "persistent_drifting",
+    "cross_block"
+  ],
+  "axes": [
+    "event",
+    "profile",
+    "onset block",
+    "arm",
+    "shot",
+    "packed byte"
+  ],
+  "onset": [
+    "X",
+    "Z"
+  ],
+  "arms": [
+    "background only",
+    "earlier layout",
+    "newer layout"
+  ],
+  "bitorder": "little",
+  "detectors": 960,
+  "observables": 60,
+  "prediction_note": "Provide first 960 bits to decoder. Next 60 are reference logical flips, never input. Ignore padding and do not provide labels to decoder."
+}

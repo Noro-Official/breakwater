@@ -1,0 +1,1502 @@
+[
+ {
+  "layout": "24__4__4___circular_s0",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 0,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s1",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 1,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s2",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 2,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s3",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 3,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s4",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 4,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s5",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 5,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s6",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 6,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s7",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 7,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s8",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 8,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___circular_s9",
+  "area_before": 45.95687499999999,
+  "area_after": 35.872812499999995,
+  "wire_before": 1142.8694870095123,
+  "wire_after": 1141.2097207338193,
+  "longest_before": 25.495097567963924,
+  "longest_after": 24.839484696748443,
+  "moves_tried": 1000,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "circular",
+  "seed": 9,
+  "hardware_complexity": 1.7578029319928623,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.289999999999999,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s0",
+  "area_before": 79.35,
+  "area_after": 33.14515624999999,
+  "wire_before": 1077.7649954550013,
+  "wire_after": 1074.1388621077017,
+  "longest_before": 27.784887978899608,
+  "longest_after": 23.769728648009426,
+  "moves_tried": 928,
+  "moves_kept": 27,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 0,
+  "hardware_complexity": 1.9570289535567313,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.41328124999999993,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 24.218281249999997,
+    "after": 0.08265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s1",
+  "area_before": 38.021874999999994,
+  "area_after": 24.962187499999995,
+  "wire_before": 1068.5245318885302,
+  "wire_after": 1062.3306640919138,
+  "longest_before": 22.20360331117452,
+  "longest_after": 22.20360331117452,
+  "moves_tried": 574,
+  "moves_kept": 8,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 1,
+  "hardware_complexity": 2.006699350061662,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.8265624999999999,
+    "after": 0.8265624999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s2",
+  "area_before": 39.675,
+  "area_after": 34.21968749999999,
+  "wire_before": 1071.3126569776973,
+  "wire_after": 1068.5674711339261,
+  "longest_before": 26.248809496813376,
+  "longest_after": 27.51363298439521,
+  "moves_tried": 655,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 2,
+  "hardware_complexity": 1.9127420142179261,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 8.513593749999998,
+    "after": 4.71140625
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s3",
+  "area_before": 45.37828124999999,
+  "area_after": 29.177656249999995,
+  "wire_before": 1147.1127256516097,
+  "wire_after": 1137.2119595213692,
+  "longest_before": 27.85677655436824,
+  "longest_after": 27.80287754891569,
+  "moves_tried": 1000,
+  "moves_kept": 34,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 3,
+  "hardware_complexity": 2.049140792558667,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 3.7195312499999993,
+    "after": 1.5704687499999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s4",
+  "area_before": 45.70890624999999,
+  "area_after": 35.45953125,
+  "wire_before": 1040.0074882835595,
+  "wire_after": 1034.3964516958747,
+  "longest_before": 27.51363298439521,
+  "longest_after": 26.870057685088806,
+  "moves_tried": 504,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 4,
+  "hardware_complexity": 1.8554859928680685,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 8.182968749999999,
+    "after": 4.215468749999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s5",
+  "area_before": 58.43796874999999,
+  "area_after": 9.753437499999999,
+  "wire_before": 1293.00550814024,
+  "wire_after": 1258.4772734425032,
+  "longest_before": 36.069377593742864,
+  "longest_after": 28.635642126552707,
+  "moves_tried": 1000,
+  "moves_kept": 46,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 5,
+  "hardware_complexity": 2.019517593083355,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 9.257499999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s6",
+  "area_before": 61.82687499999999,
+  "area_after": 38.35249999999999,
+  "wire_before": 1078.526812951104,
+  "wire_after": 1074.736556947779,
+  "longest_before": 26.68332812825267,
+  "longest_after": 25.709920264364882,
+  "moves_tried": 1000,
+  "moves_kept": 19,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 6,
+  "hardware_complexity": 1.9938576187949684,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 5.703281249999999,
+    "after": 0.6612499999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s7",
+  "area_before": 22.399843749999995,
+  "area_after": 9.092187499999998,
+  "wire_before": 1225.0719192363913,
+  "wire_after": 1219.7282712756885,
+  "longest_before": 27.586228448267445,
+  "longest_after": 28.319604517012593,
+  "moves_tried": 918,
+  "moves_kept": 20,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 7,
+  "hardware_complexity": 2.0038824268204904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s8",
+  "area_before": 45.62624999999999,
+  "area_after": 16.283281249999998,
+  "wire_before": 1249.2577119857058,
+  "wire_after": 1233.610374371745,
+  "longest_before": 28.635642126552707,
+  "longest_after": 25.495097567963924,
+  "moves_tried": 1000,
+  "moves_kept": 48,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 8,
+  "hardware_complexity": 2.1011234554208156,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.16531249999999997,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 12.729062499999998,
+    "after": 1.3224999999999998
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___community_s9",
+  "area_before": 43.89046874999999,
+  "area_after": 17.109843749999996,
+  "wire_before": 1219.0390430802495,
+  "wire_after": 1210.598370929945,
+  "longest_before": 30.610455730027933,
+  "longest_after": 27.65863337187866,
+  "moves_tried": 762,
+  "moves_kept": 28,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "community",
+  "seed": 9,
+  "hardware_complexity": 2.0654120570787238,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 1.1571874999999998,
+    "after": 0.16531249999999997
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s0",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 0,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s1",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 1,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s2",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 2,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s3",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 3,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s4",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 4,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s5",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 5,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s6",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 6,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s7",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 7,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s8",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 8,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___grid_s9",
+  "area_before": 35.37687499999999,
+  "area_after": 20.581406249999997,
+  "wire_before": 1223.937824486792,
+  "wire_after": 1212.1459583462756,
+  "longest_before": 27.586228448267445,
+  "longest_after": 27.586228448267445,
+  "moves_tried": 524,
+  "moves_kept": 9,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "grid",
+  "seed": 9,
+  "hardware_complexity": 2.1201341970222827,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.4959374999999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s0",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 0,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s1",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 1,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s2",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 2,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s3",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 3,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s4",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 4,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s5",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 5,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s6",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 6,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s7",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 7,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s8",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 8,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spectral_s9",
+  "area_before": 13.307656249999997,
+  "area_after": 3.8848437499999995,
+  "wire_before": 1099.4064943440624,
+  "wire_after": 1081.8089282586147,
+  "longest_before": 25.079872407968907,
+  "longest_after": 25.612496949731394,
+  "moves_tried": 875,
+  "moves_kept": 12,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spectral",
+  "seed": 9,
+  "hardware_complexity": 1.7936428017598904,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s0",
+  "area_before": 43.64249999999999,
+  "area_after": 16.365937499999998,
+  "wire_before": 1238.980435441066,
+  "wire_after": 1227.2655349288004,
+  "longest_before": 27.784887978899608,
+  "longest_after": 27.784887978899608,
+  "moves_tried": 936,
+  "moves_kept": 34,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 0,
+  "hardware_complexity": 1.9719318289824774,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 1.5704687499999999,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s1",
+  "area_before": 43.80781249999999,
+  "area_after": 41.41078124999999,
+  "wire_before": 1138.0509684811923,
+  "wire_after": 1137.8343120205004,
+  "longest_before": 26.92582403567252,
+  "longest_after": 24.041630560342615,
+  "moves_tried": 453,
+  "moves_kept": 7,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 1,
+  "hardware_complexity": 1.887143805613955,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 4.71140625,
+    "after": 0.4959374999999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s2",
+  "area_before": 75.96109374999999,
+  "area_after": 36.61671875,
+  "wire_before": 1102.0983731769218,
+  "wire_after": 1095.7846743146981,
+  "longest_before": 30.0,
+  "longest_after": 31.622776601683793,
+  "moves_tried": 1000,
+  "moves_kept": 23,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 2,
+  "hardware_complexity": 1.7480357702579925,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.08265624999999999,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 17.27515625,
+    "after": 3.8021874999999996
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s3",
+  "area_before": 54.553124999999994,
+  "area_after": 17.523124999999997,
+  "wire_before": 1193.6536921446493,
+  "wire_after": 1190.8650575161314,
+  "longest_before": 29.068883707497267,
+  "longest_after": 26.0,
+  "moves_tried": 915,
+  "moves_kept": 35,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 3,
+  "hardware_complexity": 1.8403757737373758,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 3.8848437499999995,
+    "after": 0.33062499999999995
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s4",
+  "area_before": 30.417499999999997,
+  "area_after": 6.943124999999998,
+  "wire_before": 1291.2201052645237,
+  "wire_after": 1280.371682230437,
+  "longest_before": 27.80287754891569,
+  "longest_after": 25.317977802344327,
+  "moves_tried": 827,
+  "moves_kept": 17,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 4,
+  "hardware_complexity": 2.0904305123484272,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 3.6368749999999994,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s5",
+  "area_before": 59.18187499999999,
+  "area_after": 33.641093749999996,
+  "wire_before": 1095.7102725130321,
+  "wire_after": 1089.535737871041,
+  "longest_before": 23.430749027719962,
+  "longest_after": 23.430749027719962,
+  "moves_tried": 1000,
+  "moves_kept": 15,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 5,
+  "hardware_complexity": 1.7481512638212948,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 4.628749999999999,
+    "after": 1.6531249999999997
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s6",
+  "area_before": 67.44749999999999,
+  "area_after": 59.34718749999999,
+  "wire_before": 994.5713280155095,
+  "wire_after": 984.5302933782849,
+  "longest_before": 24.758836806279895,
+  "longest_after": 24.758836806279895,
+  "moves_tried": 542,
+  "moves_kept": 8,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 6,
+  "hardware_complexity": 1.8075049603174604,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 12.563749999999999,
+    "after": 6.943124999999998
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s7",
+  "area_before": 11.323906249999999,
+  "area_after": 0.16531249999999997,
+  "wire_before": 1234.5987733397856,
+  "wire_after": 1219.5222387667864,
+  "longest_before": 28.284271247461902,
+  "longest_after": 24.186773244895647,
+  "moves_tried": 1000,
+  "moves_kept": 21,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 7,
+  "hardware_complexity": 1.9666966673037602,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 0.0,
+    "after": 0.0
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s8",
+  "area_before": 48.436562499999994,
+  "area_after": 48.436562499999994,
+  "wire_before": 1122.9627401941268,
+  "wire_after": 1120.6433289424162,
+  "longest_before": 25.317977802344327,
+  "longest_after": 25.317977802344327,
+  "moves_tried": 162,
+  "moves_kept": 1,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 8,
+  "hardware_complexity": 1.8185726968007434,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 6.860468749999999,
+    "after": 6.860468749999999
+   }
+  }
+ },
+ {
+  "layout": "24__4__4___spring_s9",
+  "area_before": 73.15078125,
+  "area_after": 50.00703124999999,
+  "wire_before": 1084.7575930718074,
+  "wire_after": 1081.5345019684123,
+  "longest_before": 27.65863337187866,
+  "longest_after": 29.0,
+  "moves_tried": 944,
+  "moves_kept": 17,
+  "code": "[[24, 4, 4]]",
+  "hal_layout": "spring",
+  "seed": 9,
+  "hardware_complexity": 1.953306682864898,
+  "design_radius_pitches": 4.0,
+  "other_radii": {
+   "1.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "2.0": {
+    "before": 0.0,
+    "after": 0.0
+   },
+   "3.0": {
+    "before": 11.819843749999999,
+    "after": 7.108437499999999
+   }
+  }
+ }
+]
