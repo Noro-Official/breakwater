@@ -7,6 +7,7 @@
 [![PyPI](https://img.shields.io/pypi/v/breakwater-qec)](https://pypi.org/project/breakwater-qec/)
 [![Python](https://img.shields.io/pypi/pyversions/breakwater-qec)](https://pypi.org/project/breakwater-qec/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Noro-Official/breakwater/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24991551.svg)](https://doi.org/10.5281/zenodo.24991551)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_quickstart.ipynb)
 
 Cosmic rays and other particle impacts on superconducting chips cause bursts of correlated errors across
@@ -123,7 +124,8 @@ Breakwater reports its limits next to its results, and so does this page.
 ## Citing
 
 If Breakwater helps your work, please cite it using [CITATION.cff](https://github.com/Noro-Official/breakwater/blob/main/CITATION.cff) (GitHub's "Cite this
-repository" button gives BibTeX) and the PACER paper, [arXiv:2611.14583](https://arxiv.org/abs/2611.14583).
+repository" button gives BibTeX; archived release DOI
+[10.5281/zenodo.24991551](https://doi.org/10.5281/zenodo.24991551)) and the PACER paper, [arXiv:2611.14583](https://arxiv.org/abs/2611.14583).
 
 ## Contributing
 

@@ -3,6 +3,8 @@ message: "If you use Breakwater, please cite it and the PACER paper."
 title: "Breakwater"
 version: 0.12.0
 license: MIT
+doi: "10.5281/zenodo.24991551"
+repository-code: "https://github.com/Noro-Official/breakwater"
 authors:
   - family-names: Kim
     given-names: Eric
