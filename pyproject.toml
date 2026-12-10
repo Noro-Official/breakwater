@@ -33,6 +33,7 @@ plot = ["matplotlib>=3.7"]
 docs = ["mkdocs-material>=9.5"]
 all = ["stim>=1.13", "pymatching>=2.2", "matplotlib>=3.7", "pandas>=2", "pyyaml>=6"]
 open = ["stim>=1.13", "pymatching>=2.2"]
+sinter = ["stim>=1.13", "pymatching>=2.2", "sinter>=1.16"]
 fast = ["numba>=0.60"]
 bposd = ["stim>=1.13", "pymatching>=2.2", "sinter>=1.14,<1.16", "ldpc>=2"]
 # HAL (MIT EQuS) is not on PyPI and PyPI refuses direct-URL dependencies, so it is installed separately:
