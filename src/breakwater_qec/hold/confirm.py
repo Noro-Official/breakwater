@@ -254,17 +254,25 @@ def run(
     models = sim.models(distance)
     t0 = time.time()
     done = {r["impact"] for r in state["rows"]}
+    # progress inside an unfinished impact, saved after every chunk: {"impact": i, "<basis>_<action>": [chunks, failures]}
+    part = state.get("partial") or {}
+    stopped = False
     for i in mine:
         if i in done:
             continue
-        if max_minutes is not None and (time.time() - t0) / 60 > max_minutes:
-            break
+        if part.get("impact") != i:
+            part = {"impact": i}
         row: dict = {"impact": i, "pool_index": int(idx[i])}
         for basis in ("Z", "X"):
             for action in ("base", "hold50"):
-                tot, left, c = 0, shots, 0
-                while left > 0:
-                    n = min(chunk, left)
+                key = f"{basis}_{action}"
+                c, tot = part.get(key, [0, 0])
+                n_chunks = -(-shots // chunk)
+                while c < n_chunks:
+                    if max_minutes is not None and (time.time() - t0) / 60 > max_minutes:
+                        stopped = True
+                        break
+                    n = min(chunk, shots - c * chunk)
                     seed = sim.task_seed(
                         int(ls["trajectory_seed_base"]), p["study_id"], distance, i, basis, c
                     )
@@ -277,10 +285,20 @@ def run(
                         n,
                         seed,
                     )
-                    left -= n
                     c += 1
-                row[f"{basis}_{action}"] = tot
+                    part[key] = [c, tot]
+                    state["partial"] = part
+                    state["updated_at"] = _now()
+                    _write(path, state)
+                if stopped:
+                    break
+                row[key] = tot
+            if stopped:
+                break
+        if stopped:
+            break
         state["rows"].append(row)
+        state["partial"] = None
         state["updated_at"] = _now()
         _write(path, state)
     state["complete"] = len(state["rows"]) == len(mine)

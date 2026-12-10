@@ -8,6 +8,9 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater hold confirm run` saves progress after every chunk of shots and resumes inside an impact
+  (same seeds, same counts), so impacts longer than one CI job (d = 17: about 20 hours) can finish; the
+  `hold-confirm` workflow caches the simulator's circuits between jobs.
 - `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
   Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
   quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both
