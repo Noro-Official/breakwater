@@ -125,8 +125,8 @@ jobs:
 
   analyze:
     needs: run
-    # only when every distance was sampled here; otherwise run `breakwater hold confirm analyze` on the merged folder
-    if: always() && contains(inputs.distances, '9') && contains(inputs.distances, '17')
+    # when the last distance runs here; counts of distances sampled in the run named by resume_run_id are merged in
+    if: always() && contains(inputs.distances, '17') && (contains(inputs.distances, '9') || inputs.resume_run_id != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -136,6 +136,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -e .
+      - name: Counts from the earlier run
+        if: inputs.resume_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: hold-confirm-d*
+          path: hold_confirm
+          merge-multiple: true
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
         with:
           pattern: hold-confirm-*
