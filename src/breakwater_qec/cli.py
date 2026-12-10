@@ -680,7 +680,9 @@ def _hold_confirm(args: argparse.Namespace) -> int:
         return 2
     part, parts = (int(x) for x in args.shard.split("/"))
     st = hc.run(out, reg, sim, args.distance, part - 1, parts, args.max_minutes)
-    print(f"d = {args.distance} shard {part}/{parts}: {len(st['rows'])} impacts done, complete={st['complete']}")
+    print(
+        f"d = {args.distance} shard {part}/{parts}: {len(st['rows'])} impacts done, complete={st['complete']}"
+    )
     return 0
 
 
