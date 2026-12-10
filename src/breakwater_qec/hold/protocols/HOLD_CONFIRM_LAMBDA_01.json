@@ -40,7 +40,8 @@
     "interval": "95% percentile interval over bootstrap replicates; each replicate resamples the 64 impacts of every distance independently, with the same draw for both schedules; a distance with no failures in a replicate counts 0.5",
     "bootstrap_replicates": 20000,
     "bootstrap_seed": 2026121112,
-    "decision_rule": "PENDING OWNER CHOICE",
+    "decision_rule": "hold_lower_ge_3_and_ratio_above_1",
+    "decision_rule_text": "CONFIRMED if the lower end of the 95% interval of Lambda_hold is at least 3 AND the lower end of the 95% interval of Lambda_hold / Lambda_normal (same bootstrap replicates) is above 1; otherwise NOT CONFIRMED. Chosen by the owner on 2026-12-10, before any impact pool was drawn.",
     "secondary": ["per-distance held/standard ratios with paired intervals (as MB)", "the MB trend label recomputed over d = 9..17"]
   },
   "prediction": "CONFIRMED (signed before any outcome).",
