@@ -27,7 +27,7 @@ standard matching decoder and a reference decoder told the burst. Regenerate wit
 <code>python docs/assets/make_readme_figure.py</code>.</sub>
 
 **Contents:** [Install](#install) · [Quick start](#quick-start) · [Features](#features) ·
-[Benchmarks](#benchmarks) · [Documentation](#documentation) · [Evidence and limits](#what-the-evidence-does-and-does-not-show) ·
+[Hold the merge](#hold-the-merge) · [Benchmarks](#benchmarks) · [Documentation](#documentation) · [Evidence and limits](#what-the-evidence-does-and-does-not-show) ·
 [Citing](#citing) · [Contributing](#contributing)
 
 ## Install
@@ -67,6 +67,20 @@ result.save("run1")        # experiment file, CSV, report, provenance and a chec
 
 The same tasks are available from the command line: `breakwater --help`.
 
+### Hold the merge
+
+Schedule lattice-surgery CNOTs around bursts: when a burst is flagged, keep the ZZ merge open while it decays.
+In pre-registered simulations this restored distance scaling under bursts (failures fell 6.3-fold per
+distance step with a 50-round hold, and not at all without it). Reproduce that from the published counts in
+a few seconds, then plan your own schedule:
+
+```bash
+breakwater hold reproduce        # recomputes the result and checks it against the published files
+breakwater hold plan -d 15       # held schedule, cost, and whether your burst regime was tested
+```
+
+See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HOLD.md).
+
 ## Features
 
 | You have | Breakwater gives you | Start with |
@@ -75,6 +89,7 @@ The same tasks are available from the command line: `breakwater --help`.
 | Recorded detection events | Where the bursts are, their decay time, footprint and strength, and a calibrated burst model | [`examples/02`](https://github.com/Noro-Official/breakwater/blob/main/examples/02_fit_bursts.py) |
 | A matching decoder | The same decoder reweighted per candidate burst, 50 to 100 times faster than rebuilding Stim's error model | [`examples/03`](https://github.com/Noro-Official/breakwater/blob/main/examples/03_burst_aware_decoding.py) |
 | A layout or a decoder of your own | A score on a frozen open benchmark against reference layouts and decoders | [`examples/04`](https://github.com/Noro-Official/breakwater/blob/main/examples/04_benchmark.py) |
+| A lattice-surgery CNOT and a burst flag (or detection counts) | When to hold the ZZ merge and for how long, a calibrated syndrome trigger, the cost, and whether the published evidence covers your case | [`examples/05`](https://github.com/Noro-Official/breakwater/blob/main/examples/05_hold_the_merge.py) |
 | A placed code layout (for example from HAL) | The chip area where an impact erases a logical operator, and which qubits to harden first | [HAL-RISE demo](https://github.com/Noro-Official/breakwater/tree/main/examples/hal_rise) |
 | A design choice under uncertain burst physics | Whether the choice holds across the plausible range, and which measurement would settle it | [`examples/00`](https://github.com/Noro-Official/breakwater/blob/main/examples/00_quickstart.py) |
 
@@ -112,6 +127,12 @@ Breakwater reports its limits next to its results, and so does this page.
   lower logical risk than deep (1.62x) and shallow (3.58x) layouts under a deployable correlated decoder, and
   this held across the whole robustness map. One archived result (the five-round reversal) did not replicate.
   Details: [research status](https://github.com/Noro-Official/breakwater/blob/main/docs/RESEARCH.md).
+- **Hold the merge.** On 64 dose-matched impacts per distance (pre-registered, p = 1e-3), burst-hit CNOT
+  failures under the standard schedule showed no resolved decrease from d = 9 to 15; with a 50-round hold
+  they fell 6.3-fold [5.1, 8.2] per distance step, 230 times below the standard schedule at d = 15 (that Λ is
+  a post-hoc summary; the frozen trend test returned GROWS). The benefit needs strong, fast-decaying
+  relaxation bursts and weak burst dephasing, is fragile at d = 9, and a simple syndrome trigger kept only
+  27% of it there. One simulated device model; see [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HOLD.md).
 - **Layout exposure (HAL-RISE).** Among routed HAL layouts of one [[24,4,4]] code within 2% of the cheapest
   hardware cost, choosing the least-exposed one cut static uncorrectable area from 45.96 to 0.74 mm². Static
   area is a geometric screen, not a logical error rate. In the first paired circuit-level check (one layout

@@ -7,6 +7,23 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - hold the merge
+
+### Added
+- Burst-aware lattice-surgery scheduling (`breakwater_qec.hold`, `breakwater hold`): hold a CNOT's ZZ merge
+  while a flagged burst decays, then start the XX merge. `CnotSchedule` and `HoldScheduler` build the
+  standard and held schedules round by round; `DetectionCountTrigger` is a syndrome-only trigger calibrated
+  to a false-trigger rate on burst-free shots; `regime` says whether a planned use lies where the hold was
+  measured to help; `cost` gives its time cost. See [docs/HOLD.md](docs/HOLD.md).
+- `breakwater hold reproduce` recomputes the main result of "Holding a lattice-surgery merge restores error
+  suppression under radiation bursts" (Kim 2026) from the published per-impact counts, which ship with the
+  package and are hash-checked: the frozen per-distance intervals and trend label exactly, and the post-hoc
+  suppression factors (6.3 [5.1, 8.2] per distance step with the hold, 1.5 [1.0, 3.1] without) to the
+  paper's precision. `--plot` draws its Fig. 2a.
+- `breakwater hold rerun` re-simulates a published impact with the released PACER simulator and tests the
+  counts against the published ones.
+- Example `examples/05_hold_the_merge.py`.
+
 ## [0.12.0] - first public release
 
 ### Added

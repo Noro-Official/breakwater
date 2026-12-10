@@ -14,6 +14,7 @@ event-paired task tables, information-typed decoders, excess-risk contrasts, and
 recompute PACER's published cohort analyses.
 """
 
+from breakwater_qec import hold
 from breakwater_qec.api import (
     Device,
     NoiseModel,
@@ -51,9 +52,10 @@ from breakwater_qec.events import EventBank
 from breakwater_qec.information import PACER_DECODERS, DecoderSpec, InformationSet, decoder
 from breakwater_qec.records import IntegrityError, TaskTable
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 __all__ = [
+    "hold",
     "Device",
     "NoiseModel",
     "Result",

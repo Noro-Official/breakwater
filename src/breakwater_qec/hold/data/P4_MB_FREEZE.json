@@ -1,0 +1,123 @@
+{
+  "source_archive_sha256": "9a78a3dc77d342d77dd4abf9877730082fc1c944d3559c875e3c47e010c9c114",
+  "waveguide_commit": "9848047eda0ca0ae0d68038f6f0a87bd367ebd30",
+  "source_hashes": {
+    "grid_runner": "64b44fb44177397d5524fbf170021d7bc3ae9043f04bfcfca842e19a9ae20a90",
+    "upstream_runner": "dba0917522a354c020d9868fa335cc73b6fba28a91d400f05bda5df866a8ef18",
+    "upstream_freeze": "4e1d4191656c26ac5930a907007cba5d8f48078c390b69cf4163de13946b98ac",
+    "upstream_source_hashes": {
+      "runner": "dba0917522a354c020d9868fa335cc73b6fba28a91d400f05bda5df866a8ef18",
+      "finite_distance_runner": "ee3d93aaf15678196888576ecf00b91f7fa7cc20f8ce237d12b821d0bde49893",
+      "p1core": "74474cb2050e76463bdee47135cbbca25c0c7637c96fda32875b9e426713be87",
+      "p1_calc": "feabce22b77a8af9dc4cf626138e4711b467677aec20eb0c8359dfca94d0f54c",
+      "waveguide_cnot": "7ea63f684ef4410b9e6798f1fca96cc1065b1703acd77ca9cab119ac4a606a2f",
+      "waveguide_continuous": "7dbab7a80851e93bb4a3a556927eaf29e80e0780b542d87c12340cbc78b2e9ea",
+      "waveguide_fast_calibrated": "5ab97525c57f2a680a35138b8108c7e809e4638d3a907e9b0744a8cfbcf34a52",
+      "waveguide_fast_runtime": "2d4a652a4ed52344f37c6346bef102f638e717ddc14fbcdcb5046663a0a4f638",
+      "waveguide_surgery_continuous": "7ba4c97ad8deff2c5d9eee837e074b54dec85967614ba1611668de0d64ba498b",
+      "waveguide_readout_model": "420987caacfa8e036a8751d121ea9498348f4d28517eca79f3ece6eaa2cd96b9"
+    },
+    "study_driver": "aa05b5c54a10aa116b552cfaadcf98a7a7c58414d7ca7ff9a20bb05a40c4f714",
+    "plateau_channels_module": "a11c8e601fa6ca8f30978a4c53549c9630bd659a907a0e559049453e0e36c5ee"
+  },
+  "frozen_date": "2026-12-09",
+  "status": "frozen_before_any_calibration_selection_or_outcome_sampling",
+  "driver": "p4_flagship_studies.py (sampling primitive is p1core.run_trajectories, re-implemented to return per-shot outcomes and detector counts; circuits, channels, decoders and background unchanged from DSC)",
+  "selection_history": "Designed 2026-12-09 after DSC (results commit 59ed58b) and the Paper 2 v2 draft, to answer the main referee objections: always-hold with known onset, burst-unaware decoder, distance/bank confound, two-point amplitude dependence. A search of waveguide-please and the December archive found no prior run of these designs at p=1e-3 (S12-B has a Z-only informed-decoder reference and a quiet arm at p=3e-4; det_curve.json has a detection-count curve at 3e-4 without logical outcomes).",
+  "study_id": "PACER-P4-MB-01",
+  "purpose": "Does the distance trend survive when every distance uses impacts matched in peak delivered dose?",
+  "circuit": {
+    "distances": [
+      9,
+      11,
+      13,
+      15
+    ],
+    "per_distance": "as DSC: pre d+1, ZZ d (hold d+50), XX d, post d, onset d-1",
+    "background_probability": 0.001,
+    "decoder": "D0C"
+  },
+  "burst_model": {
+    "tau_rounds": 30,
+    "q_phi": 0.02,
+    "relaxation": "plateau excess (row 10 for onset 0), decayed exp(-elapsed/30) from round d-1",
+    "phase": "q_phi*sqrt(x0/max(x0))*exp(-elapsed/1000), composed with the P1 Z channel"
+  },
+  "selection": {
+    "pools": {
+      "9": [
+        {
+          "events": 256,
+          "seed": 2026120921
+        },
+        {
+          "events": 256,
+          "seed": 2026120922
+        }
+      ],
+      "11": [
+        {
+          "events": 256,
+          "seed": 2026120923
+        },
+        {
+          "events": 256,
+          "seed": 2026120924
+        }
+      ],
+      "13": [
+        {
+          "events": 256,
+          "seed": 2026120925
+        },
+        {
+          "events": 256,
+          "seed": 2026120926
+        }
+      ],
+      "15": [
+        {
+          "events": 256,
+          "seed": 2026120927
+        },
+        {
+          "events": 256,
+          "seed": 2026120928
+        }
+      ]
+    },
+    "events_per_distance": 64,
+    "covariate": "log10 of the peak per-site delivered dose x0.max()",
+    "rule": "target = quantiles (k+0.5)/64 of the pooled covariate over all 2,048 candidates; at each distance, for each target in order, take the nearest unused candidate. Uses doses only (no outcomes); written to results/p4_mb_selection.json and hash-bound before outcomes."
+  },
+  "logical_sampling": {
+    "shots_per_event_basis_action": {
+      "9": 5000,
+      "11": 5000,
+      "13": 10000,
+      "15": 20000
+    },
+    "trajectory_seed_base": 2026120929,
+    "decoders": [
+      "D0C"
+    ]
+  },
+  "analysis": {
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 2026120930,
+    "resampling_unit": "paired event identity (same draws for every arm and both bases)",
+    "decision_rule": "Per distance: ratio hold/normal with paired 95% interval. Trend: as DSC (least-squares slope of log ratio on d over 9,11,13,15; independent bootstrap per distance, seed bootstrap_seed+1); GROWS if the slope interval lies wholly below 0, SHRINKS if wholly above, else UNRESOLVED. Report normal-schedule failure rates to show whether matching removed the severity differences."
+  },
+  "prediction": "Signed: slope < 0 (GROWS), as in DSC.",
+  "limits": [
+    "Matched on peak dose, which does not fix every severity difference between geometries.",
+    "Simulator study."
+  ],
+  "amendment_v2": {
+    "date": "2026-12-09",
+    "before_any_outcome": true,
+    "change": "Driver v2 fixes quiet_channels only: v1 took channel shapes from an all-ones dose, outside the readout adapter table, and the smoke check raised 'rate above the adapter table range'. v2 takes the shapes from one real smoke-template impact (seed 9999999) and zeroes every value. No design, seed, shot count, threshold rule or decision rule changed. No calibration, selection or study outcome had run.",
+    "superseded_freeze_sha256": "e11707033ce8ad03b2b213d4cfe34e5443f1e853a2271ed024ba9bdd90abab48",
+    "superseded_driver_sha256": "b2611726afe0fad0a8222c316fc9917b41a414bc31781b0309521328cb6f4a40"
+  }
+}

@@ -37,6 +37,20 @@ MODULES = [
     ("breakwater_qec.decoders", ["builtin", "resolve", "from_object"]),
     ("breakwater_qec.noise_plugins", ["Leakage", "Drift", "Crosstalk", "resolve"]),
     ("breakwater_qec.datasets", ["archive", "read_events", "count_shots", "pmap"]),
+    (
+        "breakwater_qec.hold",
+        [
+            "CnotSchedule",
+            "HoldScheduler",
+            "DetectionCountTrigger",
+            "BurstConditions",
+            "regime",
+            "cost",
+            "triggered_failures",
+            "flagship",
+            "rerun",
+        ],
+    ),
     ("breakwater_qec.hal_rise.circuits", ["memory_circuit", "schedules", "circuit_distance"]),
 ]
 

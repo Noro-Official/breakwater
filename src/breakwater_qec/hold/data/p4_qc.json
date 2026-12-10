@@ -1,0 +1,67 @@
+{
+  "study_id": "PACER-P4-QC-01",
+  "freeze_sha256": "a8f81edaacd2f4ae40f06ca03112ce707ef0d6664b90874655d62fbecb7f07e6",
+  "distances": {
+    "9": {
+      "shots_per_action_both_bases": 4000000,
+      "base_quiet_failures": 247,
+      "hold_quiet_failures": 512,
+      "base_quiet_rate": 6.175e-05,
+      "hold_quiet_rate": 0.000128,
+      "base_rate_95pct": [
+        5.428883517573151e-05,
+        6.995009090863223e-05
+      ],
+      "hold_rate_95pct": [
+        0.00011715204439097772,
+        0.00013958210196748366
+      ],
+      "excess_from_hold": 6.625e-05,
+      "excess_95pct": [
+        5.35e-05,
+        7.9e-05
+      ],
+      "burst_benefit_per_shot_given_burst": 0.007753125,
+      "break_even_false_alarms_per_burst": 117.02830188679245,
+      "break_even_lower_bound": 98.14082278481013,
+      "label": "NOT_CHEAP",
+      "per_basis": {
+        "Z_base": 119,
+        "Z_hold50": 185,
+        "X_base": 128,
+        "X_hold50": 327
+      }
+    },
+    "15": {
+      "shots_per_action_both_bases": 1000000,
+      "base_quiet_failures": 0,
+      "hold_quiet_failures": 0,
+      "base_quiet_rate": 0.0,
+      "hold_quiet_rate": 0.0,
+      "base_rate_95pct": [
+        0.0,
+        3.688872650206488e-06
+      ],
+      "hold_rate_95pct": [
+        0.0,
+        3.688872650206488e-06
+      ],
+      "excess_from_hold": 0.0,
+      "excess_95pct": [
+        0.0,
+        0.0
+      ],
+      "burst_benefit_per_shot_given_burst": 0.00038984375,
+      "break_even_false_alarms_per_burst": null,
+      "break_even_lower_bound": null,
+      "label": "CHEAP",
+      "per_basis": {
+        "Z_base": 0,
+        "Z_hold50": 0,
+        "X_base": 0,
+        "X_hold50": 0
+      }
+    }
+  },
+  "decision_rule": "Excess = hold minus normal quiet failure rate (Z+X), 95% interval by chunk bootstrap. CHEAP at a distance if the upper bound of the excess is at most 1/100 of the burst benefit per shot at that distance (so at least 100 false triggers per true burst before the hold stops paying). Report break-even false alarms per burst = benefit/excess."
+}
