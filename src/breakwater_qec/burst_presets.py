@@ -69,6 +69,10 @@ KURILOVICH_2025 = Source("Kurilovich et al., arXiv:2506.18228 (2025)", ARXIV + "
 ACHARYA_2024 = Source("Acharya et al., arXiv:2408.13687 (2024)", ARXIV + "2408.13687")
 HARRINGTON_2025 = Source("Harrington et al., Nature Communications 16 (2025)", ARXIV + "2402.03208")
 LI_2025 = Source("Li et al., Nature Communications 16, 4677 (2025)", ARXIV + "2402.04245")
+WILLOW_2024_DATA = Source(
+    "Google Quantum AI data, Zenodo 10.5281/zenodo.13273331 (2024)",
+    "https://doi.org/10.5281/zenodo.13273331",
+)
 
 PRESETS: dict[str, PhysicalBurst] = {
     p.name: p
@@ -101,10 +105,30 @@ PRESETS: dict[str, PhysicalBurst] = {
                 "Six large bursts in 2e10 cycles (about 5.5 h); neighbourhoods of roughly 30 qubits.",
                 "Decay: 369 +/- 6 us is one example burst (Fig. 3d); the main text says around 400 us and the "
                 "supplement's fits to detection fractions around 400-700 us. The preset keeps 369 us; Breakwater's "
-                "fit of the whole archive gives 517 us (462-572, calibrated), inside the supplement's range.",
+                "fit of the whole archive gives 517 us (462-572, calibrated), inside the supplement's range; that "
+                "fit is the willow_repetition_2024_fit preset.",
                 "The paper also reports single noisy detectors (high for 1-2 ms, about once an hour), which are "
                 "not bursts; diagnose's detector cap is there to keep them out.",
                 "The paper reports no per-qubit strength or mechanism; give p_depol or fit one with burst_fit.",
+                "Pitch not given here; pass pitch_mm to to_burst.",
+            ),
+        ),
+        PhysicalBurst(
+            "willow_repetition_2024_fit",
+            "Google's 2024 distance-29 repetition-code bursts, refitted from the raw archive by Breakwater",
+            (ACHARYA_2024, WILLOW_2024_DATA),
+            decay_time_s=517e-6,
+            footprint_qubits=35,
+            rate_per_s=10 / (2.002e10 * 1.1e-6),
+            notes=(
+                "10 bursts in 2.002e10 rounds of the public archive (CC-BY-4.0; 200 experiments, 1.1 us cycle); rate 95% CI "
+                "2.4 to 9.2 per 1e10 rounds, against 6 published. catalogue('willow_repetition_2024') has every "
+                "event, the holdout and the caveats.",
+                "Decay 517 us calibrated (462-572), 540 us pooled raw: inside the supplement's 400-700 us.",
+                "Median 17 of 56 spatial detectors raised (IQR 14-23); on the d = 29 chain that spans about 35 "
+                "qubits (published: roughly 30). Calibrated decay length 1.68 detector spacings.",
+                "Strength: the calibrated fit reached its bound (p_depol 0.5); median peak detection probability "
+                "0.36. Give p_depol, or match the peak detection probability, when you use this preset.",
                 "Pitch not given here; pass pitch_mm to to_burst.",
             ),
         ),
@@ -261,6 +285,23 @@ def from_fit(
         rate_per_s=rate,
         notes=(f"{summary['events']} bursts in {summary.get('rounds')} rounds",),
     )
+
+
+CATALOGUES = {"willow_repetition_2024": "willow_repetition_2024_bursts.json"}
+
+
+def catalogue(name: str) -> dict:
+    """A burst catalogue that ships with Breakwater: every burst found in a public hardware archive, with
+    the method, the summary, a holdout check and caveats. Available: `CATALOGUES`.
+
+    `catalogue("willow_repetition_2024")` is the fit of Google's 2024 distance-29 repetition-code archive
+    (Zenodo 10.5281/zenodo.13273331), the source of the `willow_repetition_2024_fit` preset."""
+    import json
+    from importlib.resources import files
+
+    if name not in CATALOGUES:
+        raise KeyError(f"unknown catalogue {name!r}; choose from {', '.join(sorted(CATALOGUES))}")
+    return json.loads(files("breakwater_qec").joinpath("data", CATALOGUES[name]).read_text())
 
 
 def table() -> str:

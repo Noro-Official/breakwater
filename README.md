@@ -140,6 +140,11 @@ Breakwater reports its limits next to its results, and so does this page.
   pair), the refined layout showed **no benefit with an ordinary decoder**: no resolved difference under
   Gaussian bursts, and a higher failure rate under hard-disk bursts. It was better (by 2.5 percentage points)
   only when the decoder was told about the burst. See [HAL-RISE](https://github.com/Noro-Official/breakwater/blob/main/docs/projects/HAL_RISE.md).
+- **Hardware data (Google Willow 2024).** Breakwater searched all 2×10¹⁰ rounds of Google's public
+  distance-29 repetition-code archive blind. It found 10 bursts (published: 6; rate interval 2.4 to 9.2 per
+  10¹⁰), decaying in 517 µs (published range 400 to 700 µs) over about 35 qubits (published: roughly 30), and a
+  holdout across experiments was consistent. Every event ships with the package. See
+  [docs/WILLOW_2024.md](https://github.com/Noro-Official/breakwater/blob/main/docs/WILLOW_2024.md).
 - **Simulation only.** Every recommendation is a simulation result under stated burst models. None has been
   validated on hardware.
 

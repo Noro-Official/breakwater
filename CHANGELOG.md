@@ -8,6 +8,11 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- The burst catalogue of Google's 2024 distance-29 repetition-code archive (Zenodo 10.5281/zenodo.13273331),
+  as found and fitted by Breakwater: 10 bursts in 2.002e10 rounds, 517 us calibrated decay, median 17 spatial
+  detectors, holdout consistent. Every event, the method and the caveats are available as
+  `burst_presets.catalogue("willow_repetition_2024")`, and the fit as the preset `willow_repetition_2024_fit`.
+  See docs/WILLOW_2024.md.
 - `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
   Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
   quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both

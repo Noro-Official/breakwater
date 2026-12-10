@@ -54,7 +54,7 @@ breakwater = "breakwater_qec.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-breakwater_qec = ["protocols/*.json", "hold/data/*.json", "hold/protocols/*.json", "py.typed"]
+breakwater_qec = ["protocols/*.json", "data/*.json", "hold/data/*.json", "hold/protocols/*.json", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

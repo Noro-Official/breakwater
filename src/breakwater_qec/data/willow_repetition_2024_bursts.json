@@ -1,0 +1,297 @@
+{
+ "format": "breakwater.burst_catalogue/1",
+ "name": "willow_repetition_2024",
+ "title": "Bursts in Google's 2024 distance-29 repetition-code archive, found and fitted by Breakwater",
+ "data": {
+  "dataset": "Google Quantum AI, data for 'Quantum error correction below the surface code threshold'",
+  "doi": "10.5281/zenodo.13273331",
+  "file": "google_72Q_repetition_code_d29.zip",
+  "license": "CC-BY-4.0",
+  "paper": "Acharya et al., Nature (2025), arXiv:2408.13687",
+  "experiments": 200,
+  "bases": {
+   "X": 100,
+   "Z": 100
+  },
+  "shots": 20000000,
+  "rounds": 20020000000,
+  "cycle_time_s": 1.1e-06,
+  "spatial_detectors": 56
+ },
+ "method": {
+  "call": "bw.diagnose_archive(root=..., cycle_time_us=1.1, null_shots=20000, holdout=True, calibrate=True)",
+  "script": "python research/experiments/burst_fit/google_2024.py ROOT --out OUT --workers 20 --holdout --decode",
+  "breakwater_commit": "0.12.0 development code (the search released in 0.12.0). The script run and a diagnose_archive run with null_shots=20000 found the same 10 events (start round, peak z and decay identical).",
+  "window_rounds": 50,
+  "persist": 3,
+  "neighbourhood_spacings": 5.0,
+  "detector_cap": 3.0,
+  "threshold": {
+   "used": 6.0596,
+   "from": "data score tail of X/sample_00 (the larger of data and simulated)",
+   "simulated": 5.674,
+   "false_alarms_over_archive": 0.05
+  },
+  "run": "2026-11-25, one Windows workstation, 20 workers, 12 min search plus 49 min calibration, decoding and holdout"
+ },
+ "summary": {
+  "bursts": 10,
+  "by_basis": {
+   "X": 7,
+   "Z": 3
+  },
+  "rate_per_round": 4.995004995004995e-10,
+  "rate_per_round_ci95": [
+   2.3952990490171997e-10,
+   9.185992028979909e-10
+  ],
+  "rate_per_s": 0.0004540913631822723,
+  "rate_per_s_ci95": [
+   0.0002177544590015636,
+   0.000835090184452719
+  ],
+  "decay_us_pooled": 540.2,
+  "decay_us_pooled_ci95": [
+   477.1,
+   611.5
+  ],
+  "decay_us_calibrated": 516.8,
+  "decay_us_calibrated_ci95": [
+   461.8,
+   571.8
+  ],
+  "decay_length_spacings_calibrated": 1.682,
+  "decay_length_spacings_calibrated_ci95": [
+   1.514,
+   1.85
+  ],
+  "detectors_affected_median": 17.0,
+  "detectors_affected_iqr": [
+   14.0,
+   23.25
+  ],
+  "peak_detection_probability_median": 0.3618,
+  "decay_shape": "one exponential preferred over two (pooled curve)"
+ },
+ "published": {
+  "bursts": "6 large bursts in 2e10 cycles",
+  "decay": "369 +/- 6 us for the example in Fig. 3d; about 400 us in the main text; 400-700 us in the supplement's fits",
+  "extent": "roughly 30 qubits"
+ },
+ "holdout": {
+  "verdict": "consistent",
+  "alpha_per_check": 0.0125,
+  "fit_half_bursts": 5,
+  "test_half_bursts": 5,
+  "checks": {
+   "count": {
+    "predicted": 5.0,
+    "interval95": [
+     1,
+     13
+    ],
+    "observed": 5,
+    "p": 1.0
+   },
+   "pooled_decay_rounds": {
+    "fit": 500.9,
+    "test": 471.1,
+    "p": 0.698
+   },
+   "detectors_affected_median": {
+    "fit": 20.0,
+    "test": 14.0,
+    "p": 1.0
+   },
+   "test_events_in_fit_decay_range": {
+    "inside": 4,
+    "of": 5,
+    "expected_share": 0.667,
+    "p": 1.0
+   }
+  }
+ },
+ "decode_check": {
+  "burst_shots": 50,
+  "burst_failures": {
+   "D0": 1,
+   "E": 0
+  },
+  "quiet_shots": 199982,
+  "quiet_failures": {
+   "D0": 0,
+   "E": 0
+  },
+  "note": "Plain matching (D0) against burst-aware matching (E), scored against the recorded logical outcomes. Too few burst shots to say anything about burst-aware decoding at d = 29."
+ },
+ "events": [
+  {
+   "experiment": "X/sample_02",
+   "first_round": 48925132,
+   "end_round": 48925429,
+   "peak_z": 8.417,
+   "decay_rounds": 292.6,
+   "decay_us": 321.9,
+   "centre": [
+    3.918,
+    4.383
+   ],
+   "decay_length_spacings": 1.096,
+   "detectors_affected": 13,
+   "peak_detection_probability": 0.3823,
+   "decay_fit_r2": 0.081
+  },
+  {
+   "experiment": "X/sample_16",
+   "first_round": 54468375,
+   "end_round": 54469318,
+   "peak_z": 11.81,
+   "decay_rounds": 441.5,
+   "decay_us": 485.6,
+   "centre": [
+    5.214,
+    4.739
+   ],
+   "decay_length_spacings": 3.294,
+   "detectors_affected": 25,
+   "peak_detection_probability": 0.4331,
+   "decay_fit_r2": 0.422
+  },
+  {
+   "experiment": "X/sample_38",
+   "first_round": 19324381,
+   "end_round": 19325222,
+   "peak_z": 10.871,
+   "decay_rounds": 480.5,
+   "decay_us": 528.5,
+   "centre": [
+    4.542,
+    4.203
+   ],
+   "decay_length_spacings": 3.088,
+   "detectors_affected": 25,
+   "peak_detection_probability": 0.3875,
+   "decay_fit_r2": 0.383
+  },
+  {
+   "experiment": "X/sample_39",
+   "first_round": 76404323,
+   "end_round": 76404425,
+   "peak_z": 6.435,
+   "decay_rounds": 656.0,
+   "decay_us": 721.6,
+   "centre": [
+    4.503,
+    4.101
+   ],
+   "decay_length_spacings": 1.419,
+   "detectors_affected": 14,
+   "peak_detection_probability": 0.2759,
+   "decay_fit_r2": 0.036
+  },
+  {
+   "experiment": "X/sample_46",
+   "first_round": 95850120,
+   "end_round": 95851008,
+   "peak_z": 11.218,
+   "decay_rounds": 617.9,
+   "decay_us": 679.7,
+   "centre": [
+    6.358,
+    6.165
+   ],
+   "decay_length_spacings": 1.962,
+   "detectors_affected": 20,
+   "peak_detection_probability": 0.3625,
+   "decay_fit_r2": 0.353
+  },
+  {
+   "experiment": "X/sample_60",
+   "first_round": 48874305,
+   "end_round": 48874758,
+   "peak_z": 8.582,
+   "decay_rounds": 483.1,
+   "decay_us": 531.4,
+   "centre": [
+    3.781,
+    4.692
+   ],
+   "decay_length_spacings": 1.33,
+   "detectors_affected": 14,
+   "peak_detection_probability": 0.3313,
+   "decay_fit_r2": 0.078
+  },
+  {
+   "experiment": "X/sample_74",
+   "first_round": 28651089,
+   "end_round": 28651683,
+   "peak_z": 10.525,
+   "decay_rounds": 545.2,
+   "decay_us": 599.7,
+   "centre": [
+    4.045,
+    4.716
+   ],
+   "decay_length_spacings": 1.724,
+   "detectors_affected": 21,
+   "peak_detection_probability": 0.3193,
+   "decay_fit_r2": 0.187
+  },
+  {
+   "experiment": "Z/sample_11",
+   "first_round": 99608682,
+   "end_round": 99609197,
+   "peak_z": 8.735,
+   "decay_rounds": 462.4,
+   "decay_us": 508.6,
+   "centre": [
+    5.74,
+    7.0
+   ],
+   "decay_length_spacings": 1.839,
+   "detectors_affected": 14,
+   "peak_detection_probability": 0.3939,
+   "decay_fit_r2": 0.164
+  },
+  {
+   "experiment": "Z/sample_34",
+   "first_round": 97132299,
+   "end_round": 97132720,
+   "peak_z": 8.518,
+   "decay_rounds": 360.0,
+   "decay_us": 396.0,
+   "centre": [
+    5.181,
+    2.9
+   ],
+   "decay_length_spacings": 1.962,
+   "detectors_affected": 13,
+   "peak_detection_probability": 0.3611,
+   "decay_fit_r2": 0.111
+  },
+  {
+   "experiment": "Z/sample_90",
+   "first_round": 59652505,
+   "end_round": 59653239,
+   "peak_z": 12.212,
+   "decay_rounds": 569.5,
+   "decay_us": 626.4,
+   "centre": [
+    5.736,
+    6.646
+   ],
+   "decay_length_spacings": 2.093,
+   "detectors_affected": 24,
+   "peak_detection_probability": 0.3322,
+   "decay_fit_r2": 0.24
+  }
+ ],
+ "caveats": [
+  "X/sample_39 (peak z 6.44 against a threshold of 6.06) is the likeliest false alarm. With diagnose_archive's default null_shots=4000 the simulated threshold is 6.50 and that event drops out (9 bursts); the other nine are unchanged.",
+  "The data threshold comes from X/sample_00, which is also searched.",
+  "Single-event decay fits are noisy (R^2 0.04 to 0.42); use the pooled or calibrated decay time.",
+  "The calibrated strength reached the fitter's bound (p_depol 0.5), so no strength is given: the bursts saturate the detectors they reach (median peak detection probability 0.36). Give a strength, or match a peak detection probability, when using the catalogue as a model.",
+  "Detection limit: bursts of the published size and duration injected into real shots were recovered 2 of 10 times at p_depol 0.1, 8 of 10 at 0.125 and 10 of 10 from 0.175 (held-out Z/sample_00), so weaker bursts would be missed.",
+  "This measures one archive of one device. It agrees with the published rate, decay range and extent; it does not validate any burst mechanism."
+ ]
+}

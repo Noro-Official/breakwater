@@ -32,6 +32,7 @@ nav:
       - "Bring your own decoder (Mitten replay)": BYOD_BENCHMARK.md
       - File formats: FORMATS.md
   - Research:
+      - "Google Willow 2024: bursts recovered from raw data": WILLOW_2024.md
       - Research status and PACER results: RESEARCH.md
       - HAL-RISE: projects/HAL_RISE.md
       - Design: DESIGN.md
