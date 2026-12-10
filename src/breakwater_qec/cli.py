@@ -362,6 +362,43 @@ def _fit_bursts(args) -> int:
     return 0
 
 
+def _monitor(args) -> int:
+    import json as _json
+
+    from . import monitoring
+
+    if args.synthetic:
+        rec = monitoring.synthetic(seed=args.seed)
+    elif args.record:
+        rec = monitoring.load(
+            args.record,
+            round_time_s=args.round_time_us * 1e-6 if args.round_time_us else None,
+            coords=args.coords,
+            sensors=args.sensors,
+            mode=args.mode,
+        )
+    else:
+        print("give a monitoring record, or --synthetic", file=sys.stderr)
+        return 2
+    cat = monitoring.find(
+        rec,
+        z=args.z,
+        window=args.window,
+        affected_z=args.affected_z,
+        coincidence_s=args.coincidence_us * 1e-6,
+    )
+    print(cat.report())
+    if args.cycle_time_us:
+        p = cat.to_preset()
+        print(f"As a preset for a circuit with a {args.cycle_time_us:g} us cycle:")
+        print(_json.dumps({k: v for k, v in vars(p).items() if k not in ("sources",)}, indent=1, default=str))
+        if cat.bursts:
+            print(f"peak flip probability per cycle: {cat.flip_per_cycle(args.cycle_time_us * 1e-6):.4g}")
+    if args.out:
+        print(f"wrote {cat.save(args.out)}")
+    return 0
+
+
 def _ingest(args) -> int:
     import json as _json
 
@@ -840,6 +877,37 @@ def main(argv: list[str] | None = None) -> int:
     fb.add_argument("--unit-mm", type=float)
     fb.add_argument("--out", help="write the summary JSON here (default: print)")
     fb.set_defaults(func=_fit_bursts)
+    mo = sub.add_parser(
+        "monitor",
+        help="find bursts in qubit-array monitoring data (per-qubit error traces, muon/sensor times)",
+    )
+    mo.add_argument(
+        "record",
+        nargs="?",
+        help=".npz (flips or outcomes, coords_mm, round_time_s, "
+        "sensor_times_s) or a .npy/.csv/.txt rounds x qubits 0/1 matrix",
+    )
+    mo.add_argument("--round-time-us", type=float, help="monitoring round time (if not in the file)")
+    mo.add_argument("--coords", help="qubit coordinates in mm (.npy or .csv, qubits x 2)")
+    mo.add_argument("--sensors", help="particle-detector times in seconds from round 0 (.txt/.csv/.npy)")
+    mo.add_argument(
+        "--mode",
+        choices=["level", "change"],
+        help="raw outcomes: a 1 is an error (level) or a change is (change)",
+    )
+    mo.add_argument("--z", type=float, default=6.0, help="burst threshold in standard errors (default 6)")
+    mo.add_argument("--window", type=int, default=3, help="smoothing window in rounds (default 3)")
+    mo.add_argument(
+        "--affected-z", type=float, default=3.0, help="a qubit is raised above this z (default 3)"
+    )
+    mo.add_argument(
+        "--coincidence-us", type=float, default=100.0, help="sensor coincidence window (default 100 us)"
+    )
+    mo.add_argument("--cycle-time-us", type=float, help="also print the preset for a circuit with this cycle")
+    mo.add_argument("--synthetic", action="store_true", help="try it on a synthetic Li et al.-shaped record")
+    mo.add_argument("--seed", type=int, default=0)
+    mo.add_argument("--out", help="write catalogue.json and catalogue.md here")
+    mo.set_defaults(func=_monitor)
     ig = rsub.add_parser(
         "ingest", help="check certificates in a results tree and regenerate every result page"
     )
