@@ -1,0 +1,52 @@
+{
+  "study_id": "PACER-HOLD-CONFIRM-LAMBDA-01",
+  "status": "draft: becomes frozen when this file is merged to Noro-Official/breakwater main; no impact pool, selection or outcome exists before then",
+  "question": "Does holding the ZZ merge for 50 rounds restore exponential suppression of burst-hit CNOT failures with distance, on fresh impacts and one distance beyond the study that suggested it (MB, d = 9 to 15)?",
+  "motivation": "In study MB the suppression factors (hold 6.3 [5.1, 8.2], standard 1.5 [1.0, 3.1] per distance step) were chosen after the run. This study pre-registers them.",
+  "simulator": {
+    "repository": "Noro-Official/lattice-surgery-burst-protection",
+    "folder": "pacer_simulator",
+    "pin_check": "pinned_env.activate('P4_MB_FREEZE.json'): every pinned source file must match the MB freeze hashes",
+    "driver_functions": "p4_flagship_studies: load('mb'), configure, bank, run_shots; r2.plateau_event_channels",
+    "breakwater_driver": "src/breakwater_qec/hold/confirm.py (its SHA-256 is recorded in every outcome file)"
+  },
+  "circuit": {
+    "distances": [9, 11, 13, 15, 17],
+    "schedule": "as MB: pre d+1, ZZ d (held: d + 50), XX d, post d, onset d - 1",
+    "background_probability": 0.001,
+    "decoder": "D0C (correlated matching on the background model; told nothing about the burst)"
+  },
+  "burst_model": {"tau_rounds": 30, "q_phi": 0.02, "amplitude": "plateau, as MB"},
+  "selection": {
+    "pools": {
+      "9":  [{"events": 256, "seed": 2026121101}, {"events": 256, "seed": 2026121102}],
+      "11": [{"events": 256, "seed": 2026121103}, {"events": 256, "seed": 2026121104}],
+      "13": [{"events": 256, "seed": 2026121105}, {"events": 256, "seed": 2026121106}],
+      "15": [{"events": 256, "seed": 2026121107}, {"events": 256, "seed": 2026121108}],
+      "17": [{"events": 256, "seed": 2026121109}, {"events": 256, "seed": 2026121110}]
+    },
+    "events_per_distance": 64,
+    "covariate": "log10 of the peak per-site delivered dose x0.max()",
+    "rule": "as MB: targets are the quantiles (k + 0.5) / 64 of the pooled covariate over all candidates of all distances; at each distance, for each target in order, take the nearest unused candidate. Doses only, no outcomes. The selection file records each chosen impact's log10 peak dose; later steps must regenerate the same doses to 1e-9."
+  },
+  "logical_sampling": {
+    "shots_per_event_basis_action": {"9": 5000, "11": 5000, "13": 10000, "15": 20000, "17": 60000},
+    "chunk_shots": 2000,
+    "trajectory_seed_base": 2026121111,
+    "chunk_seed": "p1core.task_seed(trajectory_seed_base, study_id, d, impact, basis, chunk)"
+  },
+  "analysis": {
+    "estimand": "Lambda per distance step of two, for each schedule: exp(-2 * slope) of the least-squares fit of log(failures per burst-hit CNOT) on d over d = 9..17, failures summed over Z and X bases",
+    "interval": "95% percentile interval over bootstrap replicates; each replicate resamples the 64 impacts of every distance independently, with the same draw for both schedules; a distance with no failures in a replicate counts 0.5",
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 2026121112,
+    "decision_rule": "hold_lower_ge_3_and_ratio_above_1",
+    "decision_rule_text": "CONFIRMED if the lower end of the 95% interval of Lambda_hold is at least 3 AND the lower end of the 95% interval of Lambda_hold / Lambda_normal (same bootstrap replicates) is above 1; otherwise NOT CONFIRMED. Chosen by the owner on 2026-12-10, before any impact pool was drawn.",
+    "secondary": ["per-distance held/standard ratios with paired intervals (as MB)", "the MB trend label recomputed over d = 9..17"]
+  },
+  "prediction": "CONFIRMED (signed before any outcome).",
+  "limits": [
+    "Same phonon-transport burst model and CNOT layout as MB; a confirmation of the simulation result, not of hardware.",
+    "Readout tables and the impact pool are rebuilt on the running machine; the pool is checked by dose, not by bytes."
+  ]
+}

@@ -642,6 +642,57 @@ def _hold_decoders(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hold_confirm(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import confirm as hc
+
+    if args.step == "protocol":
+        print(hc.protocol_bytes().decode().rstrip())
+        print(f"\nprotocol sha256 {hc.protocol_sha256()}")
+        print(f"driver   sha256 {hc.driver_sha256()}")
+        return 0
+    if args.step == "timing":
+        t = hc.timing(hc.Simulator(args.simulator), args.distance or 17, args.timing_shots)
+        print(
+            f"d = {t['distance']}: setup {t['setup_s'] / 60:.1f} min, {t['seconds_per_shot'] * 1e3:.2f} ms/shot, "
+            f"{t['impact_minutes']:.1f} min per impact, {t['distance_cpu_hours']:.1f} CPU-hours for the distance"
+        )
+        return 0
+    out = Path(args.out)
+    if args.step == "analyze":
+        r = hc.analyze(out)
+        lam = r["lambda"]
+        for k in ("held", "normal"):
+            lo, hi = lam[k]["lambda_95pct"]
+            print(f"Lambda {k:6s} {lam[k]['lambda']:.2f} [{lo:.2f}, {hi:.2f}]")
+        lo, hi = lam["held_over_normal"]["ratio_95pct"]
+        print(f"held / normal {lam['held_over_normal']['ratio']:.2f} [{lo:.2f}, {hi:.2f}]")
+        print(f"rule {r['decision_rule']}: {r['verdict']}")
+        return 0
+    if not args.registered:
+        print("--registered COMMIT is required: the main commit that carries this protocol", file=sys.stderr)
+        return 2
+    try:
+        reg = hc.check_registration(args.registered)
+    except hc.NotRegistered as e:
+        print(f"not registered: {e}", file=sys.stderr)
+        return 2
+    sim = hc.Simulator(args.simulator)
+    if args.step == "select":
+        r = hc.select(out, reg, sim)
+        for d, v in r["per_distance"].items():
+            print(f"d = {d}: max |log10 dose gap| {v['max_abs_log10_dose_gap']:.3f}")
+        return 0
+    if args.distance is None:
+        print("run needs --distance", file=sys.stderr)
+        return 2
+    part, parts = (int(x) for x in args.shard.split("/"))
+    st = hc.run(out, reg, sim, args.distance, part - 1, parts, args.max_minutes)
+    print(
+        f"d = {args.distance} shard {part}/{parts}: {len(st['rows'])} impacts done, complete={st['complete']}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -964,6 +1015,26 @@ def main(argv: list[str] | None = None) -> int:
     hdp.add_argument("--q-phi", type=float, default=0.0)
     hdp.add_argument("--out", help="write the comparison as JSON")
     hdp.set_defaults(func=_hold_decoders)
+    hc = hsub.add_parser(
+        "confirm",
+        help="the pre-registered confirmation of Lambda at d = 9-17: protocol, select, run, analyze",
+    )
+    hc.add_argument("step", choices=["protocol", "select", "run", "analyze", "timing"])
+    hc.add_argument(
+        "--registered", help="commit of Noro-Official/breakwater main that first carried the protocol"
+    )
+    hc.add_argument("--out", default="hold_confirm", help="study folder (default hold_confirm)")
+    hc.add_argument("--distance", "-d", type=int, choices=[9, 11, 13, 15, 17])
+    hc.add_argument("--shard", default="1/1", help="k/n: run every n-th impact starting at k (default 1/1)")
+    hc.add_argument("--max-minutes", type=float, help="stop cleanly after this long; rerun to resume")
+    hc.add_argument("--simulator", help="lattice-surgery-burst-protection checkout or its pacer_simulator/")
+    hc.add_argument(
+        "--timing-shots",
+        type=int,
+        default=200,
+        help="shots per basis and schedule for `timing` (non-study seeds)",
+    )
+    hc.set_defaults(func=_hold_confirm)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"
