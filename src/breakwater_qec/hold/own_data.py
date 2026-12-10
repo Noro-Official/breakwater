@@ -345,6 +345,14 @@ class _Replay:
         return out
 
 
+def _ratio_text(r: dict) -> str:
+    """A ratio and its interval, or 'undefined' when the standard schedule had no failures."""
+    if r.get("ratio") is None:
+        return "undefined (no standard-schedule failures)"
+    lo, hi = r["ratio_95pct"]
+    return f"{r['ratio']:.3g} [{lo:.3g}, {hi:.3g}]"
+
+
 def _ratio_ci(normal: np.ndarray, held: np.ndarray, reps: int = 20000, seed: int = 0) -> list[float]:
     from breakwater_qec.hold.analysis import paired_ratio_interval  # noqa: PLC0415
 
@@ -420,10 +428,9 @@ class Assessment:
             lines += [
                 f"replay (open burst model, d = {r['distance']}, hold {r['hold']} rounds, "
                 f"{r['bursts']} bursts x {r['shots_per_basis']} shots per basis and schedule):",
-                f"  always hold on a flagged burst: held/standard {a['ratio']:.3g} "
-                f"[{a['ratio_95pct'][0]:.3g}, {a['ratio_95pct'][1]:.3g}] ({a['held']} vs {a['normal']} failures)",
-                f"  hold when the trigger fires:    held/standard {t['ratio']:.3g} "
-                f"[{t['ratio_95pct'][0]:.3g}, {t['ratio_95pct'][1]:.3g}]",
+                f"  always hold on a flagged burst: held/standard {_ratio_text(a)} "
+                f"({a['held']} vs {a['normal']} failures)",
+                f"  hold when the trigger fires:    held/standard {_ratio_text(t)}",
             ]
         lines += [f"VERDICT: {self.verdict}", self.regime_report]
         lines.append(
@@ -455,7 +462,11 @@ def assess(
     bursts = find_bursts(c, q, z=z)
     sched = CnotSchedule(distance)
     probe = DetectionCountTrigger(threshold=0)
-    stat = gate_statistic_quiet(c if quiet is None else np.asarray(quiet).reshape(-1), sched, probe, bursts)
+    # burst positions belong to `counts`: exclude them only when calibrating on that same timeline
+    if quiet is None:
+        stat = gate_statistic_quiet(c, sched, probe, bursts)
+    else:
+        stat = gate_statistic_quiet(np.asarray(quiet).reshape(-1), sched, probe, [])
     trig, rate = None, None
     if len(stat):
         t, rate = DetectionCountTrigger.threshold_from_histogram(np.bincount(stat), max_false_trigger)

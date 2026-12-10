@@ -106,3 +106,31 @@ def test_cli_assess_synthetic(capsys, tmp_path):
     assert "bursts found: 12" in capsys.readouterr().out
     assert json.loads((tmp_path / "hold_assessment.json").read_text())["verdict"] == "NOT REPLAYED"
     assert cli.main(["hold", "assess"]) == 2
+
+
+def test_separate_quiet_record_is_not_cut_by_burst_positions():
+    # a burst early in the main record must not remove stretches of an unrelated, short quiet record
+    rng = np.random.default_rng(7)
+    c = rng.binomial(80, 0.02, size=20_000)
+    t = np.arange(400)
+    c[20:420] += rng.binomial(80, 0.25 * np.exp(-t / 30))
+    quiet = rng.binomial(80, 0.02, size=90)
+    a = od.assess(c, 80, quiet=quiet, replay=False)
+    assert a.bursts and a.bursts[0].start < 30 and a.bursts[0].end > 90
+    assert a.trigger is not None
+
+
+def test_report_with_no_standard_failures():
+    c = od.synthetic_counts(rounds=60_000, bursts=4, peak_excess=0.25, seed=9)
+    a = od.assess(c, 80, replay=False)
+    blk = {"ratio": None, "ratio_95pct": [float("nan")] * 2, "held": 0, "normal": 0}
+    a.replay = {
+        "distance": 9,
+        "hold": 50,
+        "bursts": 4,
+        "shots_per_basis": 10,
+        "always": blk,
+        "triggered": blk,
+    }
+    text = a.report()
+    assert "undefined" in text and a.verdict == "NO RESOLVED EFFECT"
