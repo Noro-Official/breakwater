@@ -93,11 +93,13 @@ jobs:
       - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
       - id: sim
         run: echo "sha=$(git -C lattice-surgery-burst-protection rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Simulator circuit and readout-table cache (setup is 30-80 min at d = 15-17)
+      # Circuits only: the readout tables (cache/finite_distance_crossover) must be absent or match the freeze
+      # hashes, and a table rebuilt on another runner does not, so they are never cached.
+      - name: Simulator circuit cache (setup is 30-80 min at d = 15-17)
         uses: actions/cache@v4
         with:
-          path: lattice-surgery-burst-protection/pacer_simulator/experiments/pacer_timing/cache
-          key: pacer-cache-d${{ matrix.distance }}-${{ steps.sim.outputs.sha }}
+          path: lattice-surgery-burst-protection/pacer_simulator/experiments/pacer_timing/cache/s20_crossover_followup_models
+          key: pacer-models-d${{ matrix.distance }}-${{ steps.sim.outputs.sha }}
       - uses: actions/download-artifact@v4
         with:
           name: hold-confirm-selection
