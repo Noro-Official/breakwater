@@ -112,6 +112,27 @@ giving predicted observable flips, named by import path. Each decoder is built o
 from the background model, and the report gives each decoder's held/standard ratio with a burst-bootstrap
 interval and its failures relative to the first decoder.
 
+## Confirm Lambda: the pre-registered study
+
+The suppression factors in the paper (hold 6.3 per distance step, standard flat) were chosen after study MB had
+run. `breakwater hold confirm` runs the study that tests them on fresh impacts and one distance further,
+d = 9 to 17, frozen in `src/breakwater_qec/hold/protocols/HOLD_CONFIRM_LAMBDA_01.json` (seeds, shots, burst
+model, Lambda estimand, bootstrap and the pass rule) before any impact pool is drawn:
+
+```bash
+breakwater hold confirm protocol                                   # the protocol and its SHA-256
+breakwater hold confirm select  --registered COMMIT                # pools and dose-matched selection (doses only)
+breakwater hold confirm run     --registered COMMIT -d 17 --shard 3/16 --max-minutes 300   # resumable
+breakwater hold confirm analyze                                    # Lambda for both schedules and the verdict
+```
+
+Registration is the merge: `COMMIT` is the main commit of Noro-Official/breakwater that first carried the
+protocol. `select` and `run` check over the GitHub API that the commit is on main and holds the installed
+protocol byte for byte, refuse a protocol whose pass rule is unset, record the commit date in every output and
+refuse to start before it. Each step refuses to overwrite a finished one; `run` writes each impact as it
+finishes and resumes from there. The `hold-confirm` workflow runs the whole study on GitHub Actions in shards.
+It needs the released PACER simulator (see "Re-simulate published impacts").
+
 ## Schedule a CNOT
 
 ```python

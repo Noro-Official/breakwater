@@ -17,7 +17,7 @@ removal:
 - the experiment file format `breakwater.experiment/1` and the result bundle layout
   (docs/GETTING_STARTED.md);
 - the CLI commands `run`, `new`, `check`, `reliability`, `power`, `presets`, `fit-bursts` and `hold`
-  (`plan`, `reproduce`, `rerun`), and their options.
+  (`plan`, `reproduce`, `rerun`, `assess`, `decoders`, `confirm`), and their options.
 
 Everything else is internal: the modules under `breakwater_qec` (`burst_fit`, `stim_burst`, `hal_rise`,
 `burst_reliability`, `power` and the rest) and any name starting with an underscore. Internal code is

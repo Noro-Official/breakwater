@@ -15,6 +15,10 @@ All notable changes to Breakwater are recorded here. The format follows
 - `breakwater hold decoders` (`hold.compare_decoders`): run PyMatching (`D0`, or the oracle `F`), BP+OSD
   (`BPOSD`, extra `bposd`) or your own decoder plug-in on the same bursts under the standard and held
   schedules, with each decoder's held/standard ratio and what it was shown.
+- `breakwater hold confirm` (`breakwater_qec.hold.confirm`): the pre-registered confirmation of the hold's
+  Lambda at d = 9 to 17 on fresh dose-matched impacts (protocol `HOLD_CONFIRM_LAMBDA_01`), with a registration
+  check against the public main branch, resumable sharded sampling, the `hold-confirm` workflow and a
+  pass/fail verdict under the frozen rule.
 - `operations.cnot(..., hold=)`: the open-model CNOT with its ZZ merge held for extra rounds.
 - Faster open-model compilation: a candidate observable already in the span of the detectors and the
   kept observables is rejected without Stim's logical-error search (same circuits, 7x faster at d = 5).
