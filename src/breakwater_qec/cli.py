@@ -610,6 +610,38 @@ def _hold_assess(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hold_decoders(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import decoders as hd
+    from breakwater_qec.hold.own_data import ReplayConfig
+
+    cfg = ReplayConfig(
+        distance=args.distance,
+        hold=args.hold,
+        p=args.p,
+        shots=args.shots,
+        length_mm=args.length_mm,
+        q_phi=args.q_phi,
+    )
+    if args.assessment:
+        bursts = json.loads(Path(args.assessment).read_text())["bursts"]
+        pe = [(b["tau_rounds"], b["peak_excess"]) for b in bursts if b.get("tau_rounds")][: args.max_bursts]
+    else:
+        pe = [(args.tau, args.peak_excess)] * args.bursts
+    if not pe:
+        print("no bursts with a fitted decay time", file=sys.stderr)
+        return 2
+    r = hd.compare(
+        args.decoder or ["D0"],
+        peak_excess=pe,
+        config=cfg,
+        progress=lambda i, n: print(f"  burst {i}/{n}", file=sys.stderr, flush=True),
+    )
+    print(r.report())
+    if args.out:
+        Path(args.out).write_text(json.dumps(r.to_dict(), indent=1, default=float) + "\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -903,6 +935,35 @@ def main(argv: list[str] | None = None) -> int:
     ha.add_argument("--q-phi", type=float, default=0.0, help="extra burst dephasing per round at the peak")
     ha.add_argument("--out", help="write hold_assessment.json and .md here")
     ha.set_defaults(func=_hold_assess)
+    hdp = hsub.add_parser(
+        "decoders",
+        help="run PyMatching, BP+OSD or your own decoder on the same bursts under the standard and held schedules",
+    )
+    hdp.add_argument(
+        "--decoder",
+        action="append",
+        help="D0 (PyMatching, burst-unaware), F (oracle told the burst), BPOSD (needs ldpc), or package.module:attr "
+        "(a sinter-style decoder or a factory taking a stim.DetectorErrorModel); repeat; the first is the reference",
+    )
+    hdp.add_argument(
+        "--assessment", help="hold_assessment.json from `breakwater hold assess`: replay those bursts"
+    )
+    hdp.add_argument(
+        "--tau", type=float, default=30.0, help="burst decay time in rounds (without --assessment)"
+    )
+    hdp.add_argument(
+        "--peak-excess", type=float, default=0.15, help="peak excess detection probability per detector"
+    )
+    hdp.add_argument("--bursts", type=int, default=8, help="bursts to sample (without --assessment)")
+    hdp.add_argument("--max-bursts", type=int, default=24)
+    hdp.add_argument("--distance", "-d", type=int, default=9)
+    hdp.add_argument("--hold", type=int, default=50)
+    hdp.add_argument("--p", type=float, default=1e-3)
+    hdp.add_argument("--shots", type=int, default=2000, help="shots per burst, basis and schedule")
+    hdp.add_argument("--length-mm", type=float, default=20.0)
+    hdp.add_argument("--q-phi", type=float, default=0.0)
+    hdp.add_argument("--out", help="write the comparison as JSON")
+    hdp.set_defaults(func=_hold_decoders)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"

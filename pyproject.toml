@@ -34,6 +34,7 @@ docs = ["mkdocs-material>=9.5"]
 all = ["stim>=1.13", "pymatching>=2.2", "matplotlib>=3.7", "pandas>=2", "pyyaml>=6"]
 open = ["stim>=1.13", "pymatching>=2.2"]
 fast = ["numba>=0.60"]
+bposd = ["stim>=1.13", "pymatching>=2.2", "sinter>=1.14,<1.16", "ldpc>=2"]
 # HAL (MIT EQuS) is not on PyPI and PyPI refuses direct-URL dependencies, so it is installed separately:
 #   pip install "hal @ git+https://github.com/EQuS/HAL@6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f"
 # (pinned in research/experiments/hal_rise/constraints.txt). See examples/hal_rise/README.md.

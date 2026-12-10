@@ -366,6 +366,15 @@ detectors per round. quiet: optional separate burst-free record for the baseline
 ReplayConfig, True for the defaults at this distance and hold, or False to skip the simulation (it needs
 stim and pymatching).
 
+### `hold.compare_decoders(decoders: "list", bursts: "list[tuple[float, float]] | None" = None, peak_excess: "list[tuple[float, float]] | None" = None, config: "ReplayConfig | None" = None, reps: "int" = 20000, progress=None) -> "DecoderComparison"`
+
+Every decoder on the same burst shots, standard and held schedules.
+
+decoders: specs for `resolve` (the first is the reference for the ratios between decoders).
+bursts: (tau_rounds, scale) pairs in the open model's units; or peak_excess: (tau_rounds, excess
+detection probability per detector at the peak) pairs, as `hold.assess` measures them, converted to
+scales by matching. config: distance, hold, background, shots, footprint, dephasing.
+
 ## `breakwater_qec.hal_rise.circuits`
 
 Stim memory circuits for any placed CSS code, so layouts can be judged by logical error rate.
