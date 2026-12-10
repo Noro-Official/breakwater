@@ -37,9 +37,7 @@ def find_simulator(path: str | Path | None = None) -> Path | None:
         if c:
             c = Path(c)
             candidates += [c, c / SIMULATOR_DIR, *(p / SIMULATOR_DIR for p in c.parents[:3])]
-    here = Path(__file__).resolve()
-    candidates += [p / "lattice-surgery-burst-protection" / SIMULATOR_DIR for p in here.parents[3:6]]
-    candidates += [Path.cwd() / "lattice-surgery-burst-protection" / SIMULATOR_DIR]
+    candidates += _sibling_candidates()
     for c in candidates:
         if (c / "reproduce_impact.py").is_file() and (c / "pinned_env.py").is_file():
             return c.resolve()
@@ -72,6 +70,13 @@ class CellTest:
     p_value: float
 
 
+def _sibling_candidates() -> list[Path]:
+    """A lattice-surgery-burst-protection checkout beside this source tree or in the working directory."""
+    here = Path(__file__).resolve()
+    out = [p / "lattice-surgery-burst-protection" / SIMULATOR_DIR for p in here.parents[3:6]]
+    return out + [Path.cwd() / "lattice-surgery-burst-protection" / SIMULATOR_DIR]
+
+
 @dataclass
 class RerunResult:
     distance: int
@@ -80,6 +85,7 @@ class RerunResult:
     cells: list[CellTest]
     pinned_files_ok: bool
     pool_hash_ok: bool
+    dose_ok: bool
     alpha: float
     log: str
 
@@ -89,15 +95,19 @@ class RerunResult:
 
     @property
     def passed(self) -> bool:
-        """Consistent at level alpha after a Bonferroni correction over the four counts, with the pinned
-        files and the regenerated impact pool both matching."""
-        return self.pinned_files_ok and self.pool_hash_ok and self.p_min * len(self.cells) >= self.alpha
+        """Consistent at level alpha after a Bonferroni correction over the four counts, with the pinned files
+        matching their freeze and the regenerated impacts matching the selection's median peak dose.
+
+        The impact pool's byte hash is reported but not required: it depends on the floating-point library of
+        the machine that regenerates it (the simulator's README records the same mismatch on Linux)."""
+        return self.pinned_files_ok and self.dose_ok and self.p_min * len(self.cells) >= self.alpha
 
     def report(self) -> str:
         lines = [
             f"d = {self.distance}, impact {self.impact} (event {self.event_index})",
             f"pinned simulator files match the freeze: {self.pinned_files_ok}",
-            f"regenerated impact pool matches the selection: {self.pool_hash_ok}",
+            f"regenerated impacts match the selection's median peak dose: {self.dose_ok}",
+            f"impact pool byte hash matches (machine-dependent, informational): {self.pool_hash_ok}",
             "| count | published | re-run | p (exact, equal shots) |",
             "|---|---|---|---|",
         ]
@@ -120,13 +130,20 @@ def compare(published: dict, rerun: dict) -> list[CellTest]:
     return out
 
 
-def parse_output(text: str) -> tuple[dict, bool, bool]:
-    """The JSON block and the two check lines printed by ``reproduce_impact.py``."""
+def parse_output(text: str) -> tuple[dict, bool, bool, bool]:
+    """The JSON block and the check lines printed by ``reproduce_impact.py``: pinned files, pool hash, and
+    the median log10 peak dose of the chosen impacts against the selection's (equal to 1e-9)."""
     lines = text.splitlines()
     pinned = any(ln.startswith("pinned files match the freeze:") and "False" not in ln for ln in lines)
     pool = any(ln.startswith("impact pool hash matches the selection: True") for ln in lines)
+    dose = False
+    for ln in lines:
+        if ln.startswith("median log10 peak dose:") and "selection:" in ln:
+            a, b = ln.split(":", 1)[1].split("selection:")
+            x, y = float(a), float(b)
+            dose = abs(x - y) <= 1e-9 * max(abs(y), 1.0)
     start = text.index('{\n "rerun"')
-    return json.loads(text[start:]), pinned, pool
+    return json.loads(text[start:]), pinned, pool, dose
 
 
 def rerun(
@@ -163,10 +180,10 @@ def rerun(
     )
     if proc.returncode != 0:
         raise RuntimeError(f"reproduce_impact.py failed ({proc.returncode}):\n{proc.stderr[-4000:]}")
-    block, pinned, pool = parse_output(proc.stdout)
+    block, pinned, pool, dose = parse_output(proc.stdout)
     cells = compare(block["published"], block["rerun"])
     return RerunResult(
-        distance, impact, int(block["rerun"]["event_index"]), cells, pinned, pool, alpha, proc.stdout
+        distance, impact, int(block["rerun"]["event_index"]), cells, pinned, pool, dose, alpha, proc.stdout
     )
 
 

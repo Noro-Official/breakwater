@@ -169,7 +169,8 @@ FAKE_SIM = """
 import json, sys
 d, i = int(sys.argv[1]), int(sys.argv[2])
 print("pinned files match the freeze: {'p1core': 'abc'}")
-print("impact pool hash matches the selection: True")
+print("impact pool hash matches the selection: False")  # machine-dependent, as on CI
+print("median log10 peak dose: -2.5 selection: -2.5" if %(dose_ok)d else "median log10 peak dose: -2.0 selection: -2.5")
 pub = json.load(open(f"experiments/pacer_timing/results/p4_mb_d{d}.json"))["event_records"][i]
 row = {"event_index": pub["event_index"], "Z_base": pub["Z_base"] + %(shift)d, "Z_hold50": pub["Z_hold50"],
        "X_base": pub["X_base"], "X_hold50": pub["X_hold50"]}
@@ -177,17 +178,21 @@ print(json.dumps({"rerun": row, "published": pub}, indent=1))
 """
 
 
-def _fake_simulator(tmp_path, shift=0):
+def _fake_simulator(tmp_path, shift=0, dose_ok=True):
     sim = tmp_path / "lattice-surgery-burst-protection" / "pacer_simulator"
     sim.mkdir(parents=True)
     (sim / "pinned_env.py").write_text("")
-    (sim / "reproduce_impact.py").write_text(textwrap.dedent(FAKE_SIM % {"shift": shift}))
+    (sim / "reproduce_impact.py").write_text(textwrap.dedent(FAKE_SIM % {"shift": shift, "dose_ok": dose_ok}))
     return sim
 
 
 def test_find_simulator(tmp_path, monkeypatch):
     monkeypatch.delenv("BREAKWATER_PACER_ARCHIVE", raising=False)
     monkeypatch.chdir(tmp_path)
+    real = simulator._sibling_candidates
+    monkeypatch.setattr(
+        simulator, "_sibling_candidates", lambda: [c for c in real() if tmp_path in c.parents]
+    )
     assert hold.find_simulator(tmp_path / "nowhere") is None
     sim = _fake_simulator(tmp_path)
     assert hold.find_simulator(sim.parent) == sim.resolve()
@@ -205,8 +210,11 @@ def test_rerun_consistent_and_inconsistent(tmp_path, monkeypatch):
         "p4_mb_d9.json"
     )
     assert "CONSISTENT" in r.report()
+    assert not r.pool_hash_ok and r.dose_ok  # the pool hash is informational
     bad = hold.rerun(9, 63, _fake_simulator(tmp_path / "b", shift=400))
     assert not bad.passed and "NOT CONSISTENT" in bad.report()
+    wrong_impacts = hold.rerun(9, 63, _fake_simulator(tmp_path / "c", dose_ok=False))
+    assert not wrong_impacts.passed
 
 
 def test_rerun_refuses_a_changed_input_file(tmp_path, monkeypatch):

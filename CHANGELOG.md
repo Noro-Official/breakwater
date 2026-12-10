@@ -7,6 +7,11 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- `breakwater hold rerun` no longer requires the regenerated impact pool to match byte for byte, which depends
+  on the machine; it checks the chosen impacts' median peak dose against the selection instead and reports the
+  byte hash. `find_simulator`'s test no longer finds the CI checkout.
+
 ## [0.13.0] - hold the merge
 
 ### Added
