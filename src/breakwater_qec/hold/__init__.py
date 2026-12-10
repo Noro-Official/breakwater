@@ -12,7 +12,7 @@ showed no resolved decrease without it, reaching 230 times fewer failures at d =
     r = hold.flagship()                               # recompute the paper's result from published counts
     print(r.report())
 
-`rerun` re-simulates published impacts with the released PACER simulator (a separate checkout).
+`assess` runs the hold on your own detection-event data; `rerun` re-simulates published impacts with the released PACER simulator (a separate checkout).
 """
 
 from breakwater_qec.hold.analysis import (
@@ -24,6 +24,7 @@ from breakwater_qec.hold.analysis import (
     suppression_factor,
     trend,
 )
+from breakwater_qec.hold.own_data import Assessment, ReplayConfig, assess
 from breakwater_qec.hold.schedule import (
     DEFAULT_HOLD,
     BurstConditions,
@@ -39,6 +40,9 @@ from breakwater_qec.hold.schedule import (
 from breakwater_qec.hold.simulator import RerunResult, find_simulator, rerun
 
 __all__ = [
+    "Assessment",
+    "ReplayConfig",
+    "assess",
     "DEFAULT_HOLD",
     "DISTANCES",
     "BurstConditions",

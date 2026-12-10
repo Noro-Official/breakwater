@@ -233,11 +233,24 @@ def compile_operation(
         recs = sorted(r_ for r_, v in cnt.items() if v)
         if not recs:
             continue
+        # A record set in the GF(2) span of the detectors and the observables already kept cannot be a new
+        # logical: skip Stim's (slow) search for it. Only certain rejections are skipped this way.
+        v = 0
+        for r_ in recs:
+            v ^= 1 << r_
+        while v:
+            h = v.bit_length() - 1
+            if h not in echelon:
+                break
+            v ^= echelon[h]
+        if not v:
+            continue
         if noisy_probe is None:
             noisy_probe = _probe_circuit(c)
         if not _is_logical(noisy_probe, found + [recs], n_meas):
             continue
         found.append(recs)
+        echelon[v.bit_length() - 1] = v
         obs_names.append("*".join(terms[i][0] for i in combo))
         c.append("OBSERVABLE_INCLUDE", [stim.target_rec(r_ - n_meas) for r_ in recs], len(obs_names) - 1)
 

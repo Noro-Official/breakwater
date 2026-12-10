@@ -211,10 +211,12 @@ def cnot(
     t_merge: int | None = None,
     gap: int | None = None,
     post: int = PACER_SCHEDULE["post"],
+    hold: int = 0,
 ) -> Operation:
     """PACER's lattice-surgery CNOT (control C, helper A, target T): ZZ merge of A and C, then XX merge of A and T.
 
     Defaults follow PACER's p1 schedule: 12 separate rounds, t_merge = d, a gap of t_merge, then 12 post rounds.
+    hold: extra rounds the ZZ merge stays open before the split (hold the merge, `breakwater_qec.hold`).
     """
     f = lambda v: d if v is None else int(v)  # noqa: E731
     gap = f(t_merge) if gap is None else int(gap)
@@ -233,13 +235,16 @@ def cnot(
         "post": {**rect_plaquettes(*rC), **rect_plaquettes(*rT)},
     }
     pre_, tm, post_ = f(pre), f(t_merge), f(post)
-    rounds = ["sep"] * pre_ + ["zz"] * tm + ["sep"] * gap + ["xx"] * tm + ["post"] * post_
+    if hold < 0:
+        raise ValueError("hold must be >= 0")
+    tz = tm + int(hold)
+    rounds = ["sep"] * pre_ + ["zz"] * tz + ["sep"] * gap + ["xx"] * tm + ["post"] * post_
     merges = [
-        Merge("zz", "zz", "Z", (pre_, pre_ + tm)),
-        Merge("xx", "xx", "X", (pre_ + tm + gap, pre_ + 2 * tm + gap)),
+        Merge("zz", "zz", "Z", (pre_, pre_ + tz)),
+        Merge("xx", "xx", "X", (pre_ + tz + gap, pre_ + tz + tm + gap)),
     ]
     groups = [("A", A), ("C", C), ("T", T), ("seam_zz", seam_row), ("seam_xx", seam_col)]
-    return _assemble(f"cnot_d{d}", d, groups, tabs, rounds, merges)
+    return _assemble(f"cnot_d{d}" + (f"_hold{hold}" if hold else ""), d, groups, tabs, rounds, merges)
 
 
 def parity_measurement(

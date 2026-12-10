@@ -561,6 +561,55 @@ def _hold_rerun(args: argparse.Namespace) -> int:
     return 0 if r.passed else 1
 
 
+def _hold_assess(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import own_data as od
+
+    per: int | None
+    if args.synthetic:
+        counts, per = od.synthetic_counts(seed=args.seed), 80
+    elif args.events:
+        counts, per = od.load_counts(args.events, circuit=args.circuit, fmt=args.format)
+    else:
+        print(
+            "give --events FILE (with --circuit for Stim detection events), or --synthetic", file=sys.stderr
+        )
+        return 2
+    per = args.detectors_per_round or per
+    if not per:
+        print("--detectors-per-round is needed for a plain counts file", file=sys.stderr)
+        return 2
+    quiet = od.load_counts(args.quiet, circuit=args.circuit, fmt=args.format)[0] if args.quiet else None
+    replay = (
+        False
+        if args.no_replay
+        else od.ReplayConfig(
+            distance=args.distance,
+            hold=args.hold,
+            p=args.p,
+            shots=args.shots,
+            max_bursts=args.max_bursts,
+            length_mm=args.length_mm,
+            q_phi=args.q_phi,
+        )
+    )
+    a = od.assess(
+        counts,
+        per,
+        quiet=quiet,
+        distance=args.distance,
+        hold=args.hold,
+        max_false_trigger=args.false_trigger,
+        replay=replay,
+        z=args.z,
+        progress=lambda i, n: print(f"  replayed burst {i}/{n}", file=sys.stderr, flush=True),
+    )
+    print(a.report())
+    if args.out:
+        od.save(a, args.out)
+        print(f"wrote {args.out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -820,6 +869,40 @@ def main(argv: list[str] | None = None) -> int:
     hr3.add_argument("--alpha", type=float, default=0.01, help="level of the consistency test (default 0.01)")
     hr3.add_argument("--out", help="write the comparison as JSON")
     hr3.set_defaults(func=_hold_rerun)
+    ha = hsub.add_parser(
+        "assess",
+        help="would the hold have helped on your device? find bursts in your detection counts, calibrate the "
+        "trigger and replay bursts like yours under both schedules",
+    )
+    ha.add_argument(
+        "--events", help="per-round counts (.npy/.npz/.txt/.csv) or Stim detection events (with --circuit)"
+    )
+    ha.add_argument(
+        "--circuit", help="Stim circuit of the detection-event file (detector time coordinates give rounds)"
+    )
+    ha.add_argument("--format", default="b8", choices=["b8", "01"], help="detection-event file format")
+    ha.add_argument("--quiet", help="separate burst-free record for the baseline and trigger calibration")
+    ha.add_argument("--detectors-per-round", type=int, help="syndrome detectors per round (counts files)")
+    ha.add_argument(
+        "--synthetic", action="store_true", help="try it on synthetic counts with 30-round bursts"
+    )
+    ha.add_argument("--seed", type=int, default=0, help="seed of --synthetic")
+    ha.add_argument("--distance", "-d", type=int, default=9, help="CNOT distance to replay (default 9)")
+    ha.add_argument("--hold", type=int, default=50)
+    ha.add_argument(
+        "--false-trigger", type=float, default=0.01, help="quiet false triggers per gate (default 1%%)"
+    )
+    ha.add_argument("--z", type=float, default=6.0, help="burst threshold in standard errors (default 6)")
+    ha.add_argument("--no-replay", action="store_true", help="skip the simulation (no Stim needed)")
+    ha.add_argument("--p", type=float, default=1e-3, help="background error rate of the replay")
+    ha.add_argument("--shots", type=int, default=2000, help="replay shots per burst, basis and schedule")
+    ha.add_argument("--max-bursts", type=int, default=24)
+    ha.add_argument(
+        "--length-mm", type=float, default=20.0, help="replayed burst footprint (default: whole CNOT)"
+    )
+    ha.add_argument("--q-phi", type=float, default=0.0, help="extra burst dephasing per round at the peak")
+    ha.add_argument("--out", help="write hold_assessment.json and .md here")
+    ha.set_defaults(func=_hold_assess)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"

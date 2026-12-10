@@ -357,6 +357,15 @@ replicates, seed: the post-hoc Lambda bootstrap (the frozen analyses always use 
 Re-run one published impact of study MB through the released simulator (needs stim and pymatching;
 about ten minutes at d = 9 the first time, while circuits are built and cached).
 
+### `hold.assess(counts: "np.ndarray", detectors_per_round: "int", quiet: "np.ndarray | None" = None, distance: "int" = 9, hold: "int" = 50, max_false_trigger: "float" = 0.01, replay: "ReplayConfig | bool | None" = True, z: "float" = 6.0, progress=None) -> "Assessment"`
+
+Assess the hold on your own per-round detection counts (see the module docstring).
+
+counts: per-round detection counts on one time-ordered timeline. detectors_per_round: syndrome
+detectors per round. quiet: optional separate burst-free record for the baseline. replay: a
+ReplayConfig, True for the defaults at this distance and hold, or False to skip the simulation (it needs
+stim and pymatching).
+
 ## `breakwater_qec.hal_rise.circuits`
 
 Stim memory circuits for any placed CSS code, so layouts can be judged by logical error rate.

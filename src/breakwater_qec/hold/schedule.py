@@ -189,9 +189,7 @@ def regime(distance: int, burst: BurstConditions, hold: int = DEFAULT_HOLD) -> R
             RegimeItem("distance", "fragile", "d = 9: benefit did not resolve on two of three fresh banks")
         )
     else:
-        items.append(
-            RegimeItem("distance", "untested", f"d = {distance} < 9 was not tested with a 50-round hold")
-        )
+        items.append(RegimeItem("distance", "untested", f"d = {distance} < 9 was not tested"))
     a = burst.amplitude_scale
     if a >= 1.0:
         items.append(RegimeItem("burst amplitude", "tested-benefit", f"{a:g} x plateau (studies used 1.0)"))
@@ -210,19 +208,19 @@ def regime(distance: int, burst: BurstConditions, hold: int = DEFAULT_HOLD) -> R
     if 21 <= tau <= 36:
         items.append(
             RegimeItem(
-                "burst decay", "tested-benefit", f"tau = {tau:g} rounds ({left:.0%} left after the hold)"
+                "burst decay", "tested-benefit", f"tau = {tau:.3g} rounds ({left:.0%} left after the hold)"
             )
         )
     elif tau < 21:
         items.append(
-            RegimeItem("burst decay", "untested", f"tau = {tau:g} < 21 rounds: a shorter hold may do")
+            RegimeItem("burst decay", "untested", f"tau = {tau:.3g} < 21 rounds: a shorter hold may do")
         )
     else:
         items.append(
             RegimeItem(
                 "burst decay",
                 "untested",
-                f"tau = {tau:g} > 36 rounds: {left:.0%} of the burst outlasts the hold",
+                f"tau = {tau:.3g} > 36 rounds: {left:.0%} of the burst outlasts the hold",
             )
         )
     q = burst.q_phi
