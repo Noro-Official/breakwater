@@ -7,6 +7,18 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
+  Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
+  quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both
+  schedules, and returns a verdict with a burst-bootstrap interval. See docs/HOLD.md.
+- `breakwater hold decoders` (`hold.compare_decoders`): run PyMatching (`D0`, or the oracle `F`), BP+OSD
+  (`BPOSD`, extra `bposd`) or your own decoder plug-in on the same bursts under the standard and held
+  schedules, with each decoder's held/standard ratio and what it was shown.
+- `operations.cnot(..., hold=)`: the open-model CNOT with its ZZ merge held for extra rounds.
+- Faster open-model compilation: a candidate observable already in the span of the detectors and the
+  kept observables is rejected without Stim's logical-error search (same circuits, 7x faster at d = 5).
+
 ### Fixed
 - `breakwater hold rerun` no longer requires the regenerated impact pool to match byte for byte, which depends
   on the machine; it checks the chosen impacts' median peak dose against the selection instead and reports the

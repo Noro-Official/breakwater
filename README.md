@@ -77,6 +77,7 @@ a few seconds, then plan your own schedule:
 ```bash
 breakwater hold reproduce        # recomputes the result and checks it against the published files
 breakwater hold plan -d 15       # held schedule, cost, and whether your burst regime was tested
+breakwater hold assess --events run.b8 --circuit memory.stim   # would it help on your device?
 ```
 
 See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HOLD.md).

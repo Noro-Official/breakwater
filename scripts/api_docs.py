@@ -49,6 +49,8 @@ MODULES = [
             "triggered_failures",
             "flagship",
             "rerun",
+            "assess",
+            "compare_decoders",
         ],
     ),
     ("breakwater_qec.hal_rise.circuits", ["memory_circuit", "schedules", "circuit_distance"]),

@@ -57,6 +57,61 @@ statistically, not bit for bit, because readout tables are rebuilt and library v
 count is compared with an exact conditional binomial test (equal shots), and the run passes at α = 0.01
 after a Bonferroni correction over the four counts.
 
+## Would the hold help on your device?
+
+`breakwater hold assess` (or `breakwater_qec.hold.own_data.assess`) runs the hold on your own data: a
+time-ordered record of syndrome detection events from your device, as per-round detection counts or as a
+Stim detection-event file with its circuit.
+
+```bash
+breakwater hold assess --events run.b8 --circuit memory.stim -d 9 --out assess   # Stim detection events
+breakwater hold assess --events counts.npy --detectors-per-round 80               # per-round counts
+breakwater hold assess --synthetic                                                 # try it first
+```
+
+It does four things:
+
+1. **Finds bursts** where the 3-round mean count stays 6 standard errors above the quiet baseline (taken
+   from `--quiet`, or robustly from the data), and fits each burst's decay time and its peak excess
+   detection probability per detector.
+2. **Calibrates the trigger** on quiet gate-length stretches to `--false-trigger` (1% by default) and reports
+   how many of your bursts it would have caught by the decision round, with onset two rounds before the ZZ
+   merge as in the published studies.
+3. **Replays bursts like yours** on a distance-d lattice-surgery CNOT under Breakwater's own open burst model
+   (Stim and PyMatching, independent of PACER's simulator), with the standard and the held schedule and a
+   decoder told nothing about the burst. Each replayed burst has your burst's decay time, and strength set
+   by bisection so that its peak excess detection probability matches what you measured.
+4. **Gives a verdict**: HOLD HELPS, HOLD HARMS or NO RESOLVED EFFECT from the held/standard failure ratio
+   and its burst-bootstrap 95% interval, for always holding on a flagged burst and for holding only when the
+   trigger fires, with the regime check for your measured decay time.
+
+Your data come from the standard schedule only, so the replay is a model of what the hold does to bursts
+with your measured decay and strength, not a measurement on your device. Burst footprint (`--length-mm`,
+default: the whole CNOT) and dephasing (`--q-phi`, default 0) cannot be read from counts and are inputs.
+At d = 9 the replay compiles its circuits in about 30 s and then takes about 30 s per burst at the default
+2,000 shots per basis and schedule (one CPU core); `--no-replay` skips it.
+
+## Your decoder under the hold
+
+The hold changes what a decoder sees: a longer ZZ merge, and a burst that has mostly decayed by the XX merge.
+`breakwater hold decoders` (`hold.compare_decoders`) samples the same bursts under both schedules and hands
+every decoder the same detection events, so you can compare decoders with and without the hold, and judge
+the hold under each decoder:
+
+```bash
+breakwater hold decoders -d 9 --decoder D0 --decoder BPOSD --decoder mylab.decoders:make_decoder
+breakwater hold decoders --assessment assess/hold_assessment.json --decoder D0 --decoder F   # your bursts
+```
+
+Decoders use Breakwater's plug-in interface, as in the Mitten bring-your-own-decoder replay: built-ins `D0`
+(PyMatching on the background error model, burst-unaware, as in the paper), `F` (PyMatching told the
+realised burst: an oracle reference, marked as such and never deployable) and `BPOSD` (BP+OSD-0 from `ldpc`
+on the background error model; `pip install "breakwater-qec[bposd]"`), or your own: a sinter-style decoder,
+or a factory that takes a `stim.DetectorErrorModel` and returns an object with `decode_batch(detection_events)`
+giving predicted observable flips, named by import path. Each decoder is built once per schedule and basis
+from the background model, and the report gives each decoder's held/standard ratio with a burst-bootstrap
+interval and its failures relative to the first decoder.
+
 ## Schedule a CNOT
 
 ```python
