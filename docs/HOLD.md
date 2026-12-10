@@ -124,6 +124,7 @@ breakwater hold confirm protocol                                   # the protoco
 breakwater hold confirm select  --registered COMMIT                # pools and dose-matched selection (doses only)
 breakwater hold confirm run     --registered COMMIT -d 17 --shard 3/16 --max-minutes 300   # resumable
 breakwater hold confirm analyze                                    # Lambda for both schedules and the verdict
+breakwater hold confirm timing -d 17                               # cost per impact, on non-study seeds
 ```
 
 Registration is the merge: `COMMIT` is the main commit of Noro-Official/breakwater that first carried the

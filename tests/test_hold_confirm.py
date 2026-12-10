@@ -156,3 +156,10 @@ def test_decide_rules():
     assert hc.decide("points_hold_ge_3_and_normal_lt_2", lam) == "CONFIRMED"
     with pytest.raises(ValueError):
         hc.decide("PENDING OWNER CHOICE", lam)
+
+
+def test_timing_uses_no_study_seed():
+    t = hc.timing(FakeSim(), 9, shots=100)
+    assert t["distance"] == 9 and t["impact_minutes"] >= 0
+    with pytest.raises(ValueError):
+        hc.timing(FakeSim(), 9, seed=hc.protocol()["selection"]["pools"]["9"][0]["seed"])

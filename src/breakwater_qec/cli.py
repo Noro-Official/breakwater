@@ -650,6 +650,13 @@ def _hold_confirm(args: argparse.Namespace) -> int:
         print(f"\nprotocol sha256 {hc.protocol_sha256()}")
         print(f"driver   sha256 {hc.driver_sha256()}")
         return 0
+    if args.step == "timing":
+        t = hc.timing(hc.Simulator(args.simulator), args.distance or 17, args.timing_shots)
+        print(
+            f"d = {t['distance']}: setup {t['setup_s'] / 60:.1f} min, {t['seconds_per_shot'] * 1e3:.2f} ms/shot, "
+            f"{t['impact_minutes']:.1f} min per impact, {t['distance_cpu_hours']:.1f} CPU-hours for the distance"
+        )
+        return 0
     out = Path(args.out)
     if args.step == "analyze":
         r = hc.analyze(out)
@@ -1012,7 +1019,7 @@ def main(argv: list[str] | None = None) -> int:
         "confirm",
         help="the pre-registered confirmation of Lambda at d = 9-17: protocol, select, run, analyze",
     )
-    hc.add_argument("step", choices=["protocol", "select", "run", "analyze"])
+    hc.add_argument("step", choices=["protocol", "select", "run", "analyze", "timing"])
     hc.add_argument(
         "--registered", help="commit of Noro-Official/breakwater main that first carried the protocol"
     )
@@ -1021,6 +1028,12 @@ def main(argv: list[str] | None = None) -> int:
     hc.add_argument("--shard", default="1/1", help="k/n: run every n-th impact starting at k (default 1/1)")
     hc.add_argument("--max-minutes", type=float, help="stop cleanly after this long; rerun to resume")
     hc.add_argument("--simulator", help="lattice-surgery-burst-protection checkout or its pacer_simulator/")
+    hc.add_argument(
+        "--timing-shots",
+        type=int,
+        default=200,
+        help="shots per basis and schedule for `timing` (non-study seeds)",
+    )
     hc.set_defaults(func=_hold_confirm)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(

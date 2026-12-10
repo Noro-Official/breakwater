@@ -288,6 +288,36 @@ def run(
     return state
 
 
+def timing(sim: Any, distance: int, shots: int = 200, seed: int = 1) -> dict:
+    """Time circuit setup and sampling at one distance on a pool and seeds outside the study (no registration
+    needed, no study impact drawn), and project one impact's cost at the protocol's shot count."""
+    p = protocol()
+    study_seeds = {s["seed"] for v in p["selection"]["pools"].values() for s in v}
+    if seed in study_seeds or seed == p["logical_sampling"]["trajectory_seed_base"]:
+        raise ValueError("timing must not use a study seed")
+    t0 = time.time()
+    xs, _h = sim.pool(distance, [{"events": 1, "seed": seed}])
+    models = sim.models(distance)
+    setup = time.time() - t0
+    b = p["burst_model"]
+    t1 = time.time()
+    for basis in ("Z", "X"):
+        for action in ("base", "hold50"):
+            sim.failures(
+                models[(basis, action)], xs[0], distance, int(b["tau_rounds"]), float(b["q_phi"]), shots, seed
+            )
+    per_shot = (time.time() - t1) / (4 * shots)
+    full = int(p["logical_sampling"]["shots_per_event_basis_action"][str(distance)])
+    k = int(p["selection"]["events_per_distance"])
+    return {
+        "distance": distance,
+        "setup_s": setup,
+        "seconds_per_shot": per_shot,
+        "impact_minutes": per_shot * 4 * full / 60,
+        "distance_cpu_hours": per_shot * 4 * full * k / 3600,
+    }
+
+
 def gather(out: str | Path) -> dict[int, dict[str, np.ndarray]]:
     """Per-distance arrays of failures per impact (Z + X) for both schedules, from every shard."""
     out = Path(out)
