@@ -1,0 +1,44 @@
+name: hold-rerun
+# Re-simulate published impacts of the hold-the-merge study with the released PACER simulator and test the
+# counts against the published ones (breakwater hold rerun). Runs when the adapter changes, and on demand.
+on:
+  pull_request:
+    paths: ["src/breakwater_qec/hold/**", ".github/workflows/hold-rerun.yml"]
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'JSON list of "distance:impact" pairs'
+        default: '["9:0"]'
+
+permissions:
+  contents: read
+
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(inputs.cases || '["9:0"]') }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: Noro-Official/lattice-surgery-burst-protection
+          path: lattice-surgery-burst-protection
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
+      - name: Re-run and compare
+        run: |
+          d=${CASE%%:*}; i=${CASE##*:}
+          breakwater hold rerun -d "$d" --impact "$i" --simulator lattice-surgery-burst-protection --out rerun_d${d}_i${i}.json
+        env:
+          CASE: ${{ matrix.case }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hold-rerun-${{ strategy.job-index }}
+          path: rerun_*.json

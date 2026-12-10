@@ -92,5 +92,6 @@ jobs:
           breakwater research verify
           breakwater research robustness --out /tmp/user/map > /dev/null
           breakwater exposure --operation parity3 > /dev/null
+          breakwater hold reproduce > /dev/null
           breakwater research report --results $GITHUB_WORKSPACE/breakwater/docs/results > /dev/null
           python -c "import breakwater_qec.campaigns as c; assert c.M3['name'] == 'm3_chain3_d9'"

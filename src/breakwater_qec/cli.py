@@ -498,6 +498,69 @@ RESEARCH_COMMANDS = frozenset(
 )
 
 
+def _hold_plan(args: argparse.Namespace) -> int:
+    from breakwater_qec import hold
+
+    sched = hold.HoldScheduler(args.distance, hold=args.hold)
+    burst = hold.BurstConditions(args.amplitude, args.tau, args.q_phi)
+    onset = args.onset
+    print(sched.standard.timeline(args.tau, onset))
+    print(sched.held.timeline(args.tau, onset))
+    std, held = (
+        sched.standard.excess_at_xx_start(args.tau, onset),
+        sched.held.excess_at_xx_start(args.tau, onset),
+    )
+    print(f"XX merge starts at {held:.2f} of the peak burst excess with the hold, {std:.2f} without")
+    c = hold.cost(args.distance, args.hold, args.bursts_per_minute, args.false_triggers, args.cycle_us)
+    print(
+        f"cost: +{c.rounds_added} rounds per held CNOT ({c.duration_ratio:.2f}x its duration; {c.note}); "
+        f"{c.runtime_fraction:.2g} of runtime at {args.bursts_per_minute:g} bursts/min and "
+        f"{args.false_triggers:g} false triggers per burst"
+    )
+    print(hold.regime(args.distance, burst, args.hold).report())
+    return 0
+
+
+def _hold_reproduce(args: argparse.Namespace) -> int:
+    from breakwater_qec import hold
+
+    r = hold.flagship(replicates=args.replicates, seed=args.seed)
+    print(r.report())
+    if args.out:
+        out = Path(args.out)
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "hold_flagship.json").write_text(json.dumps(r.to_dict(), indent=1, default=str) + "\n")
+        (out / "hold_flagship.md").write_text(r.report() + "\n")
+        if args.plot:
+            r.plot(str(out / "hold_flagship.png"))
+        print(f"wrote {out}")
+    elif args.plot:
+        print("--plot needs --out", file=sys.stderr)
+        return 2
+    return 0 if r.passed else 1
+
+
+def _hold_rerun(args: argparse.Namespace) -> int:
+    from breakwater_qec import hold
+
+    try:
+        r = hold.rerun(args.distance, args.impact, args.simulator, alpha=args.alpha)
+    except (FileNotFoundError, ModuleNotFoundError) as e:
+        print(e, file=sys.stderr)
+        return 2
+    print(r.report())
+    if args.out:
+        Path(args.out).write_text(
+            json.dumps(
+                {k: v for k, v in r.__dict__.items() if k != "cells"}
+                | {"cells": [c.__dict__ for c in r.cells], "passed": r.passed},
+                indent=1,
+            )
+            + "\n"
+        )
+    return 0 if r.passed else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -719,6 +782,44 @@ def main(argv: list[str] | None = None) -> int:
         "--grid-divisions", type=int, default=4, help="number of impact-grid steps per qubit pitch"
     )
     hr.set_defaults(func=_hal_rise)
+    ho = sub.add_parser(
+        "hold",
+        help="hold the merge: burst-aware lattice-surgery CNOT scheduling and the flagship result",
+        description="Hold a lattice-surgery CNOT's ZZ merge while a radiation burst decays (Kim 2026).",
+    )
+    hsub = ho.add_subparsers(dest="hold_command", required=True, metavar="command")
+    hp = hsub.add_parser(
+        "plan", help="the held and standard schedules, the hold's cost and the tested regime"
+    )
+    hp.add_argument("--distance", "-d", type=int, required=True)
+    hp.add_argument("--hold", type=int, default=50, help="extra ZZ-merge rounds (default 50)")
+    hp.add_argument("--tau", type=float, default=30.0, help="burst decay time in rounds (default 30)")
+    hp.add_argument("--onset", type=int, default=None, help="burst onset round (default d - 1)")
+    hp.add_argument("--q-phi", type=float, default=0.02, help="burst phase error per round (default 0.02)")
+    hp.add_argument(
+        "--amplitude", type=float, default=1.0, help="burst amplitude / modelled plateau (default 1)"
+    )
+    hp.add_argument("--bursts-per-minute", type=float, default=1.0)
+    hp.add_argument("--false-triggers", type=float, default=0.0, help="false triggers per real burst")
+    hp.add_argument("--cycle-us", type=float, default=1.0, help="syndrome cycle in microseconds")
+    hp.set_defaults(func=_hold_plan)
+    hr2 = hsub.add_parser(
+        "reproduce", help="recompute the flagship result (Lambda 6.3 vs flat) from the published counts"
+    )
+    hr2.add_argument("--out", help="write hold_flagship.json and .md (and .png with --plot) here")
+    hr2.add_argument("--plot", action="store_true", help="draw Fig. 2a (needs matplotlib)")
+    hr2.add_argument("--replicates", type=int, default=20000, help="post-hoc Lambda bootstrap replicates")
+    hr2.add_argument("--seed", type=int, default=0, help="post-hoc Lambda bootstrap seed")
+    hr2.set_defaults(func=_hold_reproduce)
+    hr3 = hsub.add_parser(
+        "rerun", help="re-simulate one published impact with the released PACER simulator and compare"
+    )
+    hr3.add_argument("--distance", "-d", type=int, required=True, choices=[9, 11, 13, 15])
+    hr3.add_argument("--impact", type=int, required=True, help="impact 0-63 in the published order")
+    hr3.add_argument("--simulator", help="lattice-surgery-burst-protection checkout or its pacer_simulator/")
+    hr3.add_argument("--alpha", type=float, default=0.01, help="level of the consistency test (default 0.01)")
+    hr3.add_argument("--out", help="write the comparison as JSON")
+    hr3.set_defaults(func=_hold_rerun)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"

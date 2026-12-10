@@ -25,6 +25,7 @@ nav:
   - API reference: API.md
   - API stability: API_STABILITY.md
   - Guides:
+      - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - Bursts in Stim circuits: BURSTS.md
       - Reliability: RELIABILITY.md
       - Benchmark: BENCHMARK.md

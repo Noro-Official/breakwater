@@ -11,11 +11,13 @@ removal:
   interfaces in `breakwater_qec.decoders` and `breakwater_qec.noise_plugins`, and `breakwater_qec.datasets`
   (`archive`, `read_events`, `count_shots`, `pmap`); [API.md](API.md) documents each, and `run` and
   `template`;
+- `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
+  `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;
 - each task function's keyword options and the meaning of the columns in its `rows` and `summary`;
 - the experiment file format `breakwater.experiment/1` and the result bundle layout
   (docs/GETTING_STARTED.md);
-- the CLI commands `run`, `new`, `check`, `reliability`, `power`, `presets` and `fit-bursts`, and their
-  options.
+- the CLI commands `run`, `new`, `check`, `reliability`, `power`, `presets`, `fit-bursts` and `hold`
+  (`plan`, `reproduce`, `rerun`), and their options.
 
 Everything else is internal: the modules under `breakwater_qec` (`burst_fit`, `stim_burst`, `hal_rise`,
 `burst_reliability`, `power` and the rest) and any name starting with an underscore. Internal code is
