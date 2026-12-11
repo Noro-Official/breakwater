@@ -10,7 +10,7 @@ def test_every_preset_is_sourced_and_named():
         assert (
             p.name == name
             and p.sources
-            and all(s.url.startswith("https://arxiv.org/abs/") for s in p.sources)
+            and all(s.url.startswith(("https://arxiv.org/abs/", "https://doi.org/")) for s in p.sources)
         )
         assert p.rate_per_s or p.rate_per_cm2_s
 
