@@ -34,6 +34,18 @@ TASKS = [
 OBJECTS = ["Device", "NoiseModel", "Result"]
 FUNCTIONS = ["run", "template"]
 MODULES = [
+    (
+        "breakwater_qec.drop_in",
+        [
+            "add_bursts",
+            "burst_matching",
+            "BurstAwareMatching",
+            "preset_burst",
+            "with_line_coords",
+            "burst_model",
+            "describe",
+        ],
+    ),
     ("breakwater_qec.decoders", ["builtin", "resolve", "from_object"]),
     ("breakwater_qec.noise_plugins", ["Leakage", "Drift", "Crosstalk", "resolve"]),
     ("breakwater_qec.datasets", ["archive", "read_events", "count_shots", "pmap"]),

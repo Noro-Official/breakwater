@@ -1,0 +1,344 @@
+"""Breakwater on your own Stim circuit, in the tools you already use.
+
+Three calls cover the usual afternoon:
+
+    import stim
+    import breakwater_qec as bw
+
+    circuit = stim.Circuit.generated("surface_code:rotated_memory_x", distance=5, rounds=20,
+                                     after_clifford_depolarization=1e-3)
+
+    # 1. Your circuit, your noise model, with a published burst layered on top.
+    noisy = bw.add_bursts(circuit, preset="sycamore_2022", onset=5)
+
+    # 2. A trigger (a monitor, a muon detector, a flag in your control stack) told you where and when:
+    #    an ordinary pymatching.Matching, reweighted for that burst.
+    matcher = bw.burst_matching(circuit, preset="sycamore_2022", onset=5)
+
+    # 3. No trigger: a drop-in decoder that estimates the burst from each shot's syndrome.
+    decoder = bw.BurstAwareMatching(circuit, preset="sycamore_2022")
+
+`matcher` is a `pymatching.Matching`, so `matcher.decode_batch(shots)` works as it always does, and
+`decoder.decode_batch(shots)` has the same signature. Inside `sinter.collect`, use
+`breakwater_qec.sinter_decoders` (see docs/STIM.md).
+
+Units. Presets are in physical units (seconds, millimetres); circuits are in rounds and coordinate units.
+`preset_burst` converts with a cycle time (default `DEFAULT_CYCLE_TIME_S`, 1 us) and the qubit pitch
+(default: the preset's own pitch, else `DEFAULT_PITCH_MM`, 1 mm). The coordinate distance between
+neighbouring qubits is read from the circuit, so Stim's generated circuits (neighbours sqrt(2) units apart
+in the rotated surface code, 1 unit in the repetition code) and hand-built ones need no scale argument.
+Every assumption is printed by `describe(burst)` and can be overridden.
+
+Strength. Some presets measure what a burst does to a qubit (`sycamore_2022`: T1 collapses to 1 us;
+`gap_engineered_phase_2025`: a 2 MHz frequency shift, which needs `idle_time_s`). Others report only
+timing and extent: give `p_depol` (and/or `p_phase`, `p_meas`) for those. `bw.burst_presets.table()` lists
+what each preset carries.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Iterable, Sequence
+from dataclasses import replace
+from functools import lru_cache
+
+import numpy as np
+
+from .burst_presets import PRESETS, PhysicalBurst, to_burst
+from .stim_burst import Burst, _coords, add_burst, used_qubits
+
+DEFAULT_CYCLE_TIME_S = 1e-6
+DEFAULT_PITCH_MM = 1.0
+
+
+def _xy(circuit) -> np.ndarray:
+    xy = _coords(circuit)
+    used = used_qubits(circuit)
+    pts = [xy[q] for q in sorted(xy) if q in used] or list(xy.values())
+    if not pts:
+        raise ValueError(
+            "the circuit has no QUBIT_COORDS; bursts need qubit positions (for a chain such as Stim's "
+            "repetition code, bw.with_line_coords(circuit) adds them)"
+        )
+    return np.asarray(pts, float)
+
+
+def with_line_coords(circuit, spacing: float = 1.0):
+    """A copy of a circuit without QUBIT_COORDS (Stim's generated repetition codes have none) with qubit q
+    placed at (q * spacing, 0): a chain in index order, as in `stim.Circuit.generated("repetition_code:...")`.
+    Check that index order is chip order before using it on a hand-built circuit."""
+    import stim
+
+    out = stim.Circuit()
+    for q in sorted(used_qubits(circuit)):
+        out.append("QUBIT_COORDS", [q], [q * spacing, 0.0])
+    if _coords(circuit):
+        raise ValueError("the circuit already has QUBIT_COORDS")
+    return out + circuit
+
+
+def neighbour_spacing(circuit) -> float:
+    """Median distance from each qubit to its nearest neighbour, in the circuit's coordinate units: the
+    length that corresponds to one qubit pitch on the chip."""
+    pts = _xy(circuit)
+    if len(pts) < 2:
+        return 1.0
+    d = np.hypot(*(pts[:, None, :] - pts[None, :, :]).transpose(2, 0, 1))
+    np.fill_diagonal(d, np.inf)
+    nn = d.min(1)
+    nn = nn[np.isfinite(nn) & (nn > 0)]
+    return float(np.median(nn)) if len(nn) else 1.0
+
+
+def centre(circuit) -> tuple[float, float]:
+    """Centre of the bounding box of the qubits the circuit uses."""
+    pts = _xy(circuit)
+    lo, hi = pts.min(0), pts.max(0)
+    return float((lo[0] + hi[0]) / 2), float((lo[1] + hi[1]) / 2)
+
+
+def preset_burst(
+    circuit,
+    preset: str | PhysicalBurst,
+    *,
+    at: tuple[float, float] | None = None,
+    onset: float = 0.0,
+    cycle_time_s: float | None = None,
+    pitch_mm: float | None = None,
+    mm_per_unit: float | None = None,
+    **strength,
+) -> Burst:
+    """A `stim_burst.Burst` for this circuit from a published preset.
+
+    at: impact point in the circuit's coordinates (default: the centre of the qubits).
+    onset: round of impact (rounds counted as `stim_burst.add_burst` counts them).
+    cycle_time_s: QEC round duration (default `DEFAULT_CYCLE_TIME_S`).
+    pitch_mm: distance between neighbouring qubits on the chip (default: the preset's, else 1 mm).
+    mm_per_unit: millimetres per coordinate unit; default pitch_mm / `neighbour_spacing(circuit)`.
+    strength: p_depol, p_phase, p_meas, idle_time_s, phase_suppression, protected, protection_factor,
+        passed to `burst_presets.to_burst`.
+    """
+    p = PRESETS.get(preset) if isinstance(preset, str) else preset
+    if p is None:
+        raise KeyError(f"unknown preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
+    if pitch_mm is None:
+        pitch_mm = p.pitch_mm or DEFAULT_PITCH_MM
+    if mm_per_unit is None:
+        mm_per_unit = pitch_mm / neighbour_spacing(circuit)
+    x, y = at if at is not None else centre(circuit)
+    try:
+        return to_burst(
+            p,
+            cycle_time_s=cycle_time_s or DEFAULT_CYCLE_TIME_S,
+            mm_per_unit=mm_per_unit,
+            x=float(x),
+            y=float(y),
+            onset=float(onset),
+            pitch_mm=pitch_mm,
+            **strength,
+        )
+    except ValueError as e:
+        if "no strength" in str(e):
+            raise ValueError(
+                f"{e}. Example: bw.add_bursts(circuit, preset={p.name!r}, p_depol=0.1). "
+                "Presets that carry a strength: "
+                + ", ".join(
+                    n for n, q in PRESETS.items() if (q.t1_base_s and q.t1_burst_s) or q.freq_shift_hz
+                )
+            ) from None
+        raise
+
+
+def _as_bursts(circuit, preset, burst, at, onset, kw) -> list[Burst]:
+    if (preset is None) == (burst is None):
+        raise TypeError("give exactly one of preset= (a preset name) or burst= (a stim_burst.Burst)")
+    if burst is not None:
+        if kw:
+            raise TypeError(f"options {sorted(kw)} apply to presets; with burst= edit the Burst instead")
+        bs = [burst] if isinstance(burst, Burst) else list(burst)
+        if at is not None or onset is not None:
+            bs = [
+                replace(
+                    b,
+                    **({"x": float(at[0]), "y": float(at[1])} if at is not None else {}),
+                    **({"onset": float(onset)} if onset is not None else {}),
+                )
+                for b in bs
+            ]
+        return bs
+    points = [None] if at is None else (list(at) if _is_point_list(at) else [at])
+    onsets = (
+        [0.0] if onset is None else (list(onset) if isinstance(onset, (Iterable, np.ndarray)) else [onset])
+    )
+    if len(points) > 1 and len(onsets) > 1 and len(points) != len(onsets):
+        raise ValueError("give one onset, or one onset per impact point")
+    n = max(len(points), len(onsets))
+    points = points * n if len(points) == 1 else points
+    onsets = onsets * n if len(onsets) == 1 else onsets
+    return [preset_burst(circuit, preset, at=a, onset=t, **kw) for a, t in zip(points, onsets)]
+
+
+def _is_point_list(at) -> bool:
+    if isinstance(at, np.ndarray):
+        return at.ndim == 2
+    return isinstance(at, Sequence) and len(at) > 0 and isinstance(at[0], (Sequence, np.ndarray))
+
+
+def add_bursts(
+    circuit,
+    preset: str | PhysicalBurst | None = None,
+    *,
+    burst: Burst | Iterable[Burst] | None = None,
+    at=None,
+    onset=None,
+    ticks_per_round: int | None = None,
+    allow_missing_coords: bool = False,
+    **preset_options,
+):
+    """Your `stim.Circuit` with burst noise layered on top of its own noise model.
+
+        add_bursts(circuit, preset="sycamore_2022")                       # one burst, centre, round 0
+        add_bursts(circuit, preset="sycamore_2022", at=(3, 5), onset=4)   # where and when
+        add_bursts(circuit, preset="willow_repetition_2024_fit", p_depol=0.1, at=[(2, 0), (40, 0)])
+        add_bursts(circuit, burst=Burst(x=3, y=5, onset=4, length=2, tau=10, p_depol=0.05))
+
+    `at` may be one point or a list of points, `onset` one round or one per point; overlapping bursts
+    compose exactly. Other keywords go to `preset_burst` (cycle_time_s, pitch_mm, mm_per_unit, p_depol,
+    p_phase, p_meas, idle_time_s, ...). The input circuit is not modified. Needs QUBIT_COORDS (Stim's
+    generated surface codes have them; `with_line_coords` adds them to a chain); rounds are read from
+    detector time coordinates, or pass ticks_per_round."""
+    bursts = _as_bursts(circuit, preset, burst, at, onset, preset_options)
+    return add_burst(
+        circuit, bursts, ticks_per_round=ticks_per_round, allow_missing_coords=allow_missing_coords
+    )
+
+
+@lru_cache(maxsize=4)
+def _model(text: str, ticks_per_round: int | None):
+    import stim
+
+    from .burst_reweight import BurstModel
+
+    return BurstModel(stim.Circuit(text), ticks_per_round=ticks_per_round)
+
+
+def burst_model(circuit, ticks_per_round: int | None = None):
+    """The circuit's `burst_reweight.BurstModel` (cached for the last few circuits): maps burst locations to
+    error-model edges once, so each reweighted matcher costs a few sparse products."""
+    return _model(str(circuit), ticks_per_round)
+
+
+def burst_matching(
+    circuit,
+    preset: str | PhysicalBurst | None = None,
+    *,
+    burst: Burst | None = None,
+    at=None,
+    onset=None,
+    ticks_per_round: int | None = None,
+    **preset_options,
+):
+    """A `pymatching.Matching` for `circuit`'s own error model with one known burst added: for shots where a
+    trigger told you where and when a burst hit. With neither preset nor burst it is the quiet matcher.
+
+    Edges get the burst's probability on top of the circuit's own, so the result decodes exactly like
+    `pymatching.Matching.from_detector_error_model(add_bursts(circuit, ...).detector_error_model(...))`
+    would, up to how Stim decomposes hyperedges, but in milliseconds once the circuit's model is built
+    (`burst_model`). It needs the circuit, not only its detector error model, because a burst is placed by
+    qubit position and round."""
+    model = burst_model(circuit, ticks_per_round)
+    if preset is None and burst is None:
+        return model.matching(None)
+    bs = _as_bursts(circuit, preset, burst, at, onset, preset_options)
+    if len(bs) != 1:
+        raise ValueError("burst_matching takes one burst (one impact point and one onset)")
+    return model.matching(bs[0])
+
+
+class BurstAwareMatching:
+    """A drop-in for `pymatching.Matching` when nothing tells you where or when a burst hit.
+
+    It scores every candidate burst (the template moved over the chip and through the rounds) against the
+    quiet model from each shot's detection events, and matches with the best candidate's reweighted matcher
+    when the evidence clears a threshold calibrated so that at most `quiet_switch_rate` of burst-free shots
+    leave quiet decoding. This is `burst_decode.BurstAwareDecoder` (decoder E) behind PyMatching's
+    interface; `.quiet` is the plain matcher and `.last_choice` / `.locate` say which burst was assumed.
+
+        BurstAwareMatching(circuit, preset="sycamore_2022")
+        BurstAwareMatching(circuit, preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
+        BurstAwareMatching(circuit, burst=template, quiet_switch_rate=0.01)
+
+    The template's position and onset do not matter: candidates cover every position and round. Options
+    for the decoder (quiet_switch_rate, calibration_shots, seed, spacing, onset_step, reach, threshold,
+    candidates, cache_size) go to `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
+    """
+
+    _DECODER_OPTIONS = {
+        "candidates",
+        "threshold",
+        "quiet_switch_rate",
+        "calibration_shots",
+        "seed",
+        "cache_size",
+        "spacing",
+        "onset_step",
+        "reach",
+    }
+
+    def __init__(
+        self,
+        circuit,
+        preset: str | PhysicalBurst | None = None,
+        *,
+        burst: Burst | None = None,
+        ticks_per_round: int | None = None,
+        **options,
+    ):
+        from .burst_decode import BurstAwareDecoder
+
+        dec_kw = {k: options.pop(k) for k in list(options) if k in self._DECODER_OPTIONS}
+        (template,) = _as_bursts(circuit, preset, burst, None, None, options)
+        self.template = template
+        self.circuit = circuit
+        self.decoder = BurstAwareDecoder(
+            circuit, template, model=burst_model(circuit, ticks_per_round), **dec_kw
+        )
+        self.quiet = self.decoder.quiet
+        self.num_detectors = circuit.num_detectors
+        self.num_observables = circuit.num_observables
+
+    @property
+    def last_choice(self):
+        return self.decoder.last_choice
+
+    @property
+    def candidates(self):
+        return self.decoder.candidates
+
+    def decode_batch(self, shots, *, bit_packed_shots: bool = False, bit_packed_predictions: bool = False):
+        """Predicted observable flips for each shot, as `pymatching.Matching.decode_batch` returns them."""
+        det = np.asarray(shots)
+        if bit_packed_shots:
+            det = np.unpackbits(det, axis=1, bitorder="little")[:, : self.num_detectors]
+        pred = np.asarray(self.decoder.decode_batch(det.astype(np.uint8)), dtype=np.uint8)
+        pred = pred.reshape(len(det), self.num_observables)
+        return np.packbits(pred, axis=1, bitorder="little") if bit_packed_predictions else pred
+
+    def decode(self, syndrome) -> np.ndarray:
+        """Predicted observable flips for one shot."""
+        return self.decode_batch(np.asarray(syndrome, dtype=np.uint8).reshape(1, -1))[0]
+
+    def locate(self, shots) -> list:
+        """The burst each shot was decoded with (a `burst_decode.Candidate`: x, y, onset), or None."""
+        return self.decoder.locate(np.asarray(shots, dtype=np.uint8))
+
+
+def describe(burst: Burst, cycle_time_s: float | None = None) -> str:
+    """One line on what a Burst means in circuit units (and in time, given the cycle time)."""
+    t = f" ({burst.tau * cycle_time_s * 1e6:.3g} us)" if cycle_time_s else ""
+    dur = "" if math.isinf(burst.duration) else f", cut off after {burst.duration:.3g} rounds"
+    return (
+        f"burst at ({burst.x:g}, {burst.y:g}) from round {burst.onset:g}: decay {burst.tau:.3g} rounds{t}, "
+        f"length {burst.length:.3g} units{dur}; p_depol {burst.p_depol:.3g}, p_phase {burst.p_phase:.3g}, "
+        f"p_meas {burst.p_meas:.3g} at full strength"
+    )

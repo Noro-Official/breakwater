@@ -9,6 +9,7 @@ decoders and placed code layouts such as those from MIT EQuS's [HAL](https://git
 
 [Try it in Colab](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_quickstart.ipynb){ .md-button .md-button--primary }
 [Getting started](GETTING_STARTED.md){ .md-button }
+[Use with Stim and PyMatching](STIM.md){ .md-button }
 
 ```bash
 pip install "breakwater-qec[open]"
@@ -31,7 +32,8 @@ print(failure_rates(circuit, burst, shots=4000))   # D0 (burst-blind), F (told t
 - **Find and fit bursts in recorded detection events**, with a false-alarm-controlled threshold, and get a
   calibrated burst model back. [Guide](BURSTS.md)
 - **Decode with burst knowledge**: reweight a once-built matching model per candidate burst, 50 to 100 times
-  faster than rebuilding Stim's error model.
+  faster than rebuilding Stim's error model. `bw.burst_matching` and `bw.BurstAwareMatching` drop into an
+  existing PyMatching or sinter loop. [Use with Stim](STIM.md)
 - **Score layouts and decoders** on a frozen open benchmark. [Benchmark](BENCHMARK.md)
 - **Screen code layouts for burst exposure** (HAL-RISE): the chip area where one impact erases a logical
   operator. [HAL-RISE](projects/HAL_RISE.md)

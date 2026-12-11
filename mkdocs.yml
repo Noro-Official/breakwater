@@ -25,6 +25,7 @@ nav:
   - API reference: API.md
   - API stability: API_STABILITY.md
   - Guides:
+      - "Use with Stim, PyMatching and sinter": STIM.md
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - Bursts in Stim circuits: BURSTS.md
       - "Bursts in monitoring data (no QEC needed)": MONITORING.md
