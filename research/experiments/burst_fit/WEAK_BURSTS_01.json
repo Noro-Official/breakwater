@@ -1,0 +1,70 @@
+{
+ "id": "WEAK_BURSTS_01",
+ "title": "Bursts below the reporting level, and the X/Z split, in Google's 2024 distance-29 repetition-code archive",
+ "status": "frozen at registration: the commit that adds this file to main of Noro-Official/breakwater; any later change is a dated amendment in a new file",
+ "data": {
+  "archive": "google_72Q_repetition_code_d29 (Zenodo 10.5281/zenodo.13273331, CC-BY-4.0)",
+  "experiments": "all 200 folders (X/sample_00..99, Z/sample_00..99), circuit_noisy_si1000.stim and detection_events.b8",
+  "cycle_time_us": 1.1,
+  "already_seen": "The 10 events at z >= 6.06 from the 25 Nov 2026 search (burst_presets.catalogue('willow_repetition_2024')). Nothing below z = 6.06 has been looked at."
+ },
+ "questions": {
+  "Q1": "Does the archive hold broad correlated events below the 6.06 threshold beyond what chance and ordinary local noise produce, and at what efficiency-corrected rate?",
+  "Q2": "Do bursts appear more often in one basis? X-basis experiments (phase-flip code) see Z errors; Z-basis experiments (bit-flip code) see X errors."
+ },
+ "search": {
+  "score": "window",
+  "window": 50,
+  "persist": 3,
+  "neighbourhood_spacings": 5.0,
+  "detector_cap": 3.0,
+  "merge_gap": 500,
+  "context_after": 3000,
+  "chunk_shots": 500,
+  "z_low": 4.5,
+  "z_grid": [6.06, 5.5, 5.0, 4.5],
+  "reference_threshold": 6.06,
+  "event_definition": "an event found at z_low counts at threshold z when its peak_z >= z",
+  "broad_class": "affected >= 8 detectors",
+  "max_events_per_experiment": 5000
+ },
+ "nulls": {
+  "shift": {
+   "what": "the same data with real cross-detector coincidences broken: spatial detectors are assigned at random to 8 groups, and within each 500-shot chunk group g is rolled by 5*g shots; each detector keeps its own time series",
+   "groups": 8,
+   "shift_shots": 5,
+   "replicas": 3,
+   "seeds": [1, 2, 3]
+  },
+  "sim": {
+   "what": "quiet shots simulated from each experiment's circuit_noisy_si1000.stim, 10% of its shot count, counts scaled by 10",
+   "fraction": 0.1,
+   "seed": "experiment index"
+  },
+  "combined": "null for a count = max(shift mean + 2 SE, sim scaled + 2 SE), SE from Poisson: sqrt(sum)/replicas and sqrt(count)/fraction"
+ },
+ "injection": {
+  "what": "bursts with the catalogue's calibrated shape injected into real shots (burst_fit.inject_stream with circuit_ideal.stim), searched at z_low",
+  "experiments": ["X/sample_10", "X/sample_50", "Z/sample_10", "Z/sample_50"],
+  "shots_per_run": 20000,
+  "bursts_per_run": 10,
+  "tau_rounds": 469.8,
+  "length_spacings": 1.68,
+  "strengths_p_depol": [0.03, 0.05, 0.075, 0.1, 0.125, 0.15, 0.2, 0.3],
+  "seed": 7,
+  "recovered": "an event whose start lies in [onset - window * persist, onset + tau]",
+  "efficiency": "share recovered with peak_z >= z and in the broad class, per strength, basis and z"
+ },
+ "analysis": {
+  "Q1_test": "For each z in {5.5, 5.0, 4.5}: D = broad data events with z <= peak_z < 6.06; N = combined null for the same band. One-sided Poisson p = P(Poisson(N) >= D). Sub-threshold bursts are DETECTED if any p < 0.05 / 3.",
+  "Q1_estimate": "Excess E = D - N at z = 4.5 with a Poisson 95% interval on D (null fixed at N). Efficiency-corrected rate = E / mean efficiency(4.5, broad) over strengths p_lo <= p < p_hi, where p_lo = smallest injected strength with efficiency(4.5) >= 0.5 and p_hi = smallest strength with efficiency(6.06) >= 0.9, pooled over bases; reported per 1e10 rounds for that strength range. If p_lo >= p_hi the rate is not estimated.",
+  "Q2_test_a": "On the 10 frozen events: two-sided exact binomial test of the X count against p = 0.5 (equal rounds per basis; both bases' efficiencies at 6.06 for the catalogue's strength are taken as equal and the injection checks it).",
+  "Q2_test_b": "On broad data events with peak_z >= z*, where z* is the lowest z in the grid whose combined null is at most 10% of the broad data count at that z: two-sided exact binomial test of the X count against p0 = eff_X / (eff_X + eff_Z), efficiencies at z* averaged over strengths >= p_lo.",
+  "Q2_decision": "An imbalance is RESOLVED if test b gives p < 0.05. Only then may the result be described as pointing to a burst mechanism; otherwise it is reported as unresolved.",
+  "descriptive": "events by basis and sample index (acquisition order); peak detection probability by basis with a Mann-Whitney test; all null counts by basis"
+ },
+ "compute": {
+  "passes": "data 1, shift 3, sim 0.1 of the data, injection 64 runs of 20000 shots",
+  "expected": "about 12 min per full search pass at 20 workers on the November machine; 1.5 to 3 h in all"
+ }
+}

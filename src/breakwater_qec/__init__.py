@@ -6,6 +6,12 @@ Start here:
     result = bw.exposure(bw.Device.surface_code(5), radius_mm=[1.0, 2.0, 4.0])
     print(result.report())
 
+On your own Stim circuit (works with PyMatching and sinter; see docs/STIM.md):
+
+    noisy = bw.add_bursts(circuit, preset="sycamore_2022", onset=5)
+    matcher = bw.burst_matching(circuit, preset="sycamore_2022", onset=5)   # a pymatching.Matching
+    decoder = bw.BurstAwareMatching(circuit, preset="sycamore_2022")        # no trigger needed
+
 Tasks: exposure, reliability, plan, burst_failure, diagnose, optimize (see breakwater_qec.api). Each returns a Result
 with a table, a report, a figure and `save(folder)` for a certified, reproducible bundle.
 
@@ -36,6 +42,13 @@ from breakwater_qec.api import (
     template,
 )
 from breakwater_qec.bootstrap import StratifiedEventBootstrap
+from breakwater_qec.drop_in import (
+    BurstAwareMatching,
+    add_bursts,
+    burst_matching,
+    preset_burst,
+    with_line_coords,
+)
 from breakwater_qec.estimands import (
     Contrast,
     Effect,
@@ -56,6 +69,11 @@ __version__ = "0.13.0"
 
 __all__ = [
     "hold",
+    "add_bursts",
+    "burst_matching",
+    "BurstAwareMatching",
+    "preset_burst",
+    "with_line_coords",
     "Device",
     "NoiseModel",
     "Result",

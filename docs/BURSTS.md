@@ -284,7 +284,9 @@ access and disk space, not in this workspace.
 Recovering the published numbers, from raw data with a general-purpose tool, would validate the fitter on
 hardware. The fitter also measures what the paper doesn't report per event: footprint, peak strength, and
 the split between bit-flip and phase bursts across the bit-flip and phase-flip codes. And it gives a
-simulation model of those bursts that can be put into any other circuit.
+simulation model of those bursts that can be put into any other circuit. The full run is done: 10 bursts,
+517 µs, about 35 qubits, holdout consistent. Every event ships as `burst_presets.catalogue("willow_repetition_2024")`;
+see [WILLOW_2024.md](WILLOW_2024.md).
 
 ## Holdout test
 

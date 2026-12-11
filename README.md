@@ -55,6 +55,25 @@ burst = Burst(x=5, y=5, onset=5, length=2.5, tau=10, p_depol=0.08, p_phase=0.08)
 print(failure_rates(circuit, burst, shots=4000))   # D0: standard decoder, F: decoder told the burst
 ```
 
+### Already using Stim and PyMatching?
+
+Keep your circuit and your decoding loop. Breakwater layers a published burst on top and hands back an
+ordinary `pymatching.Matching` that knows about it
+([guide](https://noro-official.github.io/breakwater/STIM/),
+[Colab](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_use_with_stim.ipynb)):
+
+```python
+import breakwater_qec as bw
+
+burst = dict(preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
+noisy = bw.add_bursts(circuit, at=(3, 3), onset=0, **burst)          # your circuit + a burst
+matcher = bw.burst_matching(circuit, at=(3, 3), onset=0, **burst)    # a trigger said where and when
+decoder = bw.BurstAwareMatching(circuit, **burst)                    # no trigger: estimated per shot
+predictions = decoder.decode_batch(shots)                            # same call as PyMatching
+```
+
+Both also run inside `sinter.collect` (`breakwater_qec.sinter_decoders`).
+
 Or ask a whole question in one call, without Stim:
 
 ```python
@@ -87,6 +106,7 @@ See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HO
 | You have | Breakwater gives you | Start with |
 | --- | --- | --- |
 | A Stim circuit with qubit coordinates | The same circuit with relaxation, phase and measurement bursts that decay in space and time | [`examples/01`](https://github.com/Noro-Official/breakwater/blob/main/examples/01_bursts_in_any_circuit.py) |
+| Your own Stim circuit and PyMatching or sinter loop | `add_bursts` (published bursts on top of your noise), `burst_matching` (a `pymatching.Matching` for a triggered burst) and `BurstAwareMatching` (no trigger) | [docs/STIM.md](https://github.com/Noro-Official/breakwater/blob/main/docs/STIM.md), [`examples/08`](https://github.com/Noro-Official/breakwater/blob/main/examples/08_use_with_stim.py) |
 | Recorded detection events | Where the bursts are, their decay time, footprint and strength, and a calibrated burst model | [`examples/02`](https://github.com/Noro-Official/breakwater/blob/main/examples/02_fit_bursts.py) |
 | Qubit-array monitoring traces (bit flips or charge-parity jumps) and muon-detector times, no QEC needed | A burst catalogue: rate, recovery time, footprint, strength and sensor coincidence, as a preset for any circuit | [`examples/07`](https://github.com/Noro-Official/breakwater/blob/main/examples/07_bursts_in_monitoring_data.py), [docs/MONITORING.md](https://github.com/Noro-Official/breakwater/blob/main/docs/MONITORING.md) |
 | A matching decoder, or a sinter pipeline | The same decoder reweighted per candidate burst, 50 to 100 times faster than rebuilding Stim's error model, also as a sinter decoder (`sinter_decoders`) | [`examples/03`](https://github.com/Noro-Official/breakwater/blob/main/examples/03_burst_aware_decoding.py) |
@@ -115,7 +135,7 @@ See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HO
 ## Documentation
 
 Full documentation is at **[noro-official.github.io/breakwater](https://noro-official.github.io/breakwater/)**:
-[getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
+[getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [use with Stim, PyMatching and sinter](https://github.com/Noro-Official/breakwater/blob/main/docs/STIM.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
 [API reference](https://github.com/Noro-Official/breakwater/blob/main/docs/API.md), [file formats](https://github.com/Noro-Official/breakwater/blob/main/docs/FORMATS.md) and
 [API stability](https://github.com/Noro-Official/breakwater/blob/main/docs/API_STABILITY.md). Changes are listed in [CHANGELOG.md](https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md).
 PACER's own research workflows (archive verification, frozen protocols, the decision report) are under
@@ -141,6 +161,11 @@ Breakwater reports its limits next to its results, and so does this page.
   pair), the refined layout showed **no benefit with an ordinary decoder**: no resolved difference under
   Gaussian bursts, and a higher failure rate under hard-disk bursts. It was better (by 2.5 percentage points)
   only when the decoder was told about the burst. See [HAL-RISE](https://github.com/Noro-Official/breakwater/blob/main/docs/projects/HAL_RISE.md).
+- **Hardware data (Google Willow 2024).** Breakwater searched all 2×10¹⁰ rounds of Google's public
+  distance-29 repetition-code archive blind. It found 10 bursts (published: 6; rate interval 2.4 to 9.2 per
+  10¹⁰), decaying in 517 µs (published range 400 to 700 µs) over about 35 qubits (published: roughly 30), and a
+  holdout across experiments was consistent. Every event ships with the package. See
+  [docs/WILLOW_2024.md](https://github.com/Noro-Official/breakwater/blob/main/docs/WILLOW_2024.md).
 - **Simulation only.** Every recommendation is a simulation result under stated burst models. None has been
   validated on hardware.
 

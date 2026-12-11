@@ -11,6 +11,19 @@ All notable changes to Breakwater are recorded here. The format follows
 - `breakwater hold confirm run` saves progress after every chunk of shots and resumes inside an impact
   (same seeds, same counts), so impacts longer than one CI job can finish; the
   `hold-confirm` workflow caches the simulator's circuits between jobs.
+- Breakwater on your own Stim circuit, in the tools you already use (`breakwater_qec.drop_in`, exported at
+  the top level). `bw.add_bursts(circuit, preset=..., at=..., onset=...)` layers published bursts on any
+  circuit with qubit coordinates, converting the preset's seconds and millimetres with a cycle time and the
+  neighbour spacing read from the circuit. `bw.burst_matching(circuit, ...)` returns an ordinary
+  `pymatching.Matching` reweighted for a burst a trigger reported. `bw.BurstAwareMatching(circuit, ...)` is
+  decoder E behind PyMatching's `decode`/`decode_batch` interface, for shots with no trigger.
+  `bw.with_line_coords` adds coordinates to Stim's repetition codes. See docs/STIM.md,
+  `examples/08_use_with_stim.py` and `examples/colab_use_with_stim.ipynb`.
+- The burst catalogue of Google's 2024 distance-29 repetition-code archive (Zenodo 10.5281/zenodo.13273331),
+  as found and fitted by Breakwater: 10 bursts in 2.002e10 rounds, 517 us calibrated decay, median 17 spatial
+  detectors, holdout consistent. Every event, the method and the caveats are available as
+  `burst_presets.catalogue("willow_repetition_2024")`, and the fit as the preset `willow_repetition_2024_fit`.
+  See docs/WILLOW_2024.md.
 - `breakwater_qec.sinter_decoders`: the burst-aware decoder E as a `sinter.Decoder`, for
   `sinter.collect(custom_decoders=sinter_decoders.decoders(template, [circuit]))`. `stim_burst.sinter_tasks`
   builds E tasks (`decoders=("D0", "E", "F")`), and the new extra `breakwater-qec[sinter]` installs
