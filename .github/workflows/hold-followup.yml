@@ -1,0 +1,194 @@
+name: hold-followup
+# The pre-registered follow-ups (breakwater hold followup): `onset` (HOLD_ONSET_DOSE_MATCHED_01) and `trigger`
+# (HOLD_TRIGGER_HELDOUT_01). Run by hand only, after the study's protocol is on main: `registered` is that main
+# commit. Every step checks it over the GitHub API and refuses a protocol that differs from the registered one.
+# A run job that reaches `max_minutes` uploads its partial counts (saved after every chunk); re-dispatch with
+# `resume_run_id` to continue from them. The trigger study calibrates on burst-free shots first; its run jobs
+# refuse to start without the calibration files.
+on:
+  workflow_dispatch:
+    inputs:
+      study:
+        description: "onset or trigger"
+        required: true
+        type: choice
+        options: [onset, trigger]
+      registered:
+        description: "main commit that first carried the study's protocol"
+        required: true
+      driver:
+        description: "commit of the breakwater code to run (default: this workflow's commit)"
+        default: ""
+      distances:
+        description: "JSON list of distances to sample (onset: [9, 11, 13, 15]; trigger: [9, 11])"
+        required: true
+      shards:
+        description: "shards per distance"
+        default: "16"
+      max_minutes:
+        description: "stop each run job cleanly after this many minutes"
+        default: "320"
+      resume_run_id:
+        description: "earlier hold-followup run of the same study whose calibration and counts to continue (optional)"
+        default: ""
+      analyze_runs:
+        description: "space-separated hold-followup run ids: skip sampling and analyze the counts of these runs"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  STUDY: ${{ inputs.study }}
+  REGISTERED: ${{ inputs.registered }}
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  calibrate:
+    if: inputs.analyze_runs == '' && inputs.study == 'trigger' && inputs.resume_run_id == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: true
+      matrix:
+        distance: ${{ fromJSON(inputs.distances) }}
+        basis: [Z, X]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ inputs.driver || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: Noro-Official/lattice-surgery-burst-protection
+          path: lattice-surgery-burst-protection
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
+      - name: Calibrate the trigger on burst-free shots
+        run: >
+          breakwater hold followup calibrate --study trigger --registered "$REGISTERED"
+          --simulator lattice-surgery-burst-protection --out followup
+          -d ${{ matrix.distance }} --basis ${{ matrix.basis }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: followup-${{ inputs.study }}-cal-d${{ matrix.distance }}-${{ matrix.basis }}
+          path: followup/calibration_*.json
+
+  shards:
+    if: inputs.analyze_runs == ''
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.s.outputs.list }}
+    steps:
+      - id: s
+        run: python3 -c "import json; print('list=' + json.dumps(list(range(1, int('${{ inputs.shards }}') + 1))))" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: [calibrate, shards]
+    if: always() && inputs.analyze_runs == '' && needs.shards.result == 'success' && (needs.calibrate.result == 'success' || needs.calibrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        distance: ${{ fromJSON(inputs.distances) }}
+        shard: ${{ fromJSON(needs.shards.outputs.list) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ inputs.driver || github.sha }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          repository: Noro-Official/lattice-surgery-burst-protection
+          path: lattice-surgery-burst-protection
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
+      - id: sim
+        run: echo "sha=$(git -C lattice-surgery-burst-protection rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Circuits only; readout tables are never cached (a table rebuilt on another runner fails the freeze check).
+      - name: Simulator circuit cache
+        uses: actions/cache@v4
+        with:
+          path: lattice-surgery-burst-protection/pacer_simulator/experiments/pacer_timing/cache/s20_crossover_followup_models
+          key: pacer-models-d${{ matrix.distance }}-${{ steps.sim.outputs.sha }}
+      - name: Calibration (this run)
+        if: inputs.study == 'trigger' && inputs.resume_run_id == ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: followup-trigger-cal-d${{ matrix.distance }}-*
+          merge-multiple: true
+          path: followup
+      - name: Calibration (earlier run)
+        if: inputs.study == 'trigger' && inputs.resume_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: followup-trigger-cal-d${{ matrix.distance }}-*
+          merge-multiple: true
+          path: followup
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Earlier counts
+        if: inputs.resume_run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: followup-${{ inputs.study }}-d${{ matrix.distance }}-s${{ matrix.shard }}
+          path: followup
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Sample
+        run: >
+          breakwater hold followup run --study "$STUDY" --registered "$REGISTERED"
+          --simulator lattice-surgery-burst-protection --out followup
+          -d ${{ matrix.distance }} --shard ${{ matrix.shard }}/${{ inputs.shards }} --max-minutes ${{ inputs.max_minutes }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: followup-${{ inputs.study }}-d${{ matrix.distance }}-s${{ matrix.shard }}
+          path: followup/counts_*.json
+
+  analyze:
+    needs: run
+    if: always() && (inputs.analyze_runs != '' || needs.run.result == 'success')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: ${{ inputs.analyze_runs != '' && inputs.analyze_runs || format('{0} {1}', inputs.resume_run_id, github.run_id) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ inputs.driver || github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e .
+      - name: Counts and calibrations from every run
+        run: |
+          mkdir -p followup dl
+          for run in $RUNS; do
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --paginate \
+              --jq ".artifacts[] | select(.name | startswith(\"followup-$STUDY-\")) | .name")
+            for name in $names; do
+              for try in 1 2 3 4 5; do
+                gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D "dl/$run/$name" && break
+                sleep $((try * 30))
+              done
+            done
+          done
+          find dl -name 'counts_*.json' -exec cp {} followup/ \;
+          find dl -name 'calibration_*.json' -exec cp {} followup/ \;
+          ls followup | wc -l
+      - name: Verdict
+        run: |
+          breakwater hold followup analyze --study "$STUDY" --out followup > verdict.txt
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat verdict.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: followup-${{ inputs.study }}-verdict
+          path: followup/

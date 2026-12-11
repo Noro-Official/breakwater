@@ -1,0 +1,78 @@
+{
+  "study_id": "PACER-HOLD-TRIGGER-HELDOUT-01",
+  "status": "draft: becomes frozen when this file is merged to Noro-Official/breakwater main; no calibration, impact pool or outcome exists before then",
+  "question": "How much of the always-hold benefit does a syndrome detection-count trigger keep when the burst onset is not known and varies from impact to impact, measured on fresh impacts that played no part in choosing the trigger?",
+  "motivation": "TI9 (d = 9, 64 impacts, onset fixed at round 8) estimated that the trigger keeps 27% [2%, 64%] of the always-hold benefit. The interval is too wide to use, the always-hold arm was itself unresolved (0.59 [0.36, 1.04]), and the fixed onset favours the trigger's timing. This study uses four times as many impacts per distance, draws the onset at random, adds d = 11 (where the paper's distance claim starts) and scores the standard, always-hold and triggered schedules on the same impacts and shots.",
+  "held_out": "The trigger statistic, window, latency and threshold rule are TI9's, fixed on 2026-12-09. Thresholds are recalibrated on burst-free shots only, before any study impact is drawn (the run step refuses to start without the calibration files). No burst outcome of these banks informs any choice.",
+  "design_pilot": "Timing only: about 3 ms per shot at d = 9 on a non-study pool (seed 777009); no trigger statistic of burst shots was looked at.",
+  "simulator": {
+    "repository": "Noro-Official/lattice-surgery-burst-protection",
+    "folder": "pacer_simulator",
+    "pin_check": "pinned_env.activate('P4_MB_FREEZE.json'): every pinned source file must match the MB freeze hashes",
+    "channels": "r2.plateau_event_channels (the plateau convention of MB, TI9 and the paper's main results)",
+    "trigger_functions": "p4_flagship_studies.trigger_geometry, window_max, run_shots(geo), quiet_channels (TI9 amendment v2)",
+    "breakwater_driver": "src/breakwater_qec/hold/followup.py (its SHA-256 is recorded in every outcome file)"
+  },
+  "circuit": {
+    "distances": [9, 11],
+    "schedule": "as MB/TI9: pre d+1, ZZ d (held: d + 50), XX d, post d; the first ZZ round is z0 = d + 1",
+    "background_probability": 0.001,
+    "decoder": "D0C (correlated matching on the background model; told nothing about the burst)"
+  },
+  "burst_model": {
+    "convention": "plateau",
+    "tau_rounds": 30,
+    "q_phi": 0.02,
+    "onset": {
+      "rule": "per impact, uniform on the integers 0 .. z0 + d - 1 (from the first round of the gate to the last round of the standard ZZ merge): numpy default_rng(seed + d).integers(0, z0 + d, size=256), in impact order",
+      "seed": 2026121313,
+      "note": "onsets after the decision round (z0 + d - 3) cannot fire the trigger; they are kept, because a deployed trigger meets them too, and reported as a subgroup"
+    }
+  },
+  "impacts": {
+    "pools": {
+      "9":  [{"events": 256, "seed": 2026121311}],
+      "11": [{"events": 256, "seed": 2026121312}]
+    },
+    "events_per_distance": 256,
+    "selection": "none: every impact of the fresh pool, in the natural dose distribution (as TI9)"
+  },
+  "trigger": {
+    "statistic": "per shot, the largest number of detection events (syndrome detectors only) in any window of 2 consecutive rounds ending at or before the decision round (TI9)",
+    "decision_round": "z0 + d - 3 (2 rounds of latency before the standard ZZ merge's last round); the standard and held circuits are identical up to it",
+    "policy": "hold if fired, otherwise standard; estimator F_trig = held failures on fired shots + standard failures on non-fired shots, same shots and seeds per arm (TI9)",
+    "calibration": {
+      "shots_per_distance_basis": 200000,
+      "chunk": 10000,
+      "seed_base": 2026121315,
+      "max_false_trigger_per_gate": 0.01,
+      "rule": "per distance and basis, the smallest threshold T with P(statistic >= T) <= 1% on burst-free standard-schedule shots (TI9's rule); written to calibration_d<d>_<basis>.json before any impact is drawn"
+    }
+  },
+  "logical_sampling": {
+    "shots_per_impact_basis_schedule": {"9": 10000, "11": 10000},
+    "chunk_shots": 2500,
+    "trajectory_seed_base": 2026121314,
+    "chunk_seed": "p1core.task_seed(trajectory_seed_base, study_id, d, impact, basis, chunk); the same seed for both schedules"
+  },
+  "analysis": {
+    "estimands": "per distance, failures summed over Z and X and over impacts: always-hold / standard, triggered / standard, triggered / always-hold, and benefit retained = (standard - triggered) / (standard - always-hold)",
+    "interval": "95% percentile interval over 20,000 paired impact resamples (seed bootstrap_seed + d; the same draw for every arm); ratios count a zero sum as 0.5; retained uses only replicates with standard > always-hold and reports their fraction",
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 2026121316,
+    "retained_majority": 0.5,
+    "decision_rule": "retained_label_per_distance",
+    "decision_rule_text": "Per distance: always-hold and triggered ratios are labelled BENEFIT (upper < 1), HARM (lower > 1) or UNRESOLVED. Benefit retained is labelled KEEPS_MOST if its lower end >= 0.5, KEEPS_LESS_THAN_HALF if its upper end < 0.5, otherwise UNRESOLVED; if the always-hold ratio is not BENEFIT the retained fraction is undefined and labelled NO_ALWAYS_HOLD_BENEFIT. The d = 9 retained fraction and its interval replace TI9's 27% [2%, 64%] in Paper 2 whatever they are, and d = 11 is reported beside it.",
+    "secondary": [
+      "the same estimands for impacts with onset at or before the decision round and after it",
+      "mean fired fraction on burst shots and the quiet false-trigger rate per gate",
+      "precision: the width of the retained interval against TI9's 62 points (reported, not a pass condition)"
+    ]
+  },
+  "prediction": "d = 9: always-hold BENEFIT, retained KEEPS_LESS_THAN_HALF; d = 11: always-hold BENEFIT, retained UNRESOLVED. Written by the analyst (Claude) before any outcome; the owner may replace it before merging.",
+  "limits": [
+    "Simulation with the plateau burst convention and the MB/TI9 circuits; the trigger sees the syndrome record only, not a sensor.",
+    "Onsets are uniform over the gate window; a hardware onset distribution relative to the gate would differ.",
+    "The quiet cost of false triggers is measured by QC (d = 9, 15), not here."
+  ]
+}
