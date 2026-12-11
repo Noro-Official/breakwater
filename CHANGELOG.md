@@ -8,6 +8,9 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater hold confirm run` saves progress after every chunk of shots and resumes inside an impact
+  (same seeds, same counts), so impacts longer than one CI job can finish; the
+  `hold-confirm` workflow caches the simulator's circuits between jobs.
 - Breakwater on your own Stim circuit, in the tools you already use (`breakwater_qec.drop_in`, exported at
   the top level). `bw.add_bursts(circuit, preset=..., at=..., onset=...)` layers published bursts on any
   circuit with qubit coordinates, converting the preset's seconds and millimetres with a cycle time and the

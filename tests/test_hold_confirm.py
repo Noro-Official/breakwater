@@ -163,3 +163,33 @@ def test_timing_uses_no_study_seed():
     assert t["distance"] == 9 and t["impact_minutes"] >= 0
     with pytest.raises(ValueError):
         hc.timing(FakeSim(), 9, seed=hc.protocol()["selection"]["pools"]["9"][0]["seed"])
+
+
+def test_resume_mid_impact_gives_the_same_counts(tmp_path, monkeypatch, ruled):
+    reg = _small(monkeypatch, ruled, distances=(9, 11))
+    p = json.loads(hc.protocol_bytes())
+    p["logical_sampling"]["chunk_shots"] = 1000  # 3 chunks per impact, basis and schedule
+    raw = json.dumps(p).encode()
+    monkeypatch.setattr(hc, "protocol_bytes", lambda: raw)
+    whole, pieces = tmp_path / "whole", tmp_path / "pieces"
+    for out in (whole, pieces):
+        hc.select(out, reg, FakeSim())
+    ref = hc.run(whole, reg, FakeSim(), 9)
+
+    clock = [0.0]
+
+    class SlowSim(FakeSim):
+        def failures(self, *a):
+            clock[0] += 60  # one minute per chunk
+            return super().failures(*a)
+
+    monkeypatch.setattr(hc.time, "time", lambda: clock[0])
+    runs = 0
+    while True:
+        runs += 1
+        clock[0] = 0.0
+        st = hc.run(pieces, reg, SlowSim(), 9, max_minutes=4.5)  # stops mid-impact
+        if st["complete"]:
+            break
+    assert runs > 4
+    assert st["rows"] == ref["rows"] and st["partial"] is None
