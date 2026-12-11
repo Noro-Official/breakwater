@@ -167,7 +167,33 @@ PRESETS: dict[str, PhysicalBurst] = {
             "Muon-induced correlated errors, rate per chip area (rate only)",
             (LI_2025,),
             rate_per_cm2_s=0.40 / 60.0,
-            notes=("About 0.40 per minute per cm^2. Shape and strength: use another preset or a fit.",),
+            notes=(
+                "About 0.40 per minute per cm^2. Shape and strength: use another preset or a fit. The same "
+                "paper's recovery time and extent are in `baqis_tantalum_2025`.",
+            ),
+        ),
+        PhysicalBurst(
+            "baqis_tantalum_2025",
+            "Cosmic-ray bursts on a 31-qubit tantalum-on-sapphire array at BAQIS: fast recovery, array-wide",
+            (LI_2025,),
+            decay_time_s=21e-6,
+            footprint_qubits=31,
+            pitch_mm=1.0,
+            t1_base_s=33e-6,
+            rate_per_s=1 / 386.0,
+            notes=(
+                "Recovery 21 +/- 2 us from bit-flip monitoring and 36 +/- 3 us from charge-parity monitoring "
+                "(muon-coincident bursts); 17.7 us from the Ta film's T1 fit. 5.6 us monitoring rounds.",
+                "31 of 63 flipmon qubits at 1 mm spacing over about 4.2 x 7 mm on a 15 x 15 mm chip. The "
+                "majority of the monitored qubits are hit within about 100 us, so the extent is set by the "
+                "array: 31 qubits is a lower bound.",
+                "Bit-flip bursts: 75 in 22,399 s (1 per 386 +/- 19 s), 12 coincident with the muon detectors "
+                "(16%); charge-parity bursts: 41 in 598 s (1 per 12.7 s), 10 coincident (24%). Muon-induced "
+                "bursts 0.40 +/- 0.02 per min per cm^2.",
+                "T1 33 us at the low sweet spot (average); the paper gives no per-qubit error probability "
+                "during bursts: give p_depol, or measure it from monitoring data with "
+                "breakwater_qec.monitoring.",
+            ),
         ),
     )
 }
