@@ -46,6 +46,13 @@ def main():
         import sinter
     except ImportError:
         return
+    from importlib.metadata import version
+
+    if tuple(int(x) for x in version("sinter").split(".")[:2]) < (1, 16):
+        print(
+            "\nsinter part skipped: sinter < 1.16 cannot run collect with NumPy >= 2.4 (pip install 'sinter>=1.16')"
+        )
+        return
     from breakwater_qec import sinter_decoders
     from breakwater_qec.stim_burst import sinter_tasks
 
