@@ -273,11 +273,11 @@ def calibrate(study: str, out: str | Path, registration: dict, sim: Any, distanc
     cal = p["trigger"]["calibration"]
     m = sim.models(distance)[(basis, "base")]
     geo = sim.geometry(m, distance)
-    w = []
+    parts = []
     for k in range(int(cal["shots_per_distance_basis"]) // int(cal["chunk"])):
         seed = sim.task_seed(int(cal["seed_base"]), p["study_id"], "cal", distance, basis, k)
-        w.append(sim.sample(m, "plateau", None, 0, 30, 0.0, int(cal["chunk"]), seed, geo)["wmax"])
-    w = np.concatenate(w)
+        parts.append(sim.sample(m, "plateau", None, 0, 30, 0.0, int(cal["chunk"]), seed, geo)["wmax"])
+    w = np.concatenate(parts)
     hist = np.bincount(w)
     tail = hist[::-1].cumsum()[::-1] / len(w)
     cap = float(cal["max_false_trigger_per_gate"])
