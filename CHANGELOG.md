@@ -12,6 +12,14 @@ All notable changes to Breakwater are recorded here. The format follows
   `sinter.collect(custom_decoders=sinter_decoders.decoders(template, [circuit]))`. `stim_burst.sinter_tasks`
   builds E tasks (`decoders=("D0", "E", "F")`), and the new extra `breakwater-qec[sinter]` installs
   sinter 1.16 or later. sinter 1.15's `collect` fails on NumPy 2.4 and later.
+- `breakwater monitor` (`breakwater_qec.monitoring`): bursts in qubit-array monitoring data that has no QEC,
+  such as per-qubit bit-flip or charge-parity traces with muon-detector times. Returns a burst catalogue
+  (rate with a Poisson interval, pooled recovery time, raised qubits, centroid and decay length, peak
+  strength, sensor coincidence against chance) and turns it into a `PhysicalBurst` preset or a Stim `Burst`.
+  See docs/MONITORING.md and `examples/07`.
+- Preset `baqis_tantalum_2025` (Li et al., Nat. Commun. 2025): 21 us recovery (36 us by charge parity),
+  array-wide footprint of at least 31 qubits at 1 mm, 1 bit-flip burst per 386 s. The rate-only
+  `hefei_muon_2025` preset from the same paper is unchanged.
 - `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
   Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
   quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both

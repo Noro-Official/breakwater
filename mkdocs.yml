@@ -27,6 +27,7 @@ nav:
   - Guides:
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - Bursts in Stim circuits: BURSTS.md
+      - "Bursts in monitoring data (no QEC needed)": MONITORING.md
       - Reliability: RELIABILITY.md
       - Benchmark: BENCHMARK.md
       - "Bring your own decoder (Mitten replay)": BYOD_BENCHMARK.md
