@@ -730,6 +730,57 @@ def _hold_confirm(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hold_followup(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import followup as hf
+
+    st = args.study
+    if args.step == "protocol":
+        print(hf.protocol_bytes(st).decode().rstrip())
+        print(f"\nprotocol sha256 {hf.protocol_sha256(st)}")
+        print(f"driver   sha256 {hf.driver_sha256()}")
+        return 0
+    if args.step == "timing":
+        t = hf.timing(hf.Simulator(args.simulator), st, args.distance or 9, args.timing_shots)
+        print(
+            f"d = {t['distance']}: setup {t['setup_s'] / 60:.1f} min, {t['seconds_per_shot'] * 1e3:.2f} ms/shot, "
+            f"{t['impact_minutes']:.1f} min per impact, {t['distance_cpu_hours']:.1f} CPU-hours for the distance"
+        )
+        return 0
+    out = Path(args.out or f"hold_{st}")
+    if args.step == "analyze":
+        r = hf.analyze(st, out)
+        summary = {k: v for k, v in r.items() if k not in ("event_records",)}
+        print(json.dumps(summary, indent=1, default=float))
+        return 0
+    if not args.registered:
+        print("--registered COMMIT is required: the main commit that carries this protocol", file=sys.stderr)
+        return 2
+    try:
+        reg = hf.check_registration(st, args.registered)
+    except hf.NotRegistered as e:
+        print(f"not registered: {e}", file=sys.stderr)
+        return 2
+    if args.distance is None:
+        print(f"{args.step} needs --distance", file=sys.stderr)
+        return 2
+    sim = hf.Simulator(args.simulator)
+    if args.step == "calibrate":
+        if st != "trigger":
+            print("only the trigger study has a calibration step", file=sys.stderr)
+            return 2
+        c = hf.calibrate(st, out, reg, sim, args.distance, args.basis)
+        print(
+            f"d = {args.distance} {args.basis}: threshold {c['threshold']}, quiet false trigger {c['quiet_false_trigger_per_gate']:.4f}"
+        )
+        return 0
+    part, parts = (int(x) for x in args.shard.split("/"))
+    s = hf.run(st, out, reg, sim, args.distance, part - 1, parts, args.max_minutes)
+    print(
+        f"{st} d = {args.distance} shard {part}/{parts}: {len(s['rows'])} impacts done, complete={s['complete']}"
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
@@ -1103,6 +1154,23 @@ def main(argv: list[str] | None = None) -> int:
         help="shots per basis and schedule for `timing` (non-study seeds)",
     )
     hc.set_defaults(func=_hold_confirm)
+    hf = hsub.add_parser(
+        "followup",
+        help="pre-registered follow-ups: dose-matched onset-amplitude test and held-out trigger test",
+    )
+    hf.add_argument("step", choices=["protocol", "calibrate", "run", "analyze", "timing"])
+    hf.add_argument("--study", required=True, choices=["onset", "trigger"])
+    hf.add_argument(
+        "--registered", help="commit of Noro-Official/breakwater main that first carried the protocol"
+    )
+    hf.add_argument("--out", help="study folder (default hold_<study>)")
+    hf.add_argument("--distance", "-d", type=int, choices=[9, 11, 13, 15])
+    hf.add_argument("--basis", choices=["Z", "X"], default="Z", help="basis for `calibrate`")
+    hf.add_argument("--shard", default="1/1", help="k/n: run every n-th impact starting at k (default 1/1)")
+    hf.add_argument("--max-minutes", type=float, help="stop cleanly after this long; rerun to resume")
+    hf.add_argument("--simulator", help="lattice-surgery-burst-protection checkout or its pacer_simulator/")
+    hf.add_argument("--timing-shots", type=int, default=200)
+    hf.set_defaults(func=_hold_followup)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"

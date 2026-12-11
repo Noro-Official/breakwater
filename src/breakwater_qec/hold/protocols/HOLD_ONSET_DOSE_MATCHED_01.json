@@ -1,0 +1,64 @@
+{
+  "study_id": "PACER-HOLD-ONSET-DM-01",
+  "status": "draft: becomes frozen when this file is merged to Noro-Official/breakwater main; no study outcome under the onset convention exists before then",
+  "question": "Does the hold's growth with distance on dose-matched impacts (study MB) survive when the burst channels are read at the onset round, the roughly three times weaker amplitude convention under which the d = 9 replications (F1, BQ1) found harm? If not, at which distance does the benefit begin, if any?",
+  "motivation": "Referee objection to Paper 2: MB, CONFIRM and the distance claim all use the plateau amplitude convention, and at d = 9 the hold harms under the onset convention (F1 2.30, BQ1 1.3-2.0) and under uniformly scaled weak bursts (AMP s <= 0.5). This study changes only the amplitude convention and keeps everything else of MB fixed, including its impacts.",
+  "design_pilot": "Before this protocol was written, 8 impacts of a non-study pool (seed 777009, d = 9, 1,000 shots per cell, both conventions) were sampled to time the circuits and size the shot counts: about 3 ms per shot at d = 9, and standard-schedule failures under the onset convention roughly 1e-3 per shot, near the quiet level. These pilot counts are not study data and are not pooled with it.",
+  "simulator": {
+    "repository": "Noro-Official/lattice-surgery-burst-protection",
+    "folder": "pacer_simulator",
+    "pin_check": "pinned_env.activate('P4_MB_FREEZE.json'): every pinned source file must match the MB freeze hashes",
+    "channels": "finite_distance_crossover.event_channels (pinned; the onset-round amplitude), captured before p4_flagship_studies.load('mb') replaces it with r2.plateau_event_channels",
+    "breakwater_driver": "src/breakwater_qec/hold/followup.py (its SHA-256 is recorded in every outcome file)"
+  },
+  "circuit": {
+    "distances": [9, 11, 13, 15],
+    "schedule": "as MB: pre d+1, ZZ d (held: d + 50), XX d, post d, onset d - 1",
+    "background_probability": 0.001,
+    "decoder": "D0C (correlated matching on the background model; told nothing about the burst)"
+  },
+  "burst_model": {
+    "convention": "onset",
+    "tau_rounds": 30,
+    "q_phi": 0.02,
+    "relaxation": "every burst-excess channel (relaxation, Z, ancilla, reset, readout) taken at the onset round of the P1 model, p1core.channels(P, x0, weak, onset)[onset], and decayed exp(-elapsed/30) from round d - 1; MB took them 10 rounds later (the plateau)",
+    "phase": "unchanged from MB: q_phi*sqrt(x0/max(x0))*exp(-elapsed/1000), composed with the P1 Z channel"
+  },
+  "impacts": {
+    "source": "study MB's published selection (src/breakwater_qec/hold/data/p4_mb_selection.json, PACER-P4-MB-01): the same 64 dose-matched impacts per distance",
+    "pools": {
+      "9":  [{"events": 256, "seed": 2026120921}, {"events": 256, "seed": 2026120922}],
+      "11": [{"events": 256, "seed": 2026120923}, {"events": 256, "seed": 2026120924}],
+      "13": [{"events": 256, "seed": 2026120925}, {"events": 256, "seed": 2026120926}],
+      "15": [{"events": 256, "seed": 2026120927}, {"events": 256, "seed": 2026120928}]
+    },
+    "events_per_distance": 64,
+    "check": "the regenerated chosen impacts must reproduce MB's recorded median log10 peak dose and maximum dose gap to 1e-9"
+  },
+  "logical_sampling": {
+    "shots_per_impact_basis_schedule": {"9": 10000, "11": 10000, "13": 20000, "15": 40000},
+    "chunk_shots": 2000,
+    "trajectory_seed_base": 2026121301,
+    "chunk_seed": "p1core.task_seed(trajectory_seed_base, study_id, d, impact, basis, chunk); the same seed for both schedules"
+  },
+  "analysis": {
+    "per_distance": "held / standard failures (Z + X summed over impacts) with a 95% percentile interval over 20,000 paired impact resamples (seed bootstrap_seed + d); a zero sum counts 0.5. Label BENEFIT if the upper end < 1, HARM if the lower end > 1, otherwise UNRESOLVED. A distance with fewer than min_standard_failures standard-schedule failures is labelled TOO_FEW_FAILURES and left out of the trend.",
+    "trend": "least-squares slope of log(held / standard) on d over the remaining distances (at least 3), with independent impact resamples per distance (seed bootstrap_seed + 1; zero sums count 0.5). GROWS if the upper end of the 95% interval < 0, SHRINKS if the lower end > 0, otherwise UNRESOLVED.",
+    "boundary": "benefit_at_and_above_distance = the smallest tested d such that d and every larger tested distance are BENEFIT (none if d = 15 is not). crossover_distance = where log(held / standard) first crosses from >= 0 to < 0, linear between adjacent distances, with a bootstrap interval when found in at least 100 replicates.",
+    "min_standard_failures": 30,
+    "bootstrap_replicates": 20000,
+    "bootstrap_seed": 2026121302,
+    "decision_rule": "survives_if_grows_and_d15_benefit",
+    "decision_rule_text": "SURVIVES if the trend is GROWS AND d = 15 is BENEFIT under the onset convention; otherwise BOUNDARY. Either outcome goes into the main text of Paper 2: SURVIVES answers the amplitude objection; BOUNDARY is reported with benefit_at_and_above_distance, crossover_distance and the per-distance labels as the limit of the effect.",
+    "secondary": [
+      "Lambda per distance step for both schedules (the CONFIRM estimator) under the onset convention",
+      "standard-schedule failure rate under onset vs MB's published plateau rate at each distance, on the same impacts (how much weaker the onset bursts are)"
+    ]
+  },
+  "prediction": "BOUNDARY: HARM or UNRESOLVED at d = 9 (as F1/BQ1), BENEFIT at d = 15, trend GROWS or UNRESOLVED. Written by the analyst (Claude) before any outcome; the owner may replace it before merging.",
+  "limits": [
+    "Same phonon-transport model, CNOT layout and impacts as MB; only the amplitude convention changes. A simulation result, not a hardware one.",
+    "Readout tables and the impact pools are rebuilt on the running machine; the impacts are checked by dose, not by bytes.",
+    "Onset fixed at d - 1 as in MB; the trigger study (HOLD_TRIGGER_HELDOUT_01) varies it."
+  ]
+}
