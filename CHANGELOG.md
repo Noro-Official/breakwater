@@ -7,10 +7,35 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - hold the merge
+
 ### Added
-- `breakwater hold confirm run` saves progress after every chunk of shots and resumes inside an impact
-  (same seeds, same counts), so impacts longer than one CI job can finish; the
-  `hold-confirm` workflow caches the simulator's circuits between jobs.
+- Burst-aware lattice-surgery scheduling (`breakwater_qec.hold`, `breakwater hold`): hold a CNOT's ZZ merge
+  while a flagged burst decays, then start the XX merge. `CnotSchedule` and `HoldScheduler` build the
+  standard and held schedules round by round; `DetectionCountTrigger` is a syndrome-only trigger calibrated
+  to a false-trigger rate on burst-free shots; `regime` says whether a planned use lies where the hold was
+  measured to help; `cost` gives its time cost. `operations.cnot(..., hold=)` is the open-model CNOT with its
+  ZZ merge held for extra rounds. See [docs/HOLD.md](docs/HOLD.md) and `examples/05_hold_the_merge.py`.
+- `breakwater hold reproduce` recomputes the main result of "Holding a lattice-surgery merge restores error
+  suppression under radiation bursts" (Kim 2026) from the published per-impact counts, which ship with the
+  package and are hash-checked: the frozen per-distance intervals and trend label exactly, and the post-hoc
+  suppression factors (6.3 [5.1, 8.2] per distance step with the hold, 1.5 [1.0, 3.1] without) to the
+  paper's precision. `--plot` draws its Fig. 2a.
+- `breakwater hold rerun` re-simulates a published impact with the released PACER simulator and tests the
+  counts against the published ones. It checks the chosen impacts' median peak dose against the selection
+  and reports the regenerated pool's byte hash, which depends on the machine, rather than requiring it to match.
+- `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
+  Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
+  quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both
+  schedules, and returns a verdict with a burst-bootstrap interval.
+- `breakwater hold decoders` (`hold.compare_decoders`): run PyMatching (`D0`, or the oracle `F`), BP+OSD
+  (`BPOSD`, extra `bposd`) or your own decoder plug-in on the same bursts under the standard and held
+  schedules, with each decoder's held/standard ratio and what it was shown.
+- `breakwater hold confirm` (`breakwater_qec.hold.confirm`): the pre-registered confirmation of the hold's
+  Lambda at d = 9 to 17 on fresh dose-matched impacts (protocol `HOLD_CONFIRM_LAMBDA_01`), with a registration
+  check against the public main branch, resumable sharded sampling, the `hold-confirm` workflow and a
+  pass/fail verdict under the frozen rule. `breakwater hold confirm run` saves progress after every chunk of
+  shots and resumes inside an impact (same seeds, same counts), so impacts longer than one CI job can finish.
 - Breakwater on your own Stim circuit, in the tools you already use (`breakwater_qec.drop_in`, exported at
   the top level). `bw.add_bursts(circuit, preset=..., at=..., onset=...)` layers published bursts on any
   circuit with qubit coordinates, converting the preset's seconds and millimetres with a cycle time and the
@@ -19,15 +44,15 @@ All notable changes to Breakwater are recorded here. The format follows
   decoder E behind PyMatching's `decode`/`decode_batch` interface, for shots with no trigger.
   `bw.with_line_coords` adds coordinates to Stim's repetition codes. See docs/STIM.md,
   `examples/08_use_with_stim.py` and `examples/colab_use_with_stim.ipynb`.
+- `breakwater_qec.sinter_decoders`: the burst-aware decoder E as a `sinter.Decoder`, for
+  `sinter.collect(custom_decoders=sinter_decoders.decoders(template, [circuit]))`. `stim_burst.sinter_tasks`
+  builds E tasks (`decoders=("D0", "E", "F")`), and the new extra `breakwater-qec[sinter]` installs
+  sinter 1.16 or later. sinter 1.15's `collect` fails on NumPy 2.4 and later.
 - The burst catalogue of Google's 2024 distance-29 repetition-code archive (Zenodo 10.5281/zenodo.13273331),
   as found and fitted by Breakwater: 10 bursts in 2.002e10 rounds, 517 us calibrated decay, median 17 spatial
   detectors, holdout consistent. Every event, the method and the caveats are available as
   `burst_presets.catalogue("willow_repetition_2024")`, and the fit as the preset `willow_repetition_2024_fit`.
   See docs/WILLOW_2024.md.
-- `breakwater_qec.sinter_decoders`: the burst-aware decoder E as a `sinter.Decoder`, for
-  `sinter.collect(custom_decoders=sinter_decoders.decoders(template, [circuit]))`. `stim_burst.sinter_tasks`
-  builds E tasks (`decoders=("D0", "E", "F")`), and the new extra `breakwater-qec[sinter]` installs
-  sinter 1.16 or later. sinter 1.15's `collect` fails on NumPy 2.4 and later.
 - `breakwater monitor` (`breakwater_qec.monitoring`): bursts in qubit-array monitoring data that has no QEC,
   such as per-qubit bit-flip or charge-parity traces with muon-detector times. Returns a burst catalogue
   (rate with a Poisson interval, pooled recovery time, raised qubits, centroid and decay length, peak
@@ -36,42 +61,11 @@ All notable changes to Breakwater are recorded here. The format follows
 - Preset `baqis_tantalum_2025` (Li et al., Nat. Commun. 2025): 21 us recovery (36 us by charge parity),
   array-wide footprint of at least 31 qubits at 1 mm, 1 bit-flip burst per 386 s. The rate-only
   `hefei_muon_2025` preset from the same paper is unchanged.
-- `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
-  Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
-  quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both
-  schedules, and returns a verdict with a burst-bootstrap interval. See docs/HOLD.md.
-- `breakwater hold decoders` (`hold.compare_decoders`): run PyMatching (`D0`, or the oracle `F`), BP+OSD
-  (`BPOSD`, extra `bposd`) or your own decoder plug-in on the same bursts under the standard and held
-  schedules, with each decoder's held/standard ratio and what it was shown.
-- `breakwater hold confirm` (`breakwater_qec.hold.confirm`): the pre-registered confirmation of the hold's
-  Lambda at d = 9 to 17 on fresh dose-matched impacts (protocol `HOLD_CONFIRM_LAMBDA_01`), with a registration
-  check against the public main branch, resumable sharded sampling, the `hold-confirm` workflow and a
-  pass/fail verdict under the frozen rule.
-- `operations.cnot(..., hold=)`: the open-model CNOT with its ZZ merge held for extra rounds.
+
+### Changed
 - Faster open-model compilation: a candidate observable already in the span of the detectors and the
   kept observables is rejected without Stim's logical-error search (same circuits, 7x faster at d = 5).
-
-### Fixed
-- `breakwater hold rerun` no longer requires the regenerated impact pool to match byte for byte, which depends
-  on the machine; it checks the chosen impacts' median peak dose against the selection instead and reports the
-  byte hash. `find_simulator`'s test no longer finds the CI checkout.
-
-## [0.13.0] - hold the merge
-
-### Added
-- Burst-aware lattice-surgery scheduling (`breakwater_qec.hold`, `breakwater hold`): hold a CNOT's ZZ merge
-  while a flagged burst decays, then start the XX merge. `CnotSchedule` and `HoldScheduler` build the
-  standard and held schedules round by round; `DetectionCountTrigger` is a syndrome-only trigger calibrated
-  to a false-trigger rate on burst-free shots; `regime` says whether a planned use lies where the hold was
-  measured to help; `cost` gives its time cost. See [docs/HOLD.md](docs/HOLD.md).
-- `breakwater hold reproduce` recomputes the main result of "Holding a lattice-surgery merge restores error
-  suppression under radiation bursts" (Kim 2026) from the published per-impact counts, which ship with the
-  package and are hash-checked: the frozen per-distance intervals and trend label exactly, and the post-hoc
-  suppression factors (6.3 [5.1, 8.2] per distance step with the hold, 1.5 [1.0, 3.1] without) to the
-  paper's precision. `--plot` draws its Fig. 2a.
-- `breakwater hold rerun` re-simulates a published impact with the released PACER simulator and tests the
-  counts against the published ones.
-- Example `examples/05_hold_the_merge.py`.
+- The citation metadata (`CITATION.cff`, `.zenodo.json`, package author) uses the author name Jaebum Kim.
 
 ## [0.12.0] - first public release
 
