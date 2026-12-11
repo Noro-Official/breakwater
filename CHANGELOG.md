@@ -9,8 +9,16 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ### Added
 - `breakwater hold confirm run` saves progress after every chunk of shots and resumes inside an impact
-  (same seeds, same counts), so impacts longer than one CI job (d = 17: about 20 hours) can finish; the
+  (same seeds, same counts), so impacts longer than one CI job can finish; the
   `hold-confirm` workflow caches the simulator's circuits between jobs.
+- `breakwater monitor` (`breakwater_qec.monitoring`): bursts in qubit-array monitoring data that has no QEC,
+  such as per-qubit bit-flip or charge-parity traces with muon-detector times. Returns a burst catalogue
+  (rate with a Poisson interval, pooled recovery time, raised qubits, centroid and decay length, peak
+  strength, sensor coincidence against chance) and turns it into a `PhysicalBurst` preset or a Stim `Burst`.
+  See docs/MONITORING.md and `examples/07`.
+- Preset `baqis_tantalum_2025` (Li et al., Nat. Commun. 2025): 21 us recovery (36 us by charge parity),
+  array-wide footprint of at least 31 qubits at 1 mm, 1 bit-flip burst per 386 s. The rate-only
+  `hefei_muon_2025` preset from the same paper is unchanged.
 - `breakwater hold assess` (`breakwater_qec.hold.own_data`): run the hold on your own detection-event data.
   Finds bursts in per-round counts or Stim detection events and fits their decay, calibrates the trigger on
   quiet stretches, replays bursts like yours on a lattice-surgery CNOT under the open burst model with both

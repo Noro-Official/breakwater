@@ -56,6 +56,7 @@ millimetres, and per-round probabilities from T1 collapse, frequency shift and r
 | `gap_engineered_phase_2025` | 1 ms | 15 qubits | 2 MHz shift | 1 per 71 s | [Kurilovich et al. 2025](https://arxiv.org/abs/2506.18228), [McEwen et al. 2024](https://arxiv.org/abs/2402.15644) |
 | `mit_ll_cosmic_2025` | – | – | not reported | 1 per 592 s | [Harrington et al. 2025](https://arxiv.org/abs/2402.03208) |
 | `hefei_muon_2025` | – | – | not reported | 0.40 per min per cm² | [Li et al. 2025](https://arxiv.org/abs/2402.04245) |
+| `baqis_tantalum_2025` | 21 µs (bit flips; 36 µs charge parity) | ≥ 31 qubits (array-wide) | not reported | 1 per 386 s | [Li et al. 2025](https://arxiv.org/abs/2402.04245) |
 
 ```python
 from breakwater_qec.burst_presets import to_burst, bursts_per_round
