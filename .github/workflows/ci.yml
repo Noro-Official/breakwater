@@ -67,6 +67,8 @@ jobs:
       - run: pytest -q
         env:
           BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+      - name: Burst-aware decoder end to end in sinter.collect (sinter 1.16; 1.15's collect fails on NumPy >= 2.4)
+        run: pip install -q sinter==1.16.0 && pytest -q tests/test_sinter_decoders.py
 
   fresh-install:
     # What an outside user does: a clean virtual environment, a non-editable install, the public archive,

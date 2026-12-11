@@ -300,10 +300,20 @@ def add_burst(
     return out
 
 
-def sinter_tasks(circuit, bursts: Iterable[Burst], metadata: dict | None = None, decoders=("D0", "F")):
-    """sinter tasks for each burst: D0 decodes with the burst-free model, F with the realised burst's model.
+def sinter_tasks(
+    circuit,
+    bursts: Iterable[Burst],
+    metadata: dict | None = None,
+    decoders=("D0", "F"),
+    burst_aware_name: str = "breakwater-burst-aware",
+):
+    """sinter tasks for each burst: D0 decodes with the burst-free model, F with the realised burst's model,
+    and E (if asked for) with Breakwater's burst-aware decoder, which estimates the burst from the syndrome.
 
-    D0 is passed the quiet circuit's error model explicitly, so sinter decodes the noisy samples with it.
+    D0 and E are passed the quiet circuit's error model explicitly, so sinter decodes the noisy samples with
+    it. D0 and F tasks leave the decoder to `sinter.collect(decoders=[...])` (usually "pymatching"); E tasks
+    name `burst_aware_name`, which `sinter_decoders.decoders(template, [circuit])` provides as a custom
+    decoder. Every task's metadata records the decoder and the burst.
     """
     import sinter
 
@@ -316,6 +326,15 @@ def sinter_tasks(circuit, bursts: Iterable[Burst], metadata: dict | None = None,
             tasks.append(
                 sinter.Task(
                     circuit=noisy, detector_error_model=quiet, json_metadata={**meta, "decoder": "D0"}
+                )
+            )
+        if "E" in decoders:
+            tasks.append(
+                sinter.Task(
+                    circuit=noisy,
+                    detector_error_model=quiet,
+                    decoder=burst_aware_name,
+                    json_metadata={**meta, "decoder": "E"},
                 )
             )
         if "F" in decoders:
