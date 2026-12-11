@@ -13,6 +13,10 @@ All notable changes to Breakwater are recorded here. The format follows
   detectors, holdout consistent. Every event, the method and the caveats are available as
   `burst_presets.catalogue("willow_repetition_2024")`, and the fit as the preset `willow_repetition_2024_fit`.
   See docs/WILLOW_2024.md.
+- `breakwater_qec.sinter_decoders`: the burst-aware decoder E as a `sinter.Decoder`, for
+  `sinter.collect(custom_decoders=sinter_decoders.decoders(template, [circuit]))`. `stim_burst.sinter_tasks`
+  builds E tasks (`decoders=("D0", "E", "F")`), and the new extra `breakwater-qec[sinter]` installs
+  sinter 1.16 or later. sinter 1.15's `collect` fails on NumPy 2.4 and later.
 - `breakwater monitor` (`breakwater_qec.monitoring`): bursts in qubit-array monitoring data that has no QEC,
   such as per-qubit bit-flip or charge-parity traces with muon-detector times. Returns a burst catalogue
   (rate with a Poisson interval, pooled recovery time, raised qubits, centroid and decay length, peak
