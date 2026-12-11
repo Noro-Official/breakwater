@@ -81,3 +81,16 @@ at p_depol 0.125 and 10 of 10 from 0.175. The control used held-out Z/sample_00.
   d = 29.
 - This is one archive from one device. It agrees with the published rate, decay range and extent. It does
   not identify the bursts' mechanism.
+
+## Open questions (registered study)
+
+Two questions are left open here: whether the archive holds bursts below the 6.06 reporting level, and
+whether the 7 X to 3 Z split means anything. Both are tested by the pre-registered study
+[`WEAK_BURSTS_01`](https://github.com/Noro-Official/breakwater/blob/main/research/experiments/burst_fit/WEAK_BURSTS_01.json).
+Its rules (search, null models, injected-burst efficiency, tests) were frozen before anything below 6.06
+was looked at. The driver is `research/experiments/burst_fit/weak_bursts.py`:
+
+```bash
+python research/experiments/burst_fit/weak_bursts.py run google_72Q_repetition_code_d29 --out wb01 --workers 20
+python research/experiments/burst_fit/weak_bursts.py analyze wb01
+```
