@@ -36,6 +36,13 @@ All notable changes to Breakwater are recorded here. The format follows
   check against the public main branch, resumable sharded sampling, the `hold-confirm` workflow and a
   pass/fail verdict under the frozen rule. `breakwater hold confirm run` saves progress after every chunk of
   shots and resumes inside an impact (same seeds, same counts), so impacts longer than one CI job can finish.
+- `breakwater hold followup`: two pre-registered follow-ups to the hold-the-merge studies, each with its own
+  protocol in `hold/protocols/` (registered by merging to main, checked like `hold confirm`) and the
+  `hold-followup` workflow. `--study onset` (HOLD_ONSET_DOSE_MATCHED_01) re-runs study MB's 64 dose-matched
+  impacts per distance (d = 9-15) with the burst channels read at the onset round, the weaker amplitude
+  convention; `--study trigger` (HOLD_TRIGGER_HELDOUT_01) scores the standard, always-hold and
+  detection-count-triggered schedules on fresh 256-impact banks at d = 9 and 11 with the onset drawn at
+  random for every impact, after calibrating the trigger on burst-free shots only.
 - Breakwater on your own Stim circuit, in the tools you already use (`breakwater_qec.drop_in`, exported at
   the top level). `bw.add_bursts(circuit, preset=..., at=..., onset=...)` layers published bursts on any
   circuit with qubit coordinates, converting the preset's seconds and millimetres with a cycle time and the
