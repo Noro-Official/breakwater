@@ -208,6 +208,85 @@ Run an experiment description; the same code path as calling the task function d
 
 A starting experiment description for `task`, with every option at its default.
 
+## `breakwater_qec.drop_in`
+
+Breakwater on your own Stim circuit, in the tools you already use.
+
+### `drop_in.add_bursts(circuit, preset: "str | PhysicalBurst | None" = None, *, burst: "Burst | Iterable[Burst] | None" = None, at=None, onset=None, ticks_per_round: "int | None" = None, allow_missing_coords: "bool" = False, **preset_options)`
+
+Your `stim.Circuit` with burst noise layered on top of its own noise model.
+
+    add_bursts(circuit, preset="sycamore_2022")                       # one burst, centre, round 0
+    add_bursts(circuit, preset="sycamore_2022", at=(3, 5), onset=4)   # where and when
+    add_bursts(circuit, preset="willow_repetition_2024_fit", p_depol=0.1, at=[(2, 0), (40, 0)])
+    add_bursts(circuit, burst=Burst(x=3, y=5, onset=4, length=2, tau=10, p_depol=0.05))
+
+`at` may be one point or a list of points, `onset` one round or one per point; overlapping bursts
+compose exactly. Other keywords go to `preset_burst` (cycle_time_s, pitch_mm, mm_per_unit, p_depol,
+p_phase, p_meas, idle_time_s, ...). The input circuit is not modified. Needs QUBIT_COORDS (Stim's
+generated surface codes have them; `with_line_coords` adds them to a chain); rounds are read from
+detector time coordinates, or pass ticks_per_round.
+
+### `drop_in.burst_matching(circuit, preset: "str | PhysicalBurst | None" = None, *, burst: "Burst | None" = None, at=None, onset=None, ticks_per_round: "int | None" = None, **preset_options)`
+
+A `pymatching.Matching` for `circuit`'s own error model with one known burst added: for shots where a
+trigger told you where and when a burst hit. With neither preset nor burst it is the quiet matcher.
+
+Edges get the burst's probability on top of the circuit's own, so the result decodes exactly like
+`pymatching.Matching.from_detector_error_model(add_bursts(circuit, ...).detector_error_model(...))`
+would, up to how Stim decomposes hyperedges, but in milliseconds once the circuit's model is built
+(`burst_model`). It needs the circuit, not only its detector error model, because a burst is placed by
+qubit position and round.
+
+### `drop_in.BurstAwareMatching`
+
+A drop-in for `pymatching.Matching` when nothing tells you where or when a burst hit.
+
+It scores every candidate burst (the template moved over the chip and through the rounds) against the
+quiet model from each shot's detection events, and matches with the best candidate's reweighted matcher
+when the evidence clears a threshold calibrated so that at most `quiet_switch_rate` of burst-free shots
+leave quiet decoding. This is `burst_decode.BurstAwareDecoder` (decoder E) behind PyMatching's
+interface; `.quiet` is the plain matcher and `.last_choice` / `.locate` say which burst was assumed.
+
+    BurstAwareMatching(circuit, preset="sycamore_2022")
+    BurstAwareMatching(circuit, preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
+    BurstAwareMatching(circuit, burst=template, quiet_switch_rate=0.01)
+
+The template's position and onset do not matter: candidates cover every position and round. Options
+for the decoder (quiet_switch_rate, calibration_shots, seed, spacing, onset_step, reach, threshold,
+candidates, cache_size) go to `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
+
+- `drop_in.BurstAwareMatching.decode(self, syndrome) -> "np.ndarray"`: Predicted observable flips for one shot.
+- `drop_in.BurstAwareMatching.decode_batch(self, shots, *, bit_packed_shots: "bool" = False, bit_packed_predictions: "bool" = False)`: Predicted observable flips for each shot, as `pymatching.Matching.decode_batch` returns them.
+- `drop_in.BurstAwareMatching.locate(self, shots) -> "list"`: The burst each shot was decoded with (a `burst_decode.Candidate`: x, y, onset), or None.
+
+### `drop_in.preset_burst(circuit, preset: "str | PhysicalBurst", *, at: "tuple[float, float] | None" = None, onset: "float" = 0.0, cycle_time_s: "float | None" = None, pitch_mm: "float | None" = None, mm_per_unit: "float | None" = None, **strength) -> "Burst"`
+
+A `stim_burst.Burst` for this circuit from a published preset.
+
+at: impact point in the circuit's coordinates (default: the centre of the qubits).
+onset: round of impact (rounds counted as `stim_burst.add_burst` counts them).
+cycle_time_s: QEC round duration (default `DEFAULT_CYCLE_TIME_S`).
+pitch_mm: distance between neighbouring qubits on the chip (default: the preset's, else 1 mm).
+mm_per_unit: millimetres per coordinate unit; default pitch_mm / `neighbour_spacing(circuit)`.
+strength: p_depol, p_phase, p_meas, idle_time_s, phase_suppression, protected, protection_factor,
+    passed to `burst_presets.to_burst`.
+
+### `drop_in.with_line_coords(circuit, spacing: "float" = 1.0)`
+
+A copy of a circuit without QUBIT_COORDS (Stim's generated repetition codes have none) with qubit q
+placed at (q * spacing, 0): a chain in index order, as in `stim.Circuit.generated("repetition_code:...")`.
+Check that index order is chip order before using it on a hand-built circuit.
+
+### `drop_in.burst_model(circuit, ticks_per_round: "int | None" = None)`
+
+The circuit's `burst_reweight.BurstModel` (cached for the last few circuits): maps burst locations to
+error-model edges once, so each reweighted matcher costs a few sparse products.
+
+### `drop_in.describe(burst: "Burst", cycle_time_s: "float | None" = None) -> "str"`
+
+One line on what a Burst means in circuit units (and in time, given the cycle time).
+
 ## `breakwater_qec.decoders`
 
 Decoder plug-ins: run any decoder on the same burst shots as Breakwater's own.
