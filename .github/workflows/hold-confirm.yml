@@ -25,6 +25,9 @@ on:
       resume_run_id:
         description: "earlier hold-confirm run whose selection and counts to continue (optional)"
         default: ""
+      analyze_runs:
+        description: "space-separated hold-confirm run ids: skip sampling and analyze the counts of these runs"
+        default: ""
 
 permissions:
   contents: read
@@ -36,6 +39,7 @@ env:
 
 jobs:
   select:
+    if: inputs.analyze_runs == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     outputs:
@@ -125,9 +129,14 @@ jobs:
 
   analyze:
     needs: run
-    # when the last distance runs here; counts of distances sampled in the run named by resume_run_id are merged in
-    if: always() && contains(inputs.distances, '17') && (contains(inputs.distances, '9') || inputs.resume_run_id != '')
+    # when the last distance runs here (counts of the run named by resume_run_id are merged in), or on demand
+    if: >
+      always() && (inputs.analyze_runs != '' ||
+      (contains(inputs.distances, '17') && (contains(inputs.distances, '9') || inputs.resume_run_id != '')))
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUNS: ${{ inputs.analyze_runs != '' && inputs.analyze_runs || format('{0} {1}', inputs.resume_run_id, github.run_id) }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
@@ -136,20 +145,22 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -e .
-      - name: Counts from the earlier run
-        if: inputs.resume_run_id != ''
-        uses: actions/download-artifact@v4
-        with:
-          pattern: hold-confirm-d*
-          path: hold_confirm
-          merge-multiple: true
-          run-id: ${{ inputs.resume_run_id }}
-          github-token: ${{ github.token }}
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: hold-confirm-*
-          path: hold_confirm
-          merge-multiple: true
+      # one artifact at a time with retries: fetching hundreds at once trips GitHub's secondary rate limit
+      - name: Counts from every run
+        run: |
+          mkdir -p hold_confirm dl
+          for run in $RUNS; do
+            names=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --paginate \
+              --jq '.artifacts[] | select(.name | startswith("hold-confirm-d")) | .name')
+            for name in $names; do
+              for try in 1 2 3 4 5; do
+                gh run download "$run" -R "$GITHUB_REPOSITORY" -n "$name" -D "dl/$run/$name" && break
+                sleep $((try * 30))
+              done
+            done
+          done
+          find dl -name 'counts_*.json' -exec cp {} hold_confirm/ \;
+          ls hold_confirm | wc -l
       - name: Verdict
         run: breakwater hold confirm analyze | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
