@@ -38,7 +38,7 @@ from .byod import _BASIS, Replay, _store_npz
 
 PREVIEW_SEED = 20261208
 _CHUNK = 128
-_PARTS = ("pred", "accept", "seconds")
+_PARTS = ("pred", "accept", "seconds", "converged")
 _BUILTIN = ("bposd", "bplsd")
 _INT_OPTIONS = ("max_iter", "osd_order", "lsd_order", "bits_per_step")
 _FLOAT_OPTIONS = ("ms_scaling_factor",)
@@ -173,6 +173,8 @@ def _worker(task):
     pred = {name: np.zeros((n, observables), np.uint8) for name in descs}
     accept = {name: np.zeros(n, bool) for name in descs}
     seconds = {name: np.zeros(n) for name in descs}
+    # 1 if BP converged without post-processing, 0 if not, -1 if the decoder does not say.
+    converged = {name: np.full(n, -1, np.int8) for name in descs}
     for i, row in enumerate(rows):
         s = np.ascontiguousarray(row[keep], dtype=np.uint8)
         # Interleave decoders shot by shot so machine load is shared fairly between them.
@@ -180,11 +182,13 @@ def _worker(task):
             t0 = time.perf_counter()
             e = np.asarray(decs[name].decode(s), np.uint8)
             seconds[name][i] = time.perf_counter() - t0
+            if hasattr(decs[name], "converge"):
+                converged[name][i] = bool(decs[name].converge)
             v = np.flatnonzero(e)
             if np.array_equal(np.asarray(H[:, v].sum(axis=1)).ravel() % 2, s):
                 accept[name][i] = True
                 pred[name][i] = L[:, v].sum(axis=1) % 2
-    return pred, accept, seconds
+    return pred, accept, seconds, converged
 
 
 def frozen_events(replay: Replay, count: int) -> list[int]:
@@ -264,11 +268,12 @@ def run(
     for name in descs:
         arc = {"dataset_id": np.array(replay.dataset_id)}
         per_arm: dict[int, list[np.ndarray]] = {0: [], 1: [], 2: []}
+        conv_arm: dict[int, list[np.ndarray]] = {0: [], 1: [], 2: []}
         rejected = 0
         for b in _BASIS:
             full = np.zeros((n_rows, replay.observables), np.uint8)
             ok = np.zeros(n_rows, bool)
-            for (bb, chunk), (pred, accept, seconds) in zip(where, results):
+            for (bb, chunk), (pred, accept, seconds, converged) in zip(where, results):
                 if bb != b:
                     continue
                 full[chunk] = pred[name]
@@ -277,6 +282,7 @@ def run(
                 arm_of = arms[replay.perm[b][chunk]]
                 for a in per_arm:
                     per_arm[a].append(seconds[name][arm_of == a])
+                    conv_arm[a].append(converged[name][arm_of == a])
             arc[b + "_pred"] = full
             arc[b + "_accept"] = ok
         archives[name] = arc
@@ -292,6 +298,8 @@ def run(
                 max_ms=float(t.max()),
                 total_s=float(t.sum() / 1e3),
             )
+            c = np.concatenate([x for a in sel for x in conv_arm[a]])
+            group[label]["bp_converged_fraction"] = float((c == 1).mean()) if (c >= 0).all() else None
         stats[name] = dict(spec=decoders[name], settings=descs[name], syndrome_mismatches=rejected, ms=group)
     versions = {}
     for pkg in ("numpy", "scipy", "stim", "ldpc", "breakwater-qec"):
