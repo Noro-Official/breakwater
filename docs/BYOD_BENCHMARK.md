@@ -95,6 +95,37 @@ decoder complete. Minor solver tie or float behavior
 can vary across platforms, so keep the original per-event counts when
 citing the exact full-fixture or preview result.
 
+### Run BP+OSD, BP+LSD or your own decoder
+
+`byod-decode` runs decoder plug-ins on the replay with the same inputs as the
+bundled ldpc baseline (the quiet detector error model of the nominal circuit,
+projected onto the 600 matching-basis detectors) and times every decode call.
+Its `bposd` plug-in with default settings reproduces the bundled
+ldpc BP+OSD-0 counts. It needs `pip install "breakwater-qec[bposd]"`.
+
+~~~sh
+breakwater bench byod-decode "$D" lsd-run --jobs 4 \
+  --decoder bposd=bposd \
+  --decoder lsd0-fast=bplsd,max_iter=8 \
+  --decoder lsd0-accurate=bplsd,max_iter=1000
+breakwater bench byod-leaderboard "$D" \
+  --submission lsd0-fast=lsd-run/lsd0-fast.npz \
+  --submission lsd0-accurate=lsd-run/lsd0-accurate.npz > lsd-leaderboard.json
+~~~
+
+Built-ins are `bposd` (ldpc `BpOsdDecoder`) and `bplsd` (ldpc `BpLsdDecoder`,
+LSD-0, one bit per growth step), both minimum-sum BP with 8 iterations unless
+options after commas say otherwise: `max_iter`, `osd_order` (or `lsd_order`),
+`bits_per_step`, `ms_scaling_factor`, `schedule`. Your own decoder is an import
+path `package.module:attr` to a factory called as `factory(H, priors)`, which
+returns an object whose `decode(syndrome)` gives an error vector (ldpc's own
+convention). A correction whose syndrome does not match is counted as an
+abstention, as the bundled baseline does. `--preview` or `--events N` decodes
+the same seeded event cohort the leaderboard uses. Each run writes one
+predictions NPZ per decoder and `timing.json` with per-record decode times
+by arm. Decoders are interleaved record by record in each worker, so they
+share machine load evenly.
+
 ## Decode detector bits only
 
 Give the decoder the exported arrays and, if useful, the nominal circuit

@@ -312,9 +312,11 @@ def _action(function):
 
 def register(sub):
     """Register the BYOD tools under the existing bench namespace."""
+    from .byod_decoders import register as register_decoders
     from .byod_leaderboard import register as register_leaderboard
 
     register_leaderboard(sub, _action)
+    register_decoders(sub, _action)
     for verb, fn, help_text in (
         ("inspect", _inspect, "inspect replay dimensions and hashes"),
         ("export", _export, "export detector bits in shuffled order without labels"),

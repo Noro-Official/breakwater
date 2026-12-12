@@ -8,6 +8,11 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater bench byod-decode` (`breakwater_qec.byod_decoders`): run decoder plug-ins on the Mitten burst
+  replay with the bundled baseline's inputs and per-record timing. Built-ins `bposd` (ldpc BP+OSD; default
+  settings reproduce the bundled BP+OSD-0 counts) and `bplsd` (ldpc BP+LSD, LSD-0), with BP iterations and
+  orders set from the command line, or your own decoder as `package.module:factory`. Outputs are predictions
+  that `byod-score` and `byod-leaderboard --submission` read, and `timing.json`.
 - `breakwater hold followup`: two pre-registered follow-ups to the hold-the-merge studies, each with its own
   protocol in `hold/protocols/` (registered by merging to main, checked like `hold confirm`) and the
   `hold-followup` workflow. `--study onset` (HOLD_ONSET_DOSE_MATCHED_01) re-runs study MB's 64 dose-matched
