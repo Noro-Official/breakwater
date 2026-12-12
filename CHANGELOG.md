@@ -8,6 +8,12 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- Burst-aware matching on Fusion Blossom (`breakwater_qec.fusion_decoding`, `pip install fusion-blossom`).
+  One solver per circuit; a burst's changed edge weights are sent with each syndrome through Fusion
+  Blossom's `dynamic_weights`, so no matcher is rebuilt per burst. `FusionBurstMatching` decodes with a
+  known burst (the graph `burst_matching` gives PyMatching); `FusionBurstAware` is decoder E with the same
+  candidates, scores and threshold, registered as `E_fusion`. `benchmarks/fusion_blossom/compare.py`
+  compares both with burst-aware PyMatching on the same shots.
 - `breakwater hold followup`: two pre-registered follow-ups to the hold-the-merge studies, each with its own
   protocol in `hold/protocols/` (registered by merging to main, checked like `hold confirm`) and the
   `hold-followup` workflow. `--study onset` (HOLD_ONSET_DOSE_MATCHED_01) re-runs study MB's 64 dose-matched

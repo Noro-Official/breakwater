@@ -35,6 +35,7 @@ all = ["stim>=1.13", "pymatching>=2.2", "matplotlib>=3.7", "pandas>=2", "pyyaml>
 open = ["stim>=1.13", "pymatching>=2.2"]
 sinter = ["stim>=1.13", "pymatching>=2.2", "sinter>=1.16"]
 fast = ["numba>=0.60"]
+fusion = ["stim>=1.13", "pymatching>=2.2", "fusion-blossom>=0.2.13"]
 bposd = ["stim>=1.13", "pymatching>=2.2", "sinter>=1.14,<1.16", "ldpc>=2"]
 # HAL (MIT EQuS) is not on PyPI and PyPI refuses direct-URL dependencies, so it is installed separately:
 #   pip install "hal @ git+https://github.com/EQuS/HAL@6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f"

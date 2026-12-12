@@ -109,6 +109,20 @@ OPEN_MODEL_DECODERS: dict[str, DecoderSpec] = {
             "round-by-round detector of burst_fit.StreamingBurstDetector)",
         ),
     ),
+    # Same decoder as E (same candidates, scores and threshold); Fusion Blossom does the matching with the
+    # chosen burst's weights sent alongside the syndrome (breakwater_qec.fusion_decoding).
+    "E_fusion": DecoderSpec(
+        "E_fusion",
+        InformationSet.ESTIMATED_EVENT,
+        False,
+        "decoder E with Fusion Blossom matching on per-shot dynamic weights",
+        timing=Deployment.END_OF_SHOT,
+        requires=(
+            "a burst template chosen or fitted at design time",
+            "the whole shot's syndrome before decoding",
+            "the fusion-blossom package",
+        ),
+    ),
 }
 
 
