@@ -101,6 +101,12 @@ breakwater hold assess --events run.b8 --circuit memory.stim   # would it help o
 
 See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HOLD.md).
 
+## Joint reliability search
+
+Compare complete protection, scheduling, sensing and decoding policies under a common failure target
+and runtime budget with `bw.optimize_joint`. The [guide](docs/JOINT.md) and [example](examples/09_joint.py)
+separate a PACER count replay from a synthetic four-way search.
+
 ## Features
 
 | You have | Breakwater gives you | Start with |

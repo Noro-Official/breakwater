@@ -63,6 +63,7 @@ from breakwater_qec.estimands import (
 )
 from breakwater_qec.events import EventBank
 from breakwater_qec.information import PACER_DECODERS, DecoderSpec, InformationSet, decoder
+from breakwater_qec.joint import optimize_joint
 from breakwater_qec.records import IntegrityError, TaskTable
 
 __version__ = "0.13.0"
@@ -86,6 +87,7 @@ __all__ = [
     "diagnose",
     "exposure",
     "optimize",
+    "optimize_joint",
     "plan",
     "reliability",
     "sensitivity",
