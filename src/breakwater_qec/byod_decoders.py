@@ -24,11 +24,12 @@ timing JSON with per-record decode times (decode() call only), split by arm.
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import importlib.metadata
 import json
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,8 @@ import numpy as np
 from .byod import _BASIS, Replay, _store_npz
 
 PREVIEW_SEED = 20261208
+_CHUNK = 128
+_PARTS = ("pred", "accept", "seconds")
 _BUILTIN = ("bposd", "bplsd")
 _INT_OPTIONS = ("max_iter", "osd_order", "lsd_order", "bits_per_step")
 _FLOAT_OPTIONS = ("ms_scaling_factor",)
@@ -192,11 +195,19 @@ def frozen_events(replay: Replay, count: int) -> list[int]:
     return sorted(np.random.default_rng(PREVIEW_SEED).choice(m, count, replace=False).tolist())
 
 
-def run(replay_dir: Path, decoders: dict[str, str], events: int | None = None, jobs: int = 1, progress=None):
+def run(
+    replay_dir: Path,
+    decoders: dict[str, str],
+    events: int | None = None,
+    jobs: int = 1,
+    progress=None,
+    checkpoint: Path | None = None,
+):
     """Decode the replay's records (all, or the seeded cohort of `events` events) with each named decoder.
 
     Returns (archives, timing): archives maps each name to a byod predictions dict; timing holds settings,
-    per-arm decode-time statistics and library versions."""
+    per-arm decode-time statistics and library versions. With `checkpoint`, each finished chunk of records
+    is saved there and reused by a later run with the same replay and decoders, so a long run can resume."""
     replay = Replay(Path(replay_dir))
     descs = {name: parse_spec(spec) for name, spec in decoders.items()}
     selected = frozen_events(replay, events or replay.shape[0])
@@ -207,25 +218,45 @@ def run(replay_dir: Path, decoders: dict[str, str], events: int | None = None, j
     tasks, where = [], []
     for b in _BASIS:
         pos = np.flatnonzero(mask.ravel()[replay.perm[b]])
-        for chunk in np.array_split(pos, max(1, 4 * jobs)):
+        for chunk in np.array_split(pos, max(1, -(-len(pos) // _CHUNK))):
             if len(chunk):
                 tasks.append(
                     (Path(replay_dir), b, replay.detectors, replay.observables, inputs[b][chunk], descs)
                 )
                 where.append((b, chunk))
+    results: list = [None] * len(tasks)
+    paths: list = [None] * len(tasks)
+    resumed = 0
+    if checkpoint is not None:
+        checkpoint = Path(checkpoint)
+        checkpoint.mkdir(parents=True, exist_ok=True)
+        for k, (b, chunk) in enumerate(where):
+            tag = json.dumps([replay.dataset_id, sorted(decoders.items()), b, chunk.tolist()])
+            paths[k] = checkpoint / f"chunk-{hashlib.sha256(tag.encode()).hexdigest()[:20]}.npz"
+            if paths[k].exists():
+                with np.load(paths[k], allow_pickle=False) as z:
+                    results[k] = tuple({n: z[f"{part}:{n}"] for n in descs} for part in _PARTS)
+                resumed += 1
+    todo = [k for k in range(len(tasks)) if results[k] is None]
+
+    def done(k, out):
+        results[k] = out
+        if paths[k] is not None:
+            tmp = paths[k].with_suffix(".tmp.npz")
+            np.savez(tmp, **{f"{part}:{n}": d[n] for part, d in zip(_PARTS, out) for n in descs})
+            tmp.replace(paths[k])
+        if progress:
+            progress(sum(r is not None for r in results), len(tasks))
+
     t0 = time.monotonic()
-    results = []
-    if jobs > 1:
+    if jobs > 1 and todo:
         with ProcessPoolExecutor(jobs) as pool:
-            for k, out in enumerate(pool.map(_worker, tasks)):
-                results.append(out)
-                if progress:
-                    progress(k + 1, len(tasks))
+            futures = {pool.submit(_worker, tasks[k]): k for k in todo}
+            for f in as_completed(futures):
+                done(futures[f], f.result())
     else:
-        for k, task in enumerate(tasks):
-            results.append(_worker(task))
-            if progress:
-                progress(k + 1, len(tasks))
+        for k in todo:
+            done(k, _worker(tasks[k]))
     wall = time.monotonic() - t0
     n_rows = len(replay.perm["X"])
     archives = {}
@@ -275,6 +306,7 @@ def run(replay_dir: Path, decoders: dict[str, str], events: int | None = None, j
         records_per_decoder=int(mask.sum()) * 2,
         jobs=jobs,
         wall_seconds=round(wall, 2),
+        resumed_chunks=resumed,
         model="quiet DEM of memory_<basis>.stim on the 600 matching-basis detectors, identical columns merged",
         timing_note="Per-record time is the decode() call alone, decoders interleaved shot by shot in each "
         "worker, one decoder thread per worker.",
@@ -304,7 +336,7 @@ def _cli(args):
     def tick(k, n):
         print(f"byod-decode: {k}/{n} chunks", file=sys.stderr, flush=True)
 
-    archives, timing = run(args.replay, decoders, events, args.jobs, tick)
+    archives, timing = run(args.replay, decoders, events, args.jobs, tick, args.checkpoint)
     for name, arc in archives.items():
         _store_npz(args.out / f"{name}.npz", arc)
     (args.out / "timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
@@ -329,4 +361,5 @@ def register(sub, action):
     cohort.add_argument("--preview", action="store_true", help="the frozen eight-event cohort")
     cohort.add_argument("--events", type=int, help="seeded cohort of this many events (default: all)")
     p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--checkpoint", type=Path, help="directory to save finished chunks in and resume from")
     p.set_defaults(func=action(_cli))
