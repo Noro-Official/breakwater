@@ -1,0 +1,151 @@
+{
+ "meta": {
+  "distances": [
+   7,
+   9,
+   11
+  ],
+  "sites": 4,
+  "shots": 200,
+  "decays": 3.0,
+  "steps": [
+   0.25,
+   1.0,
+   4.0,
+   16.0
+  ],
+  "seed": 11,
+  "out": "cache.json"
+ },
+ "results": [
+  {
+   "distance": 7,
+   "rounds_per_shot": 21,
+   "tau_rounds": 469.99999999999994,
+   "ages": 68,
+   "sites": 4,
+   "shots_per_age": 200,
+   "total_shots": 54400,
+   "failures": {
+    "burst_blind": 166,
+    "exact": 95,
+    "grid_0.25": 95,
+    "grid_1.0": 95,
+    "grid_4.0": 93,
+    "grid_16.0": 97
+   },
+   "grid_steps_in_shots": [
+    0.25,
+    1.0,
+    4.0,
+    16.0
+   ],
+   "entries_per_site_per_decay_time": {
+    "0.25": 89.52380952380952,
+    "1.0": 22.38095238095238,
+    "4.0": 5.595238095238095,
+    "16.0": 1.3988095238095237
+   },
+   "median_s": {
+    "pm_rebuild": 0.003493303999988484,
+    "fb_new_weights": 0.001749954500013473,
+    "pm_cached": 0.00010483550002504671,
+    "fb_cached": 0.0004532625000024382,
+    "pm_entry": 0.005638236499976301,
+    "fb_entry": 0.0011353965000182598
+   },
+   "median_edges_changed": 2778.0,
+   "graph_edges": 4918,
+   "bytes_per_entry": {
+    "pymatching": 1705130.6666666667,
+    "fusion_blossom": 22224.0
+   }
+  },
+  {
+   "distance": 9,
+   "rounds_per_shot": 27,
+   "tau_rounds": 469.99999999999994,
+   "ages": 53,
+   "sites": 4,
+   "shots_per_age": 200,
+   "total_shots": 42400,
+   "failures": {
+    "burst_blind": 39,
+    "exact": 21,
+    "grid_0.25": 21,
+    "grid_1.0": 21,
+    "grid_4.0": 21,
+    "grid_16.0": 22
+   },
+   "grid_steps_in_shots": [
+    0.25,
+    1.0,
+    4.0,
+    16.0
+   ],
+   "entries_per_site_per_decay_time": {
+    "0.25": 69.62962962962962,
+    "1.0": 17.407407407407405,
+    "4.0": 4.351851851851851,
+    "16.0": 1.0879629629629628
+   },
+   "median_s": {
+    "pm_rebuild": 0.00923989000000347,
+    "fb_new_weights": 0.0036199955000313366,
+    "pm_cached": 0.00037992800000097304,
+    "fb_cached": 0.001257453000022224,
+    "pm_entry": 0.014456177499994283,
+    "fb_entry": 0.002549484499979826
+   },
+   "median_edges_changed": 6047.0,
+   "graph_edges": 11022,
+   "bytes_per_entry": {
+    "pymatching": 3863040.0,
+    "fusion_blossom": 47888.0
+   }
+  },
+  {
+   "distance": 11,
+   "rounds_per_shot": 33,
+   "tau_rounds": 469.99999999999994,
+   "ages": 43,
+   "sites": 4,
+   "shots_per_age": 200,
+   "total_shots": 34400,
+   "failures": {
+    "burst_blind": 6,
+    "exact": 2,
+    "grid_0.25": 2,
+    "grid_1.0": 2,
+    "grid_4.0": 2,
+    "grid_16.0": 2
+   },
+   "grid_steps_in_shots": [
+    0.25,
+    1.0,
+    4.0,
+    16.0
+   ],
+   "entries_per_site_per_decay_time": {
+    "0.25": 56.96969696969696,
+    "1.0": 14.24242424242424,
+    "4.0": 3.56060606060606,
+    "16.0": 0.890151515151515
+   },
+   "median_s": {
+    "pm_rebuild": 0.024131476999997403,
+    "fb_new_weights": 0.007830484000010074,
+    "pm_cached": 0.001221724499970378,
+    "fb_cached": 0.0029316650000055233,
+    "pm_entry": 0.03947872899999538,
+    "fb_entry": 0.005066755499996134
+   },
+   "median_edges_changed": 11208.0,
+   "graph_edges": 20798,
+   "bytes_per_entry": {
+    "pymatching": 7305216.0,
+    "fusion_blossom": 88355.0
+   }
+  }
+ ]
+}

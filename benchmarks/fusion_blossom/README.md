@@ -7,6 +7,10 @@ compares it with Breakwater's burst-aware PyMatching on the same shots.
 
     pip install -e ".[fusion]"
     python benchmarks/fusion_blossom/compare.py --out results.json
+    python benchmarks/fusion_blossom/significance.py --out significance.json
+    python benchmarks/fusion_blossom/significance.py --distances --ext-distances 11 --ext-bursts 256 \
+        --ext-shots 4000 --seed 8 --out significance_d11.json
+    python benchmarks/fusion_blossom/cache.py --out cache.json
 
 ## Short version
 
@@ -21,6 +25,15 @@ compares it with Breakwater's burst-aware PyMatching on the same shots.
 - When every shot needs its own weights, Fusion Blossom is 1.5 to 2.8 times faster, because PyMatching has to
   build a new matcher and set up its solver for each one. The gap grows with distance. Most of the remaining
   time on both sides is Breakwater computing the new edge probabilities in NumPy, not the matching.
+- Burst-aware weights themselves make a large, statistically clear difference, and it grows with distance:
+  they remove about 40% of burst-blind failures at d = 7, 38 to 46% at d = 9 and 59 to 70% at d = 11, with
+  95% intervals from PACER's event-paired bootstrap that exclude zero (one million shots per burst type at
+  d = 11). These large samples were decoded with PyMatching; Fusion Blossom made the same predictions on all
+  but one of the 64,000 base-run shots, so the gain carries over.
+- For a long burst that decays over many shots, a table with one entry per four shots (about 3.5 to 5.5 entries
+  per decay time) decodes as well as exact weights for every shot. A Fusion Blossom entry is about 80 times
+  smaller than a PyMatching matcher (88 kB against 7.3 MB at d = 11) and 5 to 8 times faster to build.
+  With entries cached, PyMatching decodes a shot 2.4 to 4.5 times faster.
 
 ## Setup
 
@@ -93,6 +106,59 @@ alternating who goes first; it is the case of a trigger whose burst has decayed 
 At d = 9 and 11 the failure counts are too small to compare error rates, so agreement rests on the
 predictions themselves.
 
+## How sure are these results
+
+`significance.py` treats each burst as one impact event and uses the estimator of PACER's publication
+package (`StratifiedEventBootstrap.replicates_paired`, 4,000 replicates): events are resampled, and inside
+each event the shots are redrawn once for both decoders, so the interval accounts for both decoders seeing
+the same shots and for the spread between impact points. The base run above has too few failures at d = 9
+and 11 to say much, so burst-blind and burst-aware PyMatching were also run on larger, independent samples.
+Fusion Blossom was left out of those, since it makes the same predictions.
+
+| d | burst | bursts x shots | burst-blind failures | burst-aware failures | failures removed (95% interval) | share of replicates with no gain |
+|---|---|---|---|---|---|---|
+| 7 | willow_fit_p0.05 | 64 x 2000 | 1150 | 691 | 40% (35 to 45%) | <0.001 |
+| 7 | short_local | 64 x 2000 | 561 | 346 | 38% (30 to 47%) | <0.001 |
+| 9 | willow_fit_p0.05 | 64 x 2000 | 182 | 99 | 46% (30 to 58%) | <0.001 |
+| 9 | short_local | 64 x 2000 | 78 | 48 | 38% (11 to 61%) | 0.005 |
+| 11 | willow_fit_p0.05 | 256 x 4000 | 246 | 100 | 59% (48 to 69%) | <0.001 |
+| 11 | short_local | 256 x 4000 | 60 | 18 | 70% (50 to 86%) | <0.001 |
+
+"Share of replicates with no gain" is the fraction of bootstrap replicates where burst-aware decoding did
+not remove any failures, which plays the role of a one-sided p-value. A smaller sample at d = 11 (64 x 2000)
+gave 65% (22 to 91%) for the long burst, consistent with the larger one.
+
+PyMatching against Fusion Blossom (base run): 1 of 64000 shots where one failed and the other did not. The one-sided 95% upper bound on how often they disagree is 7 in 100,000 shots.
+
+The intervals cover Monte Carlo and impact-point uncertainty under these burst templates and this circuit
+noise. They say nothing about how well the templates describe real hardware.
+
+## A decaying burst with cached entries
+
+After a detected impact, the burst is known except for how far it has decayed, which changes every shot.
+`cache.py` follows four impact sites from impact to three decay times later (the long template, 517 us
+decay) and decodes each shot with exact weights, or with the nearest entry of a grid in burst age. It then
+compares what one entry costs on each backend.
+
+| d | shots, impact to 3 decay times | burst-blind | exact weights every shot | grid 1/4 shot | grid 1 shot | grid 4 shots | grid 16 shots |
+|---|---|---|---|---|---|---|---|
+| 7 | 54400 | 166 | 95 | 95 | 95 | 93 | 97 |
+| 9 | 42400 | 39 | 21 | 21 | 21 | 21 | 22 |
+| 11 | 34400 | 6 | 2 | 2 | 2 | 2 | 2 |
+
+Failures (PyMatching decoding; Fusion Blossom makes the same predictions). Even one entry per 16 shots
+changes nothing measurable at these noise levels, so a burst's whole decay fits in a handful of entries.
+
+| d | entry size: PyMatching matcher | entry size: Fusion Blossom weights | build one entry: PM / FB | one shot, new weights: PM / FB | one shot, cached entry: PM / FB |
+|---|---|---|---|---|---|
+| 7 | 1.7 MB | 22 kB | 5.6 / 1.1 ms | 3.5 / 1.7 ms | 0.10 / 0.45 ms |
+| 9 | 3.9 MB | 48 kB | 14.5 / 2.5 ms | 9.2 / 3.6 ms | 0.38 / 1.26 ms |
+| 11 | 7.3 MB | 88 kB | 39.5 / 5.1 ms | 24.1 / 7.8 ms | 1.22 / 2.93 ms |
+
+PyMatching's entry size is the growth in resident memory over 24 matchers after their first decode; Fusion
+Blossom's is the changed edges stored as two int32 arrays (index and weight). Time medians are on one shot
+per burst age, which near the impact is a heavy syndrome, hence the slower cached decodes at d = 11.
+
 ## Changes since the first run
 
 The first version of this page (commit 81c0041) built each burst's list of changed weights with a Python
@@ -129,4 +195,8 @@ Failure counts and predictions are the same as in the first run.
 The interface Micro Blossom would need is the one used here: a fixed graph, defects plus changed weights
 per shot. With the solve itself taking microseconds, the time per shot would come from computing the new
 weights (0.5 to 4 ms here, in NumPy) and loading them, so both would need to move closer to the hardware,
-for example a table of precomputed weights per candidate burst as decoder E already uses.
+for example a table of precomputed weights per candidate burst as decoder E already uses. The cache test above suggests
+such a table is small: a few entries per decay time, each a list of changed weights of tens of kilobytes at
+these distances. Decoder E's 108 impact-site candidates at d = 11 with five ages each would be about 48 MB as
+Fusion Blossom weight lists, against roughly 4 GB as PyMatching matchers (arithmetic from the entry sizes
+above, not measured).
