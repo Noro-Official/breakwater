@@ -55,9 +55,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 0.3041553200000635,
-    "fusion_solver": 0.06817809100016348,
-    "decoder_e": 0.08709623400000055
+    "burst_model": 0.2373748649999925,
+    "fusion_solver": 0.04346662300000048,
+    "decoder_e": 0.07055225499999551
    },
    "trigger": {
     "shots": 8000,
@@ -65,13 +65,13 @@
     "fail_pymatching": 149,
     "fail_fusion": 149,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.00237688350011922,
-    "median_pm_decode_per_shot_s": 6.556090000003678e-06,
-    "median_pm_python_loop_per_shot_s": 1.1712977500337729e-05,
-    "median_fb_weights_s": 0.0006878629999391705,
-    "median_fb_decode_per_shot_s": 0.00025022385000011125,
-    "median_new_burst_one_shot_pm_s": 0.0016746845000170651,
-    "median_new_burst_one_shot_fb_s": 0.0011901364999857833,
+    "median_pm_build_s": 0.0018054524999939758,
+    "median_pm_decode_per_shot_s": 5.037505999979431e-06,
+    "median_pm_python_loop_per_shot_s": 8.05657249991043e-06,
+    "median_fb_weights_s": 0.0005488105000068799,
+    "median_fb_decode_per_shot_s": 0.00016966517399998792,
+    "median_new_burst_one_shot_pm_s": 0.001408929499987721,
+    "median_new_burst_one_shot_fb_s": 0.0009340099999946005,
     "median_dynamic_edges": 969.0,
     "correction_weight_gap_max": 2.842170943040401e-14,
     "correction_weight_gap_over_rounding": 0,
@@ -83,9 +83,9 @@
     "fail_pymatching": 168,
     "fail_fusion": 167,
     "predictions_differ": 1,
-    "pm_per_shot_s": 2.0169836874970316e-05,
-    "fb_per_shot_s": 0.0002654475972499597,
-    "scores_per_shot_s": 1.3272915000470676e-06
+    "pm_per_shot_s": 1.5852244249991543e-05,
+    "fb_per_shot_s": 0.00018962799750000414,
+    "scores_per_shot_s": 8.513378750016898e-07
    },
    "quiet": {
     "shots": 4000,
@@ -121,9 +121,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 9.713700001157122e-05,
-    "fusion_solver": 0.004118119999930059,
-    "decoder_e": 0.07404923100011729
+    "burst_model": 0.00010569999997755986,
+    "fusion_solver": 0.0037093739999818354,
+    "decoder_e": 0.07071828599998753
    },
    "trigger": {
     "shots": 8000,
@@ -131,13 +131,13 @@
     "fail_pymatching": 117,
     "fail_fusion": 116,
     "predictions_differ": 1,
-    "median_pm_build_s": 0.002264130999947156,
-    "median_pm_decode_per_shot_s": 5.199431999926674e-06,
-    "median_pm_python_loop_per_shot_s": 1.0110362500199698e-05,
-    "median_fb_weights_s": 0.000619372999949519,
-    "median_fb_decode_per_shot_s": 0.00017072934100019666,
-    "median_new_burst_one_shot_pm_s": 0.0015761010000687747,
-    "median_new_burst_one_shot_fb_s": 0.0010109379999221346,
+    "median_pm_build_s": 0.0018093685000053483,
+    "median_pm_decode_per_shot_s": 4.010886999964214e-06,
+    "median_pm_python_loop_per_shot_s": 7.3997650000023894e-06,
+    "median_fb_weights_s": 0.0005370570000025054,
+    "median_fb_decode_per_shot_s": 0.00012478392099998814,
+    "median_new_burst_one_shot_pm_s": 0.0013875985000026958,
+    "median_new_burst_one_shot_fb_s": 0.0008579564999990907,
     "median_dynamic_edges": 609.0,
     "correction_weight_gap_max": 2.842170943040401e-14,
     "correction_weight_gap_over_rounding": 0,
@@ -149,9 +149,9 @@
     "fail_pymatching": 129,
     "fail_fusion": 129,
     "predictions_differ": 0,
-    "pm_per_shot_s": 2.2636990750015684e-05,
-    "fb_per_shot_s": 0.0001905755852500306,
-    "scores_per_shot_s": 1.3239018750255127e-06
+    "pm_per_shot_s": 1.7189875875008197e-05,
+    "fb_per_shot_s": 0.00011922782525001096,
+    "scores_per_shot_s": 1.0693843750004816e-06
    },
    "quiet": {
     "shots": 4000,
@@ -187,9 +187,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 0.9788239360000262,
-    "fusion_solver": 0.019130563999851802,
-    "decoder_e": 0.18840774799991777
+    "burst_model": 0.6964627050000161,
+    "fusion_solver": 0.008399094999987256,
+    "decoder_e": 0.161795853000001
    },
    "trigger": {
     "shots": 8000,
@@ -197,13 +197,13 @@
     "fail_pymatching": 28,
     "fail_fusion": 28,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.006738942999959363,
-    "median_pm_decode_per_shot_s": 1.5022927000018173e-05,
-    "median_pm_python_loop_per_shot_s": 2.1086890000105997e-05,
-    "median_fb_weights_s": 0.0016027959999291852,
-    "median_fb_decode_per_shot_s": 0.0008710397359998297,
-    "median_new_burst_one_shot_pm_s": 0.004498417999911908,
-    "median_new_burst_one_shot_fb_s": 0.0030049710001094354,
+    "median_pm_build_s": 0.0052846359999989545,
+    "median_pm_decode_per_shot_s": 1.1891352999981564e-05,
+    "median_pm_python_loop_per_shot_s": 1.5847729999975967e-05,
+    "median_fb_weights_s": 0.001036782500008826,
+    "median_fb_decode_per_shot_s": 0.0006810889429999918,
+    "median_new_burst_one_shot_pm_s": 0.004200087999990387,
+    "median_new_burst_one_shot_fb_s": 0.0022357139999940046,
     "median_dynamic_edges": 2778.0,
     "correction_weight_gap_max": 0.00036483245671092845,
     "correction_weight_gap_over_rounding": 0,
@@ -215,9 +215,9 @@
     "fail_pymatching": 30,
     "fail_fusion": 30,
     "predictions_differ": 0,
-    "pm_per_shot_s": 5.389066075005644e-05,
-    "fb_per_shot_s": 0.0008796333668749696,
-    "scores_per_shot_s": 3.0949536249806896e-06
+    "pm_per_shot_s": 4.7100896125005675e-05,
+    "fb_per_shot_s": 0.0007094870764999897,
+    "scores_per_shot_s": 2.6554808750027804e-06
    },
    "quiet": {
     "shots": 4000,
@@ -253,9 +253,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 0.00019076400008088967,
-    "fusion_solver": 0.012968290000117122,
-    "decoder_e": 0.28134847000001173
+    "burst_model": 0.00018563600002607927,
+    "fusion_solver": 0.009479586999987077,
+    "decoder_e": 0.262955661999996
    },
    "trigger": {
     "shots": 8000,
@@ -263,13 +263,13 @@
     "fail_pymatching": 17,
     "fail_fusion": 17,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.006364501500002007,
-    "median_pm_decode_per_shot_s": 1.0879755999894768e-05,
-    "median_pm_python_loop_per_shot_s": 1.733126249973793e-05,
-    "median_fb_weights_s": 0.001417798000034054,
-    "median_fb_decode_per_shot_s": 0.0005481754960001126,
-    "median_new_burst_one_shot_pm_s": 0.004252419999943413,
-    "median_new_burst_one_shot_fb_s": 0.0024646130000292032,
+    "median_pm_build_s": 0.005331199499991612,
+    "median_pm_decode_per_shot_s": 8.923219999985578e-06,
+    "median_pm_python_loop_per_shot_s": 1.2998662500010028e-05,
+    "median_fb_weights_s": 0.00101013599999078,
+    "median_fb_decode_per_shot_s": 0.00045888211700003014,
+    "median_new_burst_one_shot_pm_s": 0.004301946500007148,
+    "median_new_burst_one_shot_fb_s": 0.0018278619999989587,
     "median_dynamic_edges": 2045.0,
     "correction_weight_gap_max": 5.684341886080802e-14,
     "correction_weight_gap_over_rounding": 0,
@@ -281,9 +281,9 @@
     "fail_pymatching": 18,
     "fail_fusion": 18,
     "predictions_differ": 0,
-    "pm_per_shot_s": 8.201337787505736e-05,
-    "fb_per_shot_s": 0.0005179013999999995,
-    "scores_per_shot_s": 4.990952625007594e-06
+    "pm_per_shot_s": 7.607058574998504e-05,
+    "fb_per_shot_s": 0.00041651707337500457,
+    "scores_per_shot_s": 4.629924000006724e-06
    },
    "quiet": {
     "shots": 4000,
@@ -319,9 +319,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 2.3036287759998686,
-    "fusion_solver": 0.07913736999989851,
-    "decoder_e": 0.44651759600014884
+    "burst_model": 1.693179014000009,
+    "fusion_solver": 0.020206233999999768,
+    "decoder_e": 0.33561517600000457
    },
    "trigger": {
     "shots": 8000,
@@ -329,13 +329,13 @@
     "fail_pymatching": 3,
     "fail_fusion": 3,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.015571778000094127,
-    "median_pm_decode_per_shot_s": 3.190885899994101e-05,
-    "median_pm_python_loop_per_shot_s": 4.0928044999759546e-05,
-    "median_fb_weights_s": 0.0035215145001075143,
-    "median_fb_decode_per_shot_s": 0.0025572885970000245,
-    "median_new_burst_one_shot_pm_s": 0.010175040499916577,
-    "median_new_burst_one_shot_fb_s": 0.006600117499829139,
+    "median_pm_build_s": 0.012998189000001048,
+    "median_pm_decode_per_shot_s": 2.5230540000023894e-05,
+    "median_pm_python_loop_per_shot_s": 3.264717750006696e-05,
+    "median_fb_weights_s": 0.00196073850000289,
+    "median_fb_decode_per_shot_s": 0.002036324433999994,
+    "median_new_burst_one_shot_pm_s": 0.009839659999997252,
+    "median_new_burst_one_shot_fb_s": 0.004790696000000594,
     "median_dynamic_edges": 6047.0,
     "correction_weight_gap_max": 0.0006118503039260759,
     "correction_weight_gap_over_rounding": 0,
@@ -347,9 +347,9 @@
     "fail_pymatching": 6,
     "fail_fusion": 6,
     "predictions_differ": 0,
-    "pm_per_shot_s": 0.00013346558237489604,
-    "fb_per_shot_s": 0.0025760082023749647,
-    "scores_per_shot_s": 6.483316625093494e-06
+    "pm_per_shot_s": 0.00011464572250000061,
+    "fb_per_shot_s": 0.002086087474624993,
+    "scores_per_shot_s": 6.1012723749982456e-06
    },
    "quiet": {
     "shots": 4000,
@@ -385,9 +385,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 0.0003006090000781114,
-    "fusion_solver": 0.028597982000064803,
-    "decoder_e": 0.8026585309999064
+    "burst_model": 0.0002111450000086279,
+    "fusion_solver": 0.02082625299999563,
+    "decoder_e": 0.5810013580000373
    },
    "trigger": {
     "shots": 8000,
@@ -395,13 +395,13 @@
     "fail_pymatching": 1,
     "fail_fusion": 1,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.016075627999953213,
-    "median_pm_decode_per_shot_s": 2.0754898000177492e-05,
-    "median_pm_python_loop_per_shot_s": 2.9376252499559996e-05,
-    "median_fb_weights_s": 0.003300231000025633,
-    "median_fb_decode_per_shot_s": 0.001277635724999982,
-    "median_new_burst_one_shot_pm_s": 0.01057645000003049,
-    "median_new_burst_one_shot_fb_s": 0.005035718000044653,
+    "median_pm_build_s": 0.01329225700000336,
+    "median_pm_decode_per_shot_s": 1.6379354999969566e-05,
+    "median_pm_python_loop_per_shot_s": 2.2864777500046783e-05,
+    "median_fb_weights_s": 0.002007759999983705,
+    "median_fb_decode_per_shot_s": 0.0010727914339999814,
+    "median_new_burst_one_shot_pm_s": 0.010484913999988521,
+    "median_new_burst_one_shot_fb_s": 0.0036897819999950343,
     "median_dynamic_edges": 4018.0,
     "correction_weight_gap_max": 8.526512829121202e-14,
     "correction_weight_gap_over_rounding": 0,
@@ -413,9 +413,9 @@
     "fail_pymatching": 2,
     "fail_fusion": 2,
     "predictions_differ": 0,
-    "pm_per_shot_s": 0.0002588229989999604,
-    "fb_per_shot_s": 0.0011767974593749956,
-    "scores_per_shot_s": 1.2775317500057782e-05
+    "pm_per_shot_s": 0.00020916103537499,
+    "fb_per_shot_s": 0.0008453475690000048,
+    "scores_per_shot_s": 8.97516187499292e-06
    },
    "quiet": {
     "shots": 4000,
@@ -451,9 +451,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 4.390636200000017,
-    "fusion_solver": 0.05482067899993126,
-    "decoder_e": 0.9278194329999678
+    "burst_model": 3.009276706000037,
+    "fusion_solver": 0.034821727999997165,
+    "decoder_e": 0.8232131280000203
    },
    "trigger": {
     "shots": 8000,
@@ -461,13 +461,13 @@
     "fail_pymatching": 2,
     "fail_fusion": 2,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.031090532000007443,
-    "median_pm_decode_per_shot_s": 4.6532337999906304e-05,
-    "median_pm_python_loop_per_shot_s": 6.0752169999886974e-05,
-    "median_fb_weights_s": 0.0064546390000259635,
-    "median_fb_decode_per_shot_s": 0.00439178850899998,
-    "median_new_burst_one_shot_pm_s": 0.021330734999992274,
-    "median_new_burst_one_shot_fb_s": 0.012593995999964136,
+    "median_pm_build_s": 0.024188342499968485,
+    "median_pm_decode_per_shot_s": 3.41091309999797e-05,
+    "median_pm_python_loop_per_shot_s": 4.5904472499955773e-05,
+    "median_fb_weights_s": 0.0031939150000255268,
+    "median_fb_decode_per_shot_s": 0.0033556385189999673,
+    "median_new_burst_one_shot_pm_s": 0.015634465499999806,
+    "median_new_burst_one_shot_fb_s": 0.008374496500010764,
     "median_dynamic_edges": 11208.0,
     "correction_weight_gap_max": 0.002550779834223249,
     "correction_weight_gap_over_rounding": 0,
@@ -479,9 +479,9 @@
     "fail_pymatching": 2,
     "fail_fusion": 2,
     "predictions_differ": 0,
-    "pm_per_shot_s": 0.00027327896875004856,
-    "fb_per_shot_s": 0.004769489014625009,
-    "scores_per_shot_s": 1.302945074999684e-05
+    "pm_per_shot_s": 0.00022058151799999592,
+    "fb_per_shot_s": 0.0035503287668749908,
+    "scores_per_shot_s": 9.985563499981253e-06
    },
    "quiet": {
     "shots": 4000,
@@ -517,9 +517,9 @@
    "bursts": 16,
    "shots_per_burst": 500,
    "setup_s": {
-    "burst_model": 0.00039371599996229634,
-    "fusion_solver": 0.05130412299990894,
-    "decoder_e": 1.9313508430000184
+    "burst_model": 0.0003266339999754564,
+    "fusion_solver": 0.038818805999994765,
+    "decoder_e": 1.658708673000035
    },
    "trigger": {
     "shots": 8000,
@@ -527,13 +527,13 @@
     "fail_pymatching": 0,
     "fail_fusion": 0,
     "predictions_differ": 0,
-    "median_pm_build_s": 0.03512585600003604,
-    "median_pm_decode_per_shot_s": 3.448569800002588e-05,
-    "median_pm_python_loop_per_shot_s": 4.868725749929581e-05,
-    "median_fb_weights_s": 0.006529621000026964,
-    "median_fb_decode_per_shot_s": 0.002971697904000166,
-    "median_new_burst_one_shot_pm_s": 0.021902130500166095,
-    "median_new_burst_one_shot_fb_s": 0.010616025499984971,
+    "median_pm_build_s": 0.033570716499980335,
+    "median_pm_decode_per_shot_s": 2.9775344999961818e-05,
+    "median_pm_python_loop_per_shot_s": 4.27540924999903e-05,
+    "median_fb_weights_s": 0.004061441999994031,
+    "median_fb_decode_per_shot_s": 0.002586833031000026,
+    "median_new_burst_one_shot_pm_s": 0.02358678400000258,
+    "median_new_burst_one_shot_fb_s": 0.008989345000003368,
     "median_dynamic_edges": 8597.5,
     "correction_weight_gap_max": 0.0015245179795044805,
     "correction_weight_gap_over_rounding": 0,
@@ -545,9 +545,9 @@
     "fail_pymatching": 0,
     "fail_fusion": 0,
     "predictions_differ": 0,
-    "pm_per_shot_s": 0.0007240194188750308,
-    "fb_per_shot_s": 0.0027286938183749216,
-    "scores_per_shot_s": 3.342177512504918e-05
+    "pm_per_shot_s": 0.0006389150597499977,
+    "fb_per_shot_s": 0.0018920737214999975,
+    "scores_per_shot_s": 2.1493283874995937e-05
    },
    "quiet": {
     "shots": 4000,

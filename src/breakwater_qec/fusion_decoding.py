@@ -80,6 +80,10 @@ class FusionBurstMatching:
         self.pairs = list(pair_of)
         self.n_pairs = len(self.pairs)
         self.col_pair = col_pair
+        self._one_per_pair = self.n_pairs == n_col  # no parallel edges: pair weights are column weights
+        if self._one_per_pair:
+            self._col_of_pair = np.empty(n_col, np.int64)
+            self._col_of_pair[col_pair] = np.arange(n_col)
         # columns sorted by pair, so per-pair minima are one reduceat
         self._order = np.argsort(col_pair, kind="stable")
         self._starts = np.flatnonzero(np.r_[True, np.diff(col_pair[self._order]) != 0])
@@ -106,6 +110,9 @@ class FusionBurstMatching:
 
     def _pair_weights(self, p_edges: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         w = np.log((1 - p_edges) / p_edges)
+        if self._one_per_pair:
+            pw = w[self._col_of_pair]
+            return 2 * np.rint(np.maximum(pw, 0.0) * self.resolution / 2).astype(np.int64), self._col_of_pair
         ws = w[self._order]
         pair_min = np.minimum.reduceat(ws, self._starts)
         # first column of each pair attaining the minimum
@@ -123,8 +130,8 @@ class FusionBurstMatching:
         if burst is None:
             return self._quiet
         iw, chosen = self._pair_weights(self.model.edge_probabilities(burst))
-        changed = np.flatnonzero(iw != self.quiet_w)
-        return Weights([(int(i), int(iw[i])) for i in changed], chosen)
+        idx = np.flatnonzero(iw != self.quiet_w)
+        return Weights(list(zip(idx.tolist(), iw[idx].tolist())), chosen)
 
     def float_weights(self, burst: Burst | None) -> np.ndarray:
         """log((1 - p) / p) of every edge column, before rounding (for checking matchings)."""
