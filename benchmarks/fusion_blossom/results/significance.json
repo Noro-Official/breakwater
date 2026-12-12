@@ -1,27 +1,39 @@
 {
  "meta": {
-  "distances": [
-   5,
-   7,
-   9,
-   11
-  ],
-  "templates": [
-   "willow_fit_p0.05",
-   "short_local"
-  ],
-  "bursts": 16,
-  "shots": 500,
-  "ext_distances": [
-   7,
-   9,
-   11
-  ],
-  "ext_bursts": 64,
-  "ext_shots": 2000,
-  "seed": 7,
-  "n_boot": 4000,
-  "out": "significance.json"
+  "versions": {
+   "breakwater-qec": "0.13.0",
+   "fusion-blossom": "0.2.13",
+   "pymatching": "2.4.0",
+   "stim": "1.16.0",
+   "numpy": "2.5.5"
+  },
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "args": {
+   "distances": [
+    5,
+    7,
+    9,
+    11
+   ],
+   "templates": [
+    "willow_fit_p0.05",
+    "short_local"
+   ],
+   "bursts": 16,
+   "shots": 500,
+   "ext_distances": [
+    7,
+    9,
+    11
+   ],
+   "ext_bursts": 64,
+   "ext_shots": 2000,
+   "seed": 7,
+   "n_boot": 4000,
+   "out": "significance.json"
+  }
  },
  "base": [
   {

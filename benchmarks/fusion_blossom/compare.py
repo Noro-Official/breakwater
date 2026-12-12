@@ -1,6 +1,6 @@
 """Burst-aware decoding on Fusion Blossom against burst-aware PyMatching, on the same burst shots.
 
-    python benchmarks/fusion_blossom/compare.py --out results.json
+    python benchmarks/fusion_blossom/compare.py      # writes results/compare.json
 
 Needs: pip install "breakwater-qec[open]" fusion-blossom
 
@@ -25,54 +25,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import platform
 import time
-from dataclasses import asdict, replace
-from importlib.metadata import version
+from dataclasses import asdict
 
 import numpy as np
-import stim
+from common import RESULTS, TEMPLATES, circuit_for, provenance, random_bursts, template_for, write
 
 import breakwater_qec as bw
 from breakwater_qec.burst_decode import BurstAwareDecoder
 from breakwater_qec.fusion_decoding import FusionBurstAware, FusionBurstMatching
-from breakwater_qec.stim_burst import Burst, add_burst
-
-TEMPLATES = {
-    # example 08's burst: the Willow archive fit (517 us decay, ~35 qubits) at a 1.1 us cycle, 5% depolarising
-    "willow_fit_p0.05": dict(preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6),
-    # a short, local burst that starts and fades inside the shot
-    "short_local": Burst(x=0, y=0, onset=0, length=3.0, tau=8.0, p_depol=0.1),
-}
-
-
-def circuit_for(d: int) -> stim.Circuit:
-    return stim.Circuit.generated(
-        "surface_code:rotated_memory_x",
-        distance=d,
-        rounds=3 * d,
-        after_clifford_depolarization=1e-3,
-        before_measure_flip_probability=1e-3,
-    )
-
-
-def template_for(circuit, spec) -> Burst:
-    return spec if isinstance(spec, Burst) else bw.preset_burst(circuit, **spec)
-
-
-def random_bursts(circuit, template: Burst, n: int, rng) -> list[Burst]:
-    xy = np.array([c[:2] for c in circuit.get_final_qubit_coordinates().values()], float)
-    lo, hi = xy.min(0), xy.max(0)
-    rounds = int(max(c[-1] for c in circuit.get_detector_coordinates().values())) + 1
-    out = []
-    for _ in range(n):
-        x, y = rng.uniform(lo, hi)
-        # long bursts: anywhere from well before the shot to its middle; short ones: inside the shot
-        onset = (
-            rng.uniform(-template.tau, rounds / 2) if template.tau > rounds else rng.uniform(0, rounds / 2)
-        )
-        out.append(replace(template, x=float(x), y=float(y), onset=float(onset)))
-    return out
+from breakwater_qec.stim_burst import add_burst
 
 
 def fails(pred, obs) -> int:
@@ -258,7 +220,7 @@ def main():
     ap.add_argument("--shots", type=int, default=500)
     ap.add_argument("--quiet-shots", type=int, default=4000)
     ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--out", default="fusion_vs_pymatching.json")
+    ap.add_argument("--out", default=str(RESULTS / "compare.json"))
     a = ap.parse_args()
     rows = []
     for d in a.distances:
@@ -266,15 +228,7 @@ def main():
             r = run(d, name, TEMPLATES[name], a.bursts, a.shots, a.quiet_shots, a.seed + d)
             rows.append(r)
             print(json.dumps({k: r[k] for k in ("distance", "template", "trigger", "no_trigger")}, indent=1))
-    meta = dict(
-        versions={p: version(p) for p in ("breakwater-qec", "fusion-blossom", "pymatching", "stim", "numpy")},
-        python=platform.python_version(),
-        machine=platform.machine(),
-        processor=platform.processor(),
-        args=vars(a),
-    )
-    with open(a.out, "w") as f:
-        json.dump(dict(meta=meta, results=rows), f, indent=1, default=sorted)
+    write(a.out, dict(meta=provenance(a), results=rows))
 
 
 if __name__ == "__main__":

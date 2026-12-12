@@ -58,8 +58,8 @@ jobs:
           else
             echo "no results branch: the dur5 protocol-analysis regression test will skip"
           fi
-      - name: Open-model dependencies (Stim, PyMatching; ldpc for the BP+OSD decoder, sinter pinned to a wheel)
-        run: pip install -q stim==1.16.0 pymatching==2.4.0 sinter==1.15.0 ldpc==2.4.1 tqdm
+      - name: Open-model dependencies (Stim, PyMatching; ldpc for the BP+OSD decoder, sinter pinned to a wheel; Fusion Blossom for the dynamic-weight backend)
+        run: pip install -q stim==1.16.0 pymatching==2.4.0 sinter==1.15.0 ldpc==2.4.1 tqdm fusion-blossom==0.2.13
       - name: Type check
         run: pip install -q mypy && mypy src/breakwater_qec --ignore-missing-imports
       - name: Nothing private in tracked files

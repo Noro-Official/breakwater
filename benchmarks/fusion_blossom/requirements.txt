@@ -1,0 +1,7 @@
+# Exact versions the published results in results/ were produced with (Python 3.13, x86-64 Linux).
+# Install breakwater itself from this checkout first: pip install -e ".[fusion]"
+fusion-blossom==0.2.13
+pymatching==2.4.0
+stim==1.16.0
+numpy==2.5.5
+scipy==1.18.1

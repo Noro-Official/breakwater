@@ -1,21 +1,33 @@
 {
  "meta": {
-  "distances": [
-   7,
-   9,
-   11
-  ],
-  "sites": 4,
-  "shots": 200,
-  "decays": 3.0,
-  "steps": [
-   0.25,
-   1.0,
-   4.0,
-   16.0
-  ],
-  "seed": 11,
-  "out": "cache.json"
+  "versions": {
+   "breakwater-qec": "0.13.0",
+   "fusion-blossom": "0.2.13",
+   "pymatching": "2.4.0",
+   "stim": "1.16.0",
+   "numpy": "2.5.5"
+  },
+  "python": "3.13.18",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "args": {
+   "distances": [
+    7,
+    9,
+    11
+   ],
+   "sites": 4,
+   "shots": 200,
+   "decays": 3.0,
+   "steps": [
+    0.25,
+    1.0,
+    4.0,
+    16.0
+   ],
+   "seed": 11,
+   "out": "cache.json"
+  }
  },
  "results": [
   {

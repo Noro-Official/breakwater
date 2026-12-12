@@ -3,14 +3,8 @@
 Yue Wu (Yale) pointed out that Fusion Blossom takes new edge weights with each syndrome
 (`SyndromePattern(dynamic_weights=...)`). `breakwater_qec.fusion_decoding` uses that for burst-aware
 decoding: one solver per circuit, and each shot carries the weights of the edges the burst changed. This page
-compares it with Breakwater's burst-aware PyMatching on the same shots.
-
-    pip install -e ".[fusion]"
-    python benchmarks/fusion_blossom/compare.py --out results.json
-    python benchmarks/fusion_blossom/significance.py --out significance.json
-    python benchmarks/fusion_blossom/significance.py --distances --ext-distances 11 --ext-bursts 256 \
-        --ext-shots 4000 --seed 8 --out significance_d11.json
-    python benchmarks/fusion_blossom/cache.py --out cache.json
+compares it with Breakwater's burst-aware PyMatching on the same shots. How to rerun everything is under
+[Reproduce](#reproduce).
 
 ## Short version
 
@@ -42,7 +36,7 @@ Stim rotated surface-code memory (X basis), 3d rounds, 0.1% circuit noise. Two b
 which lasts far longer than a shot, and a short local burst (3 coordinate units, 8-round decay, 10%) that
 starts and fades inside the shot. 16 bursts per setting at random impact points and onsets, 500 shots each;
 4,000 burst-free shots for decoder E. Single thread, fusion-blossom 0.2.13, PyMatching 2.4.0, Stim 1.16.0,
-Python 3.13, x86-64 cloud container (wall clock, so expect some noise). Raw numbers: `results.json`.
+Python 3.13, x86-64 cloud container (wall clock, so expect some noise). Raw numbers: `results/compare.json`.
 
 ## Results
 
@@ -200,3 +194,28 @@ such a table is small: a few entries per decay time, each a list of changed weig
 these distances. Decoder E's 108 impact-site candidates at d = 11 with five ages each would be about 48 MB as
 Fusion Blossom weight lists, against roughly 4 GB as PyMatching matchers (arithmetic from the entry sizes
 above, not measured).
+
+## Reproduce
+
+From the repository root, on Python 3.11 or later:
+
+```
+pip install -e ".[fusion]"
+pip install -r benchmarks/fusion_blossom/requirements.txt   # the exact versions behind results/
+python benchmarks/fusion_blossom/compare.py                 # results/compare.json, about 10 min
+python benchmarks/fusion_blossom/significance.py            # results/significance.json, about 3 min
+python benchmarks/fusion_blossom/significance.py --distances --ext-distances 11 --ext-bursts 256 \
+    --ext-shots 4000 --seed 8 --out benchmarks/fusion_blossom/results/significance_d11.json
+python benchmarks/fusion_blossom/cache.py                   # results/cache.json, about 3 min
+```
+
+Failure counts are seeded and reproduce exactly with the pinned versions. Timings are wall clock on one
+core and will differ by machine. `results/SHA256SUMS` lists the checksums of the published result files.
+
+| File | What it is |
+|---|---|
+| `compare.py` | accuracy and timing of both backends on the same burst shots |
+| `significance.py` | PACER's event-paired bootstrap intervals, plus larger burst-blind vs burst-aware samples |
+| `cache.py` | precomputed weight entries for a burst decaying over many shots |
+| `common.py` | circuits, burst templates, burst sampling and result writing shared by the three |
+| `results/` | the published outputs, each with package versions and arguments in its `meta` |

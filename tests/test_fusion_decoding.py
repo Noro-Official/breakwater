@@ -116,3 +116,19 @@ def test_rebuild_decoder_rejected():
 def test_registered_as_deployable():
     spec = decoder("E_fusion")
     assert spec.information is InformationSet.ESTIMATED_EVENT and spec.deployable
+
+
+def test_single_edge_fast_path_matches_general_merge():
+    # surface-code graphs have one edge per detector pair, so weights skip the parallel-edge merge; the
+    # result must be what the general merge gives
+    circuit = _surface()
+    model = bw.drop_in.burst_model(circuit)
+    fast = FusionBurstMatching(model)
+    assert fast._one_per_pair
+    general = FusionBurstMatching(model)
+    general._one_per_pair = False
+    burst = Burst(x=2, y=2, onset=1, length=2.0, tau=6.0, p_depol=0.1)
+    a, b = fast.weights(burst), general.weights(burst)
+    assert len(a.dynamic) > 0
+    assert a.dynamic == b.dynamic
+    assert np.array_equal(a.chosen, b.chosen)

@@ -241,6 +241,31 @@ The d = 5 decoder with 125 candidates now builds in 1.0 s instead of 22.9 s, wit
 recorded shots around each burst it finds with D0 and E, and scores both against the recorded logical
 outcomes.
 
+### Fusion Blossom backend (`fusion_decoding`)
+
+PyMatching fixes a graph's weights when a matcher is built, so every reweighting above ends in a new
+matcher. Fusion Blossom takes edge weights with each syndrome, so `fusion_decoding` builds one solver per
+circuit and sends only the edges a burst changed with each shot. It needs `pip install -e ".[fusion]"`.
+
+```python
+import breakwater_qec as bw
+from breakwater_qec.burst_decode import BurstAwareDecoder
+from breakwater_qec.fusion_decoding import FusionBurstAware, FusionBurstMatching
+
+model = bw.drop_in.burst_model(circuit)
+fb = FusionBurstMatching(model)
+predictions = fb.decode_batch(detection_events, burst)   # a known burst, as from a trigger
+
+decoder = BurstAwareDecoder(circuit, template, model=model)
+predictions = FusionBurstAware(decoder).decode_batch(detection_events)   # decoder E, no trigger
+```
+
+Both are exact minimum-weight matching on the same graph as the PyMatching path and give the same
+predictions. Fusion Blossom is faster only when every shot needs new weights (1.5 to 2.8 times at
+d = 5 to 11); when one set of weights serves many shots, PyMatching is far faster. The module is internal
+(see [API_STABILITY.md](API_STABILITY.md)) and may change. Full comparison, confidence intervals and a
+study of precomputed weight tables: `benchmarks/fusion_blossom/README.md`.
+
 ## Detecting bursts in real time (`StreamingBurstDetector`)
 
 The search also runs one round at a time. `push(round_bits)` updates a running window sum per

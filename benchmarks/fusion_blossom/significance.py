@@ -1,6 +1,6 @@
 """How sure are the accuracy results? PACER's event-paired bootstrap on the Fusion Blossom comparison.
 
-    python benchmarks/fusion_blossom/significance.py --out significance.json
+    python benchmarks/fusion_blossom/significance.py      # writes results/significance.json
 
 Each burst is one impact event. Shots are decoded by burst-blind PyMatching (D0), burst-aware PyMatching
 and burst-aware Fusion Blossom, and each event keeps a joint table of which decoders failed on which shots.
@@ -19,11 +19,10 @@ Two parts:
 from __future__ import annotations
 
 import argparse
-import json
 import time
 
 import numpy as np
-from compare import TEMPLATES, circuit_for, random_bursts, template_for
+from common import RESULTS, TEMPLATES, circuit_for, provenance, random_bursts, template_for, write
 
 import breakwater_qec as bw
 from breakwater_qec.bootstrap import StratifiedEventBootstrap, interval
@@ -125,9 +124,9 @@ def main():
     ap.add_argument("--ext-shots", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--n-boot", type=int, default=4000)
-    ap.add_argument("--out", default="significance.json")
+    ap.add_argument("--out", default=str(RESULTS / "significance.json"))
     a = ap.parse_args()
-    res = dict(meta=dict(vars(a), out="significance.json"), base=[], extended=[])
+    res = dict(meta=provenance(a), base=[], extended=[])
     for d in a.distances:
         for name in a.templates:
             t = time.perf_counter()
@@ -142,8 +141,7 @@ def main():
                 run(d, name, a.ext_bursts, a.ext_shots, a.seed + 1000 + d, False, a.n_boot)
             )
             print(f"extended d={d} {name}: {time.perf_counter() - t:.0f} s", flush=True)
-    with open(a.out, "w") as f:
-        json.dump(res, f, indent=1)
+    write(a.out, res)
 
 
 if __name__ == "__main__":

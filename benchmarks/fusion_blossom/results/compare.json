@@ -25,7 +25,7 @@
    "shots": 500,
    "quiet_shots": 4000,
    "seed": 7,
-   "out": "results.json"
+   "out": "compare.json"
   }
  },
  "results": [

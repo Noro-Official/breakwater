@@ -22,9 +22,9 @@ removal:
   (`plan`, `reproduce`, `rerun`, `assess`, `decoders`, `confirm`), and their options.
 
 Everything else is internal: the modules under `breakwater_qec` (`burst_fit`, `stim_burst`, `hal_rise`,
-`burst_reliability`, `power` and the rest) and any name starting with an underscore. Internal code is
-usable and documented, but it may change in any release. Code that needs to keep working should go
-through the task API.
+`burst_reliability`, `power`, `fusion_decoding` (experimental, new in 0.14) and the rest) and any name
+starting with an underscore. Internal code is usable and documented, but it may change in any release. Code
+that needs to keep working should go through the task API.
 
 ## Versions
 

@@ -1,6 +1,6 @@
 """A long burst decaying over many shots: weight tables for Fusion Blossom against matchers for PyMatching.
 
-    python benchmarks/fusion_blossom/cache.py --out cache.json
+    python benchmarks/fusion_blossom/cache.py      # writes results/cache.json
 
 After an impact that is detected (PACER's trigger case), the burst is known except for how far it has
 decayed, and that changes from shot to shot. Instead of computing new weights for every shot, both backends
@@ -20,12 +20,11 @@ For each distance, with the long template from compare.py (517 us decay at a 1.1
 from __future__ import annotations
 
 import argparse
-import json
 import time
 from dataclasses import replace
 
 import numpy as np
-from compare import TEMPLATES, circuit_for, random_bursts, template_for
+from common import RESULTS, TEMPLATES, circuit_for, provenance, random_bursts, template_for, write
 
 import breakwater_qec as bw
 from breakwater_qec.fusion_decoding import FusionBurstMatching
@@ -148,15 +147,14 @@ def main():
     ap.add_argument("--decays", type=float, default=3.0)
     ap.add_argument("--steps", type=float, nargs="+", default=[0.25, 1.0, 4.0, 16.0])
     ap.add_argument("--seed", type=int, default=11)
-    ap.add_argument("--out", default="cache.json")
+    ap.add_argument("--out", default=str(RESULTS / "cache.json"))
     a = ap.parse_args()
-    res = dict(meta=dict(vars(a), out="cache.json"), results=[])
+    res = dict(meta=provenance(a), results=[])
     for d in a.distances:
         x = time.perf_counter()
         res["results"].append(run(d, a.sites, a.shots, a.decays, a.steps, a.seed + d))
         print(f"d={d}: {time.perf_counter() - x:.0f} s", flush=True)
-    with open(a.out, "w") as f:
-        json.dump(res, f, indent=1)
+    write(a.out, res)
 
 
 if __name__ == "__main__":
