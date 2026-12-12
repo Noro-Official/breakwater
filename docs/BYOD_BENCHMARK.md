@@ -121,7 +121,8 @@ path `package.module:attr` to a factory called as `factory(H, priors)`, which
 returns an object whose `decode(syndrome)` gives an error vector (ldpc's own
 convention). A correction whose syndrome does not match is counted as an
 abstention, as the bundled baseline does. `--preview` or `--events N` decodes
-the same seeded event cohort the leaderboard uses. Each run writes one
+the same seeded event cohort the leaderboard uses, and `--checkpoint DIR` saves
+finished chunks so an interrupted run resumes. Each run writes one
 predictions NPZ per decoder and `timing.json` with per-record decode times
 by arm. Decoders are interleaved record by record in each worker, so they
 share machine load evenly.
