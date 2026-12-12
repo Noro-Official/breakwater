@@ -129,7 +129,8 @@ See [docs/HOLD.md](https://github.com/Noro-Official/breakwater/blob/main/docs/HO
   with `breakwater bench`. See [docs/BENCHMARK.md](https://github.com/Noro-Official/breakwater/blob/main/docs/BENCHMARK.md).
 - **Mitten burst replay v1 (bring your own decoder).** A fixed, detector-only simulation replay of persistent
   bursts on the Mitten [[300,60,14]] qLDPC code, with a seeded leaderboard of in-house baselines and the
-  `ldpc` package's BP+OSD-0 over all 16,128 public records. It is a simulation benchmark, not a hidden test
+  `ldpc` package's BP+OSD-0 and BP+LSD-0 over all 16,128 public records. Tuned quiet BP+OSD-0 (1000 BP
+  iterations) currently beats the in-house burst-aware decoders. It is a simulation benchmark, not a hidden test
   or a hardware result. See [docs/BYOD_BENCHMARK.md](https://github.com/Noro-Official/breakwater/blob/main/docs/BYOD_BENCHMARK.md).
 
 ## Documentation

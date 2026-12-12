@@ -12,6 +12,7 @@ MITTEN = Path(__file__).resolve().parents[1] / "benchmarks" / "byod" / "mitten_p
 
 def test_parse_spec():
     assert parse_spec("bposd") == {"builtin": "bposd", "max_iter": 8}
+    assert parse_spec("bplsd") == {"builtin": "bplsd", "max_iter": 32}
     assert parse_spec("bplsd,max_iter=1000,bits_per_step=2") == {
         "builtin": "bplsd",
         "max_iter": 1000,

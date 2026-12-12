@@ -40,13 +40,19 @@ unknown. Run it with the optional preview flag.
 
 | Descriptive rank | Decoder | Burst block failures | Nominal background failures |
 | ---: | --- | ---: | ---: |
-| 1 | In-house expanded adaptive | 2,070/10,752 (19.25%) | 3/5,376 (0.06%) |
-| 2 | In-house single-pulse adaptive | 2,330/10,752 (21.67%) | 1/5,376 (0.02%) |
-| 3 | In-house expanded population | 2,394/10,752 (22.27%) | 1/5,376 (0.02%) |
-| 4 | In-house quiet | 2,832/10,752 (26.34%) | 1/5,376 (0.02%) |
-| 5 | ldpc BP+OSD-0 | 3,911/10,752 (36.37%) | 3/5,376 (0.06%) |
+| 1 | ldpc BP+OSD-0, 1000 BP iterations (tuned, added Dec 2026) | 1,281/10,752 (11.91%) | 0/5,376 (0.00%) |
+| 2 | In-house expanded adaptive | 2,070/10,752 (19.25%) | 3/5,376 (0.06%) |
+| 3 | In-house single-pulse adaptive | 2,330/10,752 (21.67%) | 1/5,376 (0.02%) |
+| 4 | In-house expanded population | 2,394/10,752 (22.27%) | 1/5,376 (0.02%) |
+| 5 | ldpc BP+LSD-0, 32 BP iterations (fast default, added Dec 2026) | 2,515/10,752 (23.39%) | 0/5,376 (0.00%) |
+| 6 | In-house quiet | 2,832/10,752 (26.34%) | 1/5,376 (0.02%) |
+| 7 | ldpc BP+OSD-0, 8 BP iterations (bundled) | 3,911/10,752 (36.37%) | 3/5,376 (0.06%) |
 
-All 16,128 records were accepted by all five implementations. The scorer lists center-bootstrap intervals and simultaneous matched pair contrasts. These ranks order observed performance. Expanded adaptive minus In-house expanded population is −3.01 pp (simultaneous 95% interval −4.22 to −1.80); In-house single-pulse adaptive is −2.42 pp (simultaneous 95% interval −3.63 to −1.21); ldpc BP+OSD-0 is −17.12 pp (simultaneous 95% interval −18.33 to −15.91). The external comparator is the ldpc 2.2.8 library's plain minimum-sum BP+OSD-0 (maximum eight BP iterations), driven by the same nominal quiet Stim detector-error model and 600-detector matching-basis projection. It is not the full yarn telescoping decoder. These logical failure counts do not measure or certify the false-trigger rate.
+All 16,128 records were accepted by all seven implementations. The scorer lists center-bootstrap intervals and simultaneous matched pair contrasts. These ranks order observed performance.
+
+**Correction (Dec 2026).** Earlier versions of this page listed only the bundled ldpc BP+OSD-0 baseline, which stops BP after eight iterations, and reported that the in-house expanded adaptive decoder beat it by 17.12 pp. That comparison used an untuned baseline. With 1000 BP iterations and no other change, quiet BP+OSD-0 fails on 11.91% of bursts and beats every in-house decoder: it is 7.34 pp better than expanded adaptive (simultaneous 95% interval 6.07 to 8.60). Eight iterations sits where minimum-sum BP swings on this code; 16 to 32 iterations cost about the same time and fail far less often. The bundled eight-iteration row is kept so earlier results stay reproducible, but it should not be used as the external comparator.
+
+Other contrasts: expanded adaptive minus in-house expanded population is −3.01 pp (−4.28 to −1.75); expanded adaptive minus single-pulse adaptive is −2.42 pp (−3.68 to −1.15); expanded adaptive minus BP+LSD-0 at 32 iterations is −4.14 pp (−5.40 to −2.87). Intervals are simultaneous 95% over the seven-decoder comparison. The two tuned ldpc rows use the same nominal quiet Stim detector error model and 600-detector matching-basis projection as the bundled baseline, with ldpc 2.2.8 minimum-sum BP, and were run with `byod-decode`. Their predictions, timing and leaderboard output are in [results/mitten_ldpc_tuned](results/mitten_ldpc_tuned/README.md). LSD-0 and OSD-0 return the same correction at equal BP iterations on every record here, so the two differ in speed, not accuracy. None of these is the full yarn telescoping decoder. These logical failure counts do not measure or certify the false-trigger rate.
 
 **Identical input permissions.** The four in-house methods use the same
 posterior-ordered elimination engine, with a fixed quiet model or a
@@ -54,8 +60,9 @@ single/expanded burst prior. All layout arms share one fixed public
 newer-placement template catalogue. No decoder gets the per-shot layout,
 onset, burst profile, or logical label. As a result, this tests a common
 detector-only policy under layout uncertainty, **not** the matched-layout
-adapted HAL result. The two architectures also differ, so outperforming
-quiet BP+OSD does not alone isolate adaptation. Compare the in-house
+adapted HAL result. The two architectures also differ, and tuned
+quiet BP+OSD-0 beats all four in-house rows, so the burst prior has not been
+shown to beat a well-run quiet decoder. Compare the in-house
 rows to isolate the prior. This is synthetic and the seed and targets
 are public; do not market this as a hidden leaderboard or hardware validation.
 
@@ -100,13 +107,19 @@ citing the exact full-fixture or preview result.
 `byod-decode` runs decoder plug-ins on the replay with the same inputs as the
 bundled ldpc baseline (the quiet detector error model of the nominal circuit,
 projected onto the 600 matching-basis detectors) and times every decode call.
-Its `bposd` plug-in with default settings reproduces the bundled
+With no `--decoder` it runs BP+LSD-0 with 32 BP iterations, the fast
+default. Its `bposd` plug-in with default settings reproduces the bundled
 ldpc BP+OSD-0 counts. It needs `pip install "breakwater-qec[bposd]"`.
+
+LSD-0 is the default on the advice of Timo Hillmann (RWTH Aachen University),
+who suggested LSD-0 with few BP iterations for speed and with many for
+accuracy. On this replay LSD-0 matched OSD-0 on every record at equal BP
+iterations and was about three times faster at low iteration counts.
 
 ~~~sh
 breakwater bench byod-decode "$D" lsd-run --jobs 4 \
   --decoder bposd=bposd \
-  --decoder lsd0-fast=bplsd,max_iter=8 \
+  --decoder lsd0-fast=bplsd \
   --decoder lsd0-accurate=bplsd,max_iter=1000
 breakwater bench byod-leaderboard "$D" \
   --submission lsd0-fast=lsd-run/lsd0-fast.npz \
@@ -114,8 +127,9 @@ breakwater bench byod-leaderboard "$D" \
 ~~~
 
 Built-ins are `bposd` (ldpc `BpOsdDecoder`) and `bplsd` (ldpc `BpLsdDecoder`,
-LSD-0, one bit per growth step), both minimum-sum BP with 8 iterations unless
-options after commas say otherwise: `max_iter`, `osd_order` (or `lsd_order`),
+LSD-0, one bit per growth step), both minimum-sum BP, with 8 iterations for
+`bposd` (matching the bundled baseline) and 32 for `bplsd`, unless options
+after commas say otherwise: `max_iter`, `osd_order` (or `lsd_order`),
 `bits_per_step`, `ms_scaling_factor`, `schedule`. Your own decoder is an import
 path `package.module:attr` to a factory called as `factory(H, priors)`, which
 returns an object whose `decode(syndrome)` gives an error vector (ldpc's own

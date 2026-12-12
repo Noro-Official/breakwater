@@ -7,7 +7,8 @@ identical columns merged. It never sees labels, layout, profile, onset or event.
 Decoders are named by a spec string:
 
     "bposd"                      ldpc BpOsdDecoder, minimum-sum BP, 8 iterations, OSD-0 (the bundled baseline)
-    "bplsd"                      ldpc BpLsdDecoder, minimum-sum BP, 8 iterations, LSD-0, one bit per step
+    "bplsd"                      ldpc BpLsdDecoder, minimum-sum BP, 32 iterations, LSD-0, one bit per step
+                                 (the fast default)
     "bplsd,max_iter=1000"        options after commas: max_iter, osd_order / lsd_order, bits_per_step,
                                  ms_scaling_factor, schedule
     "package.module:attr"        your own factory, called as factory(H, priors) with H a scipy CSC check
@@ -17,6 +18,11 @@ Decoders are named by a spec string:
 
 A returned correction whose syndrome does not match the record is not scored as a failure or a success: the
 record is marked unaccepted (an abstention), as the bundled baseline does.
+
+LSD-0 is the default decoder, following advice from Timo Hillmann (RWTH Aachen University): use LSD-0 with
+few BP iterations for speed and with many for accuracy. On this replay LSD-0 and OSD-0 give the same
+correction at equal BP iterations, and LSD-0 is faster. 32 iterations is the fast setting because 8 or fewer
+make minimum-sum BP swing on this code; use max_iter=1000 for accuracy.
 
 Output per decoder is a predictions NPZ that `byod-score` and `byod-leaderboard --submission` read, plus one
 timing JSON with per-record decode times (decode() call only), split by arm.
@@ -40,6 +46,7 @@ PREVIEW_SEED = 20261208
 _CHUNK = 128
 _PARTS = ("pred", "accept", "seconds", "converged")
 _BUILTIN = ("bposd", "bplsd")
+_DEFAULT_ITER = {"bposd": 8, "bplsd": 32}
 _INT_OPTIONS = ("max_iter", "osd_order", "lsd_order", "bits_per_step")
 _FLOAT_OPTIONS = ("ms_scaling_factor",)
 _STR_OPTIONS = ("schedule",)
@@ -92,7 +99,7 @@ def parse_spec(spec: str) -> dict:
     """A decoder description from a spec string (see the module docstring)."""
     head, *opts = spec.split(",")
     if head in _BUILTIN:
-        out: dict = {"builtin": head, "max_iter": 8}
+        out: dict = {"builtin": head, "max_iter": _DEFAULT_ITER[head]}
         for opt in opts:
             k, sep, v = opt.partition("=")
             if not sep:
@@ -334,7 +341,7 @@ def _cli(args):
             raise ValueError("--decoder must be a unique NAME=SPEC")
         decoders[name] = spec
     if not decoders:
-        decoders = {"bposd": "bposd", "bplsd": "bplsd"}
+        decoders = {"lsd0": "bplsd"}
     args.out.mkdir(parents=True, exist_ok=True)
     targets = [args.out / f"{n}.npz" for n in decoders] + [args.out / "timing.json"]
     if any(p.exists() for p in targets):
@@ -363,7 +370,8 @@ def register(sub, action):
         action="append",
         default=[],
         metavar="NAME=SPEC",
-        help="e.g. lsd0=bplsd,max_iter=8 or mine=package.module:factory (default: bposd and bplsd)",
+        help="e.g. lsd0=bplsd,max_iter=1000 or mine=package.module:factory (default: lsd0=bplsd, LSD-0 with "
+        "32 BP iterations)",
     )
     cohort = p.add_mutually_exclusive_group()
     cohort.add_argument("--preview", action="store_true", help="the frozen eight-event cohort")

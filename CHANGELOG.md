@@ -13,6 +13,8 @@ All notable changes to Breakwater are recorded here. The format follows
   settings reproduce the bundled BP+OSD-0 counts) and `bplsd` (ldpc BP+LSD, LSD-0), with BP iterations and
   orders set from the command line, or your own decoder as `package.module:factory`. Outputs are predictions
   that `byod-score` and `byod-leaderboard --submission` read, and `timing.json`; `--checkpoint` resumes long runs.
+  LSD-0 with 32 BP iterations is the default decoder, on the advice of Timo Hillmann (RWTH Aachen
+  University) to use LSD-0 with few BP iterations for speed and many for accuracy.
 - `breakwater hold followup`: two pre-registered follow-ups to the hold-the-merge studies, each with its own
   protocol in `hold/protocols/` (registered by merging to main, checked like `hold confirm`) and the
   `hold-followup` workflow. `--study onset` (HOLD_ONSET_DOSE_MATCHED_01) re-runs study MB's 64 dose-matched
@@ -64,6 +66,11 @@ All notable changes to Breakwater are recorded here. The format follows
   kept observables is rejected without Stim's logical-error search (same circuits, 7x faster at d = 5).
 
 ### Fixed
+- docs/BYOD_BENCHMARK.md: the Mitten leaderboard's only external comparator was ldpc BP+OSD-0 stopped at
+  eight BP iterations, which is badly undertuned on this code, so the reported 17.12 pp lead of the
+  in-house expanded adaptive decoder overstated it. The table now adds BP+OSD-0 at 1000 iterations
+  (11.91% burst failures, 7.34 pp better than expanded adaptive) and BP+LSD-0 at 32 iterations, with their
+  predictions in `docs/results/mitten_ldpc_tuned/`.
 - `breakwater hold rerun` no longer requires the regenerated impact pool to match byte for byte, which depends
   on the machine; it checks the chosen impacts' median peak dose against the selection instead and reports the
   byte hash. `find_simulator`'s test no longer finds the CI checkout.
