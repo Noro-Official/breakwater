@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:breakwater:schemas:radiation-event-record-1",
+  "title": "Radiation Resilience Commons evidence record",
+  "type": "object",
+  "required": ["record_id", "provenance", "hardware", "workload", "event_catalogue", "detection", "uncertainty", "simulation_preset", "validation_status", "redistribution"],
+  "properties": {
+    "record_id": {"type": "string"},
+    "provenance": {
+      "type": "object",
+      "required": ["title", "citation", "dataset_uri", "access_date"],
+      "properties": {
+        "title": {"type": "string"},
+        "citation": {"type": "string"},
+        "paper_uri": {"type": "string", "format": "uri"},
+        "dataset_uri": {"type": "string", "format": "uri"},
+        "license": {"type": ["string", "null"]},
+        "access_date": {"type": "string", "format": "date"},
+        "analysis_version": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "hardware": {
+      "type": "object",
+      "required": ["processor", "architecture"],
+      "properties": {
+        "processor": {"type": "string"},
+        "architecture": {"type": "string"},
+        "qubit_count": {"type": ["integer", "null"], "minimum": 1},
+        "materials": {"type": ["string", "null"]},
+        "coordinates_available": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "workload": {
+      "type": "object",
+      "required": ["code_family", "basis", "exposure_cycles"],
+      "properties": {
+        "code_family": {"type": "string"},
+        "distance": {"type": ["integer", "null"]},
+        "basis": {"type": ["string", "null"]},
+        "cycles_per_shot": {"type": ["integer", "null"]},
+        "shots": {"type": ["integer", "null"]},
+        "exposure_cycles": {"type": ["number", "null"], "minimum": 0},
+        "cycle_time_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "event_catalogue": {
+      "type": "object",
+      "required": ["event_count", "classification", "events"],
+      "properties": {
+        "event_count": {"type": ["integer", "null"], "minimum": 0},
+        "classification": {"type": "string", "enum": ["measured", "inferred", "assumed", "mixed"]},
+        "events": {"type": "array", "items": {"type": "object"}},
+        "detection_threshold": {"type": ["string", "number", "null"]},
+        "notes": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "detection": {
+      "type": "object",
+      "required": ["method", "temporal_ordering"],
+      "properties": {
+        "method": {"type": "string"},
+        "temporal_ordering": {"type": "string", "enum": ["confirmed", "assumed", "unavailable"]},
+        "sensitivity": {"type": ["string", "null"]},
+        "false_alarm_control": {"type": ["string", "null"]}
+      },
+      "additionalProperties": true
+    },
+    "recovery": {"type": ["object", "null"]},
+    "spatial_footprint": {"type": ["object", "null"]},
+    "uncertainty": {"type": "object", "required": ["description"], "properties": {"description": {"type": "string"}, "intervals": {"type": ["array", "null"]}}, "additionalProperties": true},
+    "simulation_preset": {"type": ["object", "null"]},
+    "validation_status": {"type": "string", "enum": ["raw_data_reproduced", "paper_summary_only", "independently_reproduced", "author_reviewed", "not_validated"]},
+    "redistribution": {"type": "object", "required": ["raw_data", "derived_artifacts"], "properties": {"raw_data": {"type": "string"}, "derived_artifacts": {"type": "string"}, "notes": {"type": "string"}}, "additionalProperties": true}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,77 @@
+{
+  "record_id": "google_willow_105q_d7_x_q6_7_r250_sample_2026",
+  "provenance": {
+    "title": "Willow 105-qubit surface-code d3/d5/d7 dataset; one d7 X-basis run",
+    "citation": "Google Quantum AI, surface-code data in Zenodo record 13273331; event-scan method compared with Baral and Khatri, arXiv:2612.09243 (2026)",
+    "paper_uri": "https://arxiv.org/abs/2612.09243",
+    "dataset_uri": "https://zenodo.org/records/13273331",
+    "license": "CC BY 4.0",
+    "access_date": "2026-12-13",
+    "analysis_version": "local 1-run count scan; remote ZIP member SHA256 1d2b54cac0125a221e94cd00239705b43ebb91da7c954ee81705b86eb5d678b2"
+  },
+  "hardware": {
+    "processor": "Google Willow",
+    "architecture": "105-qubit superconducting processor; rotated surface-code patch",
+    "qubit_count": 105,
+    "materials": null,
+    "coordinates_available": true
+  },
+  "workload": {
+    "code_family": "surface code",
+    "distance": 7,
+    "basis": "X",
+    "cycles_per_shot": 250,
+    "shots": 50000,
+    "exposure_cycles": 12500000,
+    "cycle_time_seconds": null,
+    "patch_id": "d7_at_q6_7",
+    "detectors_per_shot": 12000
+  },
+  "event_catalogue": {
+    "event_count": 2,
+    "classification": "inferred",
+    "detection_threshold": "100-shot rolling detector-count mean; robust z > 5; merge candidates separated by fewer than 2000 shots",
+    "events": [
+      {
+        "run_id": "d7_at_q6_7/X/r250",
+        "shot_start": 29127,
+        "shot_end_exclusive": 29330,
+        "peak_shot": 29263,
+        "peak_robust_z": 5.857676730180357,
+        "above_threshold_windows": 98,
+        "classification": "count anomaly; mechanism undetermined"
+      },
+      {
+        "run_id": "d7_at_q6_7/X/r250",
+        "shot_start": 37309,
+        "shot_end_exclusive": 41138,
+        "peak_shot": 37957,
+        "peak_robust_z": 10.36218689015949,
+        "above_threshold_windows": 680,
+        "classification": "count anomaly; mechanism undetermined"
+      }
+    ],
+    "notes": "This one-run scan found two candidate count anomalies, one above z = 8. A shuffled-order control found none. Candidates are not independently classified as radiation impacts and do not reproduce the paper's spatial/fault classifier."
+  },
+  "detection": {
+    "method": "per-shot detector-event count; 100-shot rolling mean; median/MAD robust score; 2000-shot merge gap",
+    "temporal_ordering": "assumed",
+    "sensitivity": "Single d7 X-basis 250-cycle run only; no injected-event detection-efficiency estimate",
+    "false_alarm_control": "One deterministic within-run shuffle produced zero candidates; this is a diagnostic, not a calibrated false-alarm probability",
+    "lag1_correlation": 0.23679051684657312,
+    "lag1_fisher_z": 53.970629147475954
+  },
+  "recovery": null,
+  "spatial_footprint": null,
+  "uncertainty": {
+    "description": "Two candidate windows from one run; threshold and shot order assumptions have not been sensitivity-tested. Candidate-level uncertainty and physical mechanism are unestimated.",
+    "intervals": null
+  },
+  "simulation_preset": null,
+  "validation_status": "raw_data_reproduced",
+  "redistribution": {
+    "raw_data": "The specific public b8 member was streamed and read from the CC BY 4.0 Zenodo ZIP; no raw records or full archive are included in this package.",
+    "derived_artifacts": "Candidate-window summary and archive member manifest included with dataset attribution.",
+    "notes": "The 105Q archive is 5,716,907,033 bytes and was accessed by HTTP byte ranges. The separate d29 repetition-code ZIP is 65,033,044,069 bytes and was not fetched."
+  }
+}

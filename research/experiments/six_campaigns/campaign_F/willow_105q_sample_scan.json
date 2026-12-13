@@ -1,0 +1,78 @@
+{
+  "experiment": "independent count-based candidate scan of public Willow 105Q surface-code detector streams",
+  "source": {
+    "dataset": "Google 105-qubit surface-code d3/d5/d7 release",
+    "record_uri": "https://zenodo.org/records/13273331",
+    "dataset_member": "google_105Q_surface_code_d3_d5_d7.zip",
+    "license": "CC BY 4.0",
+    "archive_bytes": 5716907033,
+    "retrieval": "HTTP byte-range reads; archive and raw event streams not saved"
+  },
+  "method": {
+    "statistic": "count of detector events per shot; centered robust z score of rolling mean",
+    "rolling_window_shots": 100,
+    "candidate_threshold_z_gt": 5.0,
+    "merge_gap_shots": 2000,
+    "strong_candidate_threshold_z_gt": 8.0,
+    "shuffled_control": "one deterministic permutation of each run's shot counts"
+  },
+  "order_status": "assumed acquisition order; archive README does not confirm shot order",
+  "coverage": {
+    "runs": 1,
+    "shots": 50000,
+    "exposure_cycles": 12500000,
+    "median_lag1_fisher_z": 53.970629147475954,
+    "runs_with_positive_lag1_fisher_z_gt_2": 1,
+    "candidate_events": 2,
+    "strong_candidates_z_gt_8": 1,
+    "shuffled_control_candidate_events": 0
+  },
+  "events": [
+    {
+      "shot_start": 29127,
+      "shot_end_exclusive": 29330,
+      "peak_z": 5.857676730180357,
+      "peak_shot": 29263,
+      "above_threshold_windows": 98,
+      "run_id": "google_105Q_surface_code_d3_d5_d7/d7_at_q6_7/X/r250",
+      "distance": 7,
+      "basis": "X",
+      "rounds": 250
+    },
+    {
+      "shot_start": 37309,
+      "shot_end_exclusive": 41138,
+      "peak_z": 10.36218689015949,
+      "peak_shot": 37957,
+      "above_threshold_windows": 680,
+      "run_id": "google_105Q_surface_code_d3_d5_d7/d7_at_q6_7/X/r250",
+      "distance": 7,
+      "basis": "X",
+      "rounds": 250
+    }
+  ],
+  "per_run": [
+    {
+      "run_id": "google_105Q_surface_code_d3_d5_d7/d7_at_q6_7/X/r250",
+      "patch": "d7_at_q6_7",
+      "distance": 7,
+      "basis": "X",
+      "rounds": 250,
+      "shots": 50000,
+      "detectors_per_shot": 12000,
+      "exposure_cycles": 12500000,
+      "lag1_correlation": 0.23679051684657312,
+      "lag1_fisher_z": 53.970629147475954,
+      "candidate_count": 2,
+      "strong_candidate_count_z_gt_8": 1,
+      "shuffled_candidate_count": 0
+    }
+  ],
+  "elapsed_seconds": 224.69049000000086,
+  "limits": [
+    "Count scan does not reproduce the paper's spatial/fault classifier or event likelihood fit.",
+    "Shot ordering is assumed for this scan; temporal correlations are a consistency check, not proof of acquisition order.",
+    "The shuffled control is one permutation per run and is a diagnostic, not a full null distribution.",
+    "Candidate events are syndrome anomalies, not confirmed radiation impacts."
+  ]
+}

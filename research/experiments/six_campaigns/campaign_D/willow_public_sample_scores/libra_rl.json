@@ -1,0 +1,29 @@
+{
+  "format": "breakwater.challenge_score/1",
+  "metrics": "logical-record failure rate, independent-record Wilson interval, cluster-bootstrap interval, runtime distribution",
+  "efficiency_budget_ms": 1.0,
+  "bootstrap_replicates": 2000,
+  "strata": [
+    {
+      "split": "public_reference",
+      "profile_id": "willow_d7_q6_7_X_r250",
+      "records": 50000,
+      "logical_failures": 1749,
+      "failure_rate": 0.03498,
+      "failure_rate_wilson95_independent_records": [
+        0.033404962622856256,
+        0.036626486095029546
+      ],
+      "failure_rate_cluster_bootstrap95": [
+        0.0335,
+        0.03646
+      ],
+      "runtime_median_ms": null,
+      "runtime_p95_ms": null,
+      "records_within_efficiency_budget": 0,
+      "failure_rate_within_efficiency_budget": null
+    }
+  ],
+  "global_winner": null,
+  "provenance_label": "organizer_scored; author review/submission must be tracked separately"
+}

@@ -1,0 +1,30 @@
+{
+  "dataset_uri": "https://zenodo.org/records/13273331",
+  "dataset_archive": "google_105Q_surface_code_d3_d5_d7.zip",
+  "license": "CC BY 4.0",
+  "profile_id": "willow_d7_q6_7_X_r250",
+  "records": 50000,
+  "temporal_ordering": "assumed for 1000-shot block clusters; supported but not guaranteed by release ordering",
+  "runtime_ms": null,
+  "scores": [
+    {
+      "decoder_record": "correlated_matching_si1000",
+      "prediction_source": "C:\\Users\\admin\\Documents\\Codex\\2026-12-12\\files-pasted-by-the-user-3\\work\\six_campaigns\\campaign_D\\willow_baselines\\d7_at_q6_7\\X\\r250\\decoding_results\\correlated_matching_decoder_with_si1000_prior\\obs_flips_predicted.b8",
+      "score_file": "correlated_matching_si1000.json",
+      "provenance": "dataset-shipped prediction stream"
+    },
+    {
+      "decoder_record": "harmony_si1000",
+      "prediction_source": "C:\\Users\\admin\\Documents\\Codex\\2026-12-12\\files-pasted-by-the-user-3\\work\\six_campaigns\\campaign_D\\willow_baselines\\d7_at_q6_7\\X\\r250\\decoding_results\\harmony_decoder_with_si1000_prior\\obs_flips_predicted.b8",
+      "score_file": "harmony_si1000.json",
+      "provenance": "dataset-shipped prediction stream"
+    },
+    {
+      "decoder_record": "libra_rl",
+      "prediction_source": "C:\\Users\\admin\\Documents\\Codex\\2026-12-12\\files-pasted-by-the-user-3\\work\\six_campaigns\\campaign_D\\willow_baselines\\d7_at_q6_7\\X\\r250\\decoding_results\\libra_decoder_with_rl_optimized_prior\\obs_flips_predicted.b8",
+      "score_file": "libra_rl.json",
+      "provenance": "dataset-shipped prediction stream"
+    }
+  ],
+  "interpretation": "public dataset baseline evaluation example; not a launched challenge and not an independently built decoder evaluation"
+}

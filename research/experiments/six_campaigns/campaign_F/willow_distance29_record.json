@@ -1,0 +1,70 @@
+{
+  "record_id": "google_willow_distance29_repetition_syndromes_2026-12",
+  "provenance": {
+    "title": "Quantum chip seismology: Locating and classifying correlated errors from error-correction syndromes",
+    "citation": "Saroj Baral and Manoj Khatri, arXiv:2612.09243v1 (submitted 2026-12-05); underlying Willow data: Zenodo 10.5281/zenodo.13273331",
+    "paper_uri": "https://arxiv.org/abs/2612.09243",
+    "dataset_uri": "https://zenodo.org/records/13273331",
+    "license": "CC BY 4.0 (Zenodo record)",
+    "access_date": "2026-12-12",
+    "analysis_version": "paper-summary ingestion; no local raw-data reproduction"
+  },
+  "hardware": {
+    "processor": "Google Willow, 72-qubit repetition-code experiment",
+    "architecture": "superconducting quantum processor; distance-29 repetition code",
+    "qubit_count": 72,
+    "materials": null,
+    "coordinates_available": true,
+    "qubit_count_note": "The released processor is described as a 72-qubit device; the 2026 analysis reports exposure over 57 qubits used by the distance-29 code."
+  },
+  "workload": {
+    "code_family": "repetition code",
+    "distance": 29,
+    "basis": "X and Z",
+    "cycles_per_shot": 1000,
+    "shots": 20000000,
+    "exposure_cycles": 20000000000,
+    "cycle_time_seconds": null,
+    "code_qubit_count": 57,
+    "shot_order": "100 sequential blocks of 100000 shots per basis; acquisition order used by the paper"
+  },
+  "event_catalogue": {
+    "event_count": 23,
+    "classification": "inferred",
+    "detection_threshold": "extended-event scan; 17 events at 8 <= z < 17 and 6 large events at z >= 17",
+    "events": [
+      {"class": "extended", "count": 23, "significance_rule": "paper scan"},
+      {"class": "large", "count": 6, "significance_rule": "z >= 17"},
+      {"class": "weaker_extended", "count": 17, "significance_rule": "8 <= z < 17"}
+    ],
+    "notes": "The six large events correspond to the events highlighted in the 2024 Willow analysis; the 2026 preprint reports 17 additional weaker extended events. Event labels are statistical classes, not independently confirmed radiation impacts."
+  },
+  "detection": {
+    "method": "syndrome scan and likelihood inversion; event classification using syndrome structure",
+    "temporal_ordering": "confirmed",
+    "sensitivity": "Paper's scan thresholds and event classes; weaker events depend on statistical and model assumptions.",
+    "false_alarm_control": "Synthetic injections and null controls described in the paper; see the cited methods."
+  },
+  "recovery": {
+    "summary": "The six large events decay over approximately 0.2–1.1 ms. The analysis identifies an extended-event population of roughly one per hour associated with the observed repetition-code floor.",
+    "time_unit": "seconds",
+    "distribution_parameters": null,
+    "parameter_status": "paper summary; event-level arrays not ingested"
+  },
+  "spatial_footprint": {
+    "summary": "The events spread in the plane of the chip rather than along the one-dimensional code chain. Three of the six large events are localized by the chain-only analysis; the other three have broad position uncertainty.",
+    "units": "qubit spacings",
+    "parameter_status": "paper summary"
+  },
+  "uncertainty": {
+    "description": "Evidence is imported from a new preprint and its analysis of public data. Event counts depend on scan/classification thresholds; causal attribution to ionizing radiation is not directly measured.",
+    "intervals": null
+  },
+  "simulation_preset": null,
+  "validation_status": "paper_summary_only",
+  "redistribution": {
+    "raw_data": "Public Zenodo archive, CC BY 4.0; do not mirror in this commons build.",
+    "derived_artifacts": "This record is a citation-linked summary; no event-level derived data included.",
+    "notes": "The repetition-code archive is 65.0 GB. Available local disk at analysis time was about 29.4 GB, so reproduction was not attempted."
+  }
+}

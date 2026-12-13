@@ -1,0 +1,73 @@
+{
+  "record_id": "google_willow_distance29_repetition_2024",
+  "provenance": {
+    "title": "Quantum error correction below the surface code threshold",
+    "citation": "Google Quantum AI et al., Nature 638, 920–926 (2025), arXiv:2408.13687; dataset DOI 10.5281/zenodo.13273331",
+    "paper_uri": "https://arxiv.org/abs/2408.13687",
+    "dataset_uri": "https://zenodo.org/records/13273331",
+    "license": "CC BY 4.0 (Zenodo record)",
+    "access_date": "2026-12-12",
+    "analysis_version": "published-summary ingestion; no local raw-data reproduction"
+  },
+  "hardware": {
+    "processor": "Google Willow, 72-qubit processor",
+    "architecture": "superconducting quantum processor; distance-29 repetition-code experiment",
+    "qubit_count": 72,
+    "materials": null,
+    "coordinates_available": true
+  },
+  "workload": {
+    "code_family": "repetition code",
+    "distance": 29,
+    "basis": "X and Z",
+    "cycles_per_shot": 1000,
+    "shots": 20000000,
+    "exposure_cycles": 20000000000,
+    "cycle_time_seconds": null,
+    "code_qubit_count": 57
+  },
+  "event_catalogue": {
+    "event_count": 6,
+    "classification": "inferred",
+    "detection_threshold": "large correlated-error bursts identified in the published distance-29 analysis",
+    "events": [{"class": "large_correlated_burst", "count": 6}],
+    "notes": "The paper distinguishes these rare bursts from more frequent high-energy impact events reported in earlier processors; radiation causality is not directly established for this event class."
+  },
+  "detection": {
+    "method": "syndrome detection-probability time traces",
+    "temporal_ordering": "confirmed",
+    "sensitivity": "Published event-selection method; no independent detection-power estimate stored here.",
+    "false_alarm_control": null
+  },
+  "recovery": {
+    "summary": "One example event has an exponential decay time of 369 ± 6 microseconds; the paper describes the class as occurring approximately once per hour.",
+    "time_unit": "seconds",
+    "example_decay_time_seconds": 0.000369,
+    "example_decay_time_uncertainty_seconds": 0.000006,
+    "parameter_status": "published example-event fit; not a pooled event distribution"
+  },
+  "spatial_footprint": {
+    "summary": "Anisotropic, spatially localized burst affecting a neighborhood of roughly 30 qubits in the illustrated measurement.",
+    "units": "qubits",
+    "parameter_status": "approximate published extent"
+  },
+  "uncertainty": {
+    "description": "Paper summary only. Event-level posterior intervals and raw analysis arrays are not included in this commons record.",
+    "intervals": null
+  },
+  "simulation_preset": {
+    "name": "willow_repetition_2024",
+    "decay_time_us": 369,
+    "decay_time_uncertainty_us": 6,
+    "approximate_affected_qubits": 30,
+    "strength": null,
+    "mechanism": "not established for this rare event class",
+    "status": "measured example decay and approximate extent; strength/mechanism unavailable"
+  },
+  "validation_status": "paper_summary_only",
+  "redistribution": {
+    "raw_data": "Public Zenodo archive, CC BY 4.0; no copy included.",
+    "derived_artifacts": "Citation-linked summary only.",
+    "notes": "The repetition-code ZIP is 65.0 GB; no local reproduction was attempted because workspace free disk was about 29.4 GB."
+  }
+}

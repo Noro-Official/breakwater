@@ -1,0 +1,8 @@
+category,target_low,target_high,current_evidence,current_count_or_scope,status
+Quantum code instances,15,30,"HAL-RISE routed instances plus public qEC embedding screen",3 HAL-RISE instances and 9 qEC codes across 20 matched cost groups,partial
+Hardware layouts,100,300,"HAL-RISE routing plus qEC matched embeddings",150 HAL-RISE seeded layouts plus 60 pre-routing qEC placements; separate evidence pools,partial
+Decoder implementations,8,12,"Five seeded Mitten replay baselines (including BP+OSD-0); Fusion Blossom dynamic-weight software adapter; public Willow dataset-prediction scoring",5 seeded Mitten baselines; 1 Fusion Blossom runtime integration; 3 Willow dataset-shipped output streams scored; no author-reviewed configurations,partial
+Physical burst profiles,5,8,"Breakwater literature presets, PACER bundles, and table-selection grid",5 named preset families; 48 synthetic location/age tables use one burst template,partial
+Experimental archives,3,5,"2022 Google data, Willow 105Q surface-code ZIP, Willow d29 repetition-code ZIP",One raw Willow 105Q run analyzed; 2022 and d29 evidence remains paper-summary-only,partial
+Scheduling strategies,4,6,"PACER M3/M4 program variants",4 variants documented; no controlled scheduling-versus-protection study,partial
+Detection strategies,3,5,"Breakwater BurstFinder, robust count scan, and published Willow likelihood/classifier method",2 methods run locally on one public Willow run; published spatial classifier not reproduced,partial

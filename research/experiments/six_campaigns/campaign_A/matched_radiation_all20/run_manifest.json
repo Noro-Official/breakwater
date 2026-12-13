@@ -1,0 +1,38 @@
+{
+  "input_csv": "C:\\Users\\admin\\Documents\\Codex\\2026-12-12\\files-pasted-by-the-user-3\\work\\six_campaigns\\campaign_A\\result\\matched_embedding_costs.csv",
+  "qec_embedding_commit": "2a8a950",
+  "hal_commit": "6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f",
+  "breakwater_source": "C:\\Users\\admin\\Documents\\Codex\\2026-11-29\\lo\\work\\probe-track\\src",
+  "radius_pitches": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+  ],
+  "comparisons": 20,
+  "selected_groups": [
+    "rad3_3:0",
+    "gt2:0",
+    "gt2:1",
+    "gt32:0",
+    "gt2:2",
+    "qtD8_3:0",
+    "gt15:0",
+    "qtD6_3:0",
+    "qtD6_3:1",
+    "qtD8_3:1",
+    "qtD6_3:2",
+    "qtD4_3:0",
+    "qtD4_3:1",
+    "rad2_4:2",
+    "rad2_4:0",
+    "qtD4_3:2",
+    "rad2_4:1",
+    "rad2_3:1",
+    "rad2_3:2",
+    "rad2_3:0"
+  ],
+  "layout_records": 60,
+  "profiles": 240,
+  "interpretation": "static geometric erasure screen only; not a circuit-level logical-failure result"
+}

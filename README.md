@@ -145,7 +145,9 @@ Full documentation is at **[noro-official.github.io/breakwater](https://noro-off
 [API reference](https://github.com/Noro-Official/breakwater/blob/main/docs/API.md), [file formats](https://github.com/Noro-Official/breakwater/blob/main/docs/FORMATS.md) and
 [API stability](https://github.com/Noro-Official/breakwater/blob/main/docs/API_STABILITY.md). Changes are listed in [CHANGELOG.md](https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md).
 PACER's own research workflows (archive verification, frozen protocols, the decision report) are under
-`breakwater research` and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
+`breakwater research` and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research). A separate
+[six-campaign radiation-resilience package](research/experiments/six_campaigns/README.md) collects matched-layout,
+decoder-weight, PAEMS, challenge, audit and Willow evidence cuts with their reproduction files and limitations.
 
 ## What the evidence does and does not show
 
