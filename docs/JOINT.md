@@ -82,3 +82,31 @@ sites. With a flag and majority decoding, deferral allows one. With flag-aware d
 one suffices without waiting. These are exact enumerations up to floating-point precision
 in a toy bit-flip model. The PACER CNOT needs matched protection × schedule × sensor × decoder
 data before drawing the same conclusion.
+
+## Import a PACER protection-by-schedule pilot
+
+The PACER repository's `pacer_substitution_d9.py` writes a versioned analysis
+JSON with conditional quiet and burst risks, simultaneous bounds, and a
+deployability flag for each decoder. After that analysis is complete, load it
+in Breakwater and declare the operational burst probability and reliability
+target:
+
+    from breakwater_qec.joint import Budget
+    from breakwater_qec.pacer_pilot import optimize_pacer_substitution
+
+    result = optimize_pacer_substitution(
+        "analysis.json",
+        burst_probability=0.001,
+        target_failure=1e-4,
+        constraints=Budget(extra_qubits=0, runtime_overhead=1.4,
+                           trigger_latency_rounds=0),
+        mode="upper",
+    )
+    print(result.report())
+
+The supplied burst probability applies to separate X- and Z-basis scenarios;
+the search scores each policy against its worse basis. Oracle F and FC rows are
+excluded. `upper` uses the pilot's simultaneous risk bounds; `estimate` uses
+the point estimates. Both results remain exploratory because the pilot uses
+64 impacts. Use a separate confirmation bank before treating a selected policy
+as a reliability demonstration.
