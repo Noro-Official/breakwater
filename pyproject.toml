@@ -8,7 +8,7 @@ version = "0.13.0"
 description = "Simulate, detect and mitigate particle-impact burst errors in quantum error correction"
 readme = "README.md"
 license = "MIT"
-authors = [{ name = "Eric Kim" }]
+authors = [{ name = "Jaebum Kim" }]
 requires-python = ">=3.11"
 keywords = ["quantum error correction", "lattice surgery", "correlated errors", "cosmic rays", "stim",
             "burst errors", "superconducting qubits", "decoding", "scheduling"]
