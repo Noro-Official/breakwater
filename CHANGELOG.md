@@ -65,6 +65,10 @@ All notable changes to Breakwater are recorded here. The format follows
   (rate with a Poisson interval, pooled recovery time, raised qubits, centroid and decay length, peak
   strength, sensor coincidence against chance) and turns it into a `PhysicalBurst` preset or a Stim `Burst`.
   See docs/MONITORING.md and `examples/07`.
+- Joint reliability search (`bw.optimize_joint`, `breakwater_qec.joint`): compare whole protection,
+  scheduling, sensing and decoding policies under a common failure target and runtime budget, with a PACER
+  count replay and exact policy ablations. The layout-only `bw.optimize` is unchanged. See docs/JOINT.md and
+  `examples/09_joint.py`.
 - Preset `baqis_tantalum_2025` (Li et al., Nat. Commun. 2025): 21 us recovery (36 us by charge parity),
   array-wide footprint of at least 31 qubits at 1 mm, 1 bit-flip burst per 386 s. The rate-only
   `hefei_muon_2025` preset from the same paper is unchanged.
