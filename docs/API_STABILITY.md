@@ -11,7 +11,7 @@ removal:
   interfaces in `breakwater_qec.decoders` and `breakwater_qec.noise_plugins`, and `breakwater_qec.datasets`
   (`archive`, `read_events`, `count_shots`, `pmap`); [API.md](API.md) documents each, and `run` and
   `template`;
-- the Stim and PyMatching drop-ins (from 0.14): `add_bursts`, `burst_matching`, `BurstAwareMatching`,
+- the Stim and PyMatching drop-ins (from 0.13): `add_bursts`, `burst_matching`, `BurstAwareMatching`,
   `preset_burst` and `with_line_coords`, exported by `breakwater_qec` from `breakwater_qec.drop_in`;
 - `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
   `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;

@@ -27,6 +27,7 @@ nav:
   - Guides:
       - "Use with Stim, PyMatching and sinter": STIM.md
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
+      - "Theory: how long a measurement must stay open": THEORY.md
       - Bursts in Stim circuits: BURSTS.md
       - "Bursts in monitoring data (no QEC needed)": MONITORING.md
       - Reliability: RELIABILITY.md

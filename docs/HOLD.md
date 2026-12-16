@@ -195,3 +195,10 @@ real burst.
 All bursts come from one phonon-transport model of one device geometry, with dephasing added as a
 parameter. One CNOT layout was tested, mostly with known onset. Results are simulations, not hardware
 validation. `hold` turns these results into a schedule and a check; it does not extend them.
+
+## How long to hold
+
+The 50-round hold was fixed before the theory existed. `breakwater hold need` gives the number of ZZ reports
+the seam needs under a recovering report channel, and `breakwater hold sweep` tests that prediction on the
+open-model CNOT by comparing the held and split-and-wait arms at several hold lengths. See
+[THEORY.md](THEORY.md).
