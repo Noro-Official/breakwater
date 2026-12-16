@@ -1,0 +1,207 @@
+{
+ "t6": {
+  "distance": 9,
+  "basis": "Z",
+  "p": 0.001,
+  "shots": 4096,
+  "standard": {
+   "shots": 4096,
+   "block_failures": 570,
+   "observable_failures": [
+    0,
+    570
+   ]
+  },
+  "held": {
+   "10": {
+    "shots": 4096,
+    "block_failures": 187,
+    "observable_failures": [
+     0,
+     187
+    ]
+   },
+   "20": {
+    "shots": 4096,
+    "block_failures": 241,
+    "observable_failures": [
+     0,
+     241
+    ]
+   },
+   "30": {
+    "shots": 4096,
+    "block_failures": 326,
+    "observable_failures": [
+     0,
+     326
+    ]
+   },
+   "50": {
+    "shots": 4096,
+    "block_failures": 427,
+    "observable_failures": [
+     0,
+     427
+    ]
+   }
+  },
+  "wait": {
+   "10": {
+    "shots": 4096,
+    "block_failures": 582,
+    "observable_failures": [
+     0,
+     582
+    ]
+   },
+   "20": {
+    "shots": 4096,
+    "block_failures": 700,
+    "observable_failures": [
+     0,
+     700
+    ]
+   },
+   "30": {
+    "shots": 4096,
+    "block_failures": 744,
+    "observable_failures": [
+     0,
+     744
+    ]
+   },
+   "50": {
+    "shots": 4096,
+    "block_failures": 875,
+    "observable_failures": [
+     0,
+     875
+    ]
+   }
+  },
+  "floor_wait": 0.03013688141754966,
+  "required": {
+   "0.001": 16,
+   "1e-06": 26
+  },
+  "provenance": {
+   "command": "breakwater hold sweep -d 9 --holds 10,20,30,50 --p 0.001 --shots 4096 --basis Z --seed 2026121501",
+   "seed": 2026121501,
+   "seed_rule": "arm k samples with seed + k: standard A k = 0; hold i (0-based): B 1 + 2i, C 2 + 2i",
+   "model": "breakwater open-model CNOT (operations.cnot), not PACER V14's simulator",
+   "versions": {
+    "breakwater_qec": "0.13.0",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0"
+   },
+   "commit": "9d8627b50d3527d6efecd8b7a13edd7bcefb7999",
+   "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+   "time_utc": "2026-12-16T03:11:11Z"
+  }
+ },
+ "background": {
+  "distance": 9,
+  "basis": "Z",
+  "p": 0.001,
+  "shots": 4096,
+  "standard": {
+   "shots": 4096,
+   "block_failures": 77,
+   "observable_failures": [
+    1,
+    76
+   ]
+  },
+  "held": {
+   "10": {
+    "shots": 4096,
+    "block_failures": 167,
+    "observable_failures": [
+     0,
+     167
+    ]
+   },
+   "20": {
+    "shots": 4096,
+    "block_failures": 230,
+    "observable_failures": [
+     0,
+     230
+    ]
+   },
+   "30": {
+    "shots": 4096,
+    "block_failures": 317,
+    "observable_failures": [
+     0,
+     317
+    ]
+   },
+   "50": {
+    "shots": 4096,
+    "block_failures": 448,
+    "observable_failures": [
+     0,
+     448
+    ]
+   }
+  },
+  "wait": {
+   "10": {
+    "shots": 4096,
+    "block_failures": 145,
+    "observable_failures": [
+     0,
+     145
+    ]
+   },
+   "20": {
+    "shots": 4096,
+    "block_failures": 214,
+    "observable_failures": [
+     0,
+     214
+    ]
+   },
+   "30": {
+    "shots": 4096,
+    "block_failures": 286,
+    "observable_failures": [
+     0,
+     286
+    ]
+   },
+   "50": {
+    "shots": 4096,
+    "block_failures": 454,
+    "observable_failures": [
+     0,
+     454
+    ]
+   }
+  },
+  "floor_wait": null,
+  "required": {},
+  "provenance": {
+   "command": "breakwater hold sweep -d 9 --holds 10,20,30,50 --p 0.001 --shots 4096 --basis Z --seed 2026121501 --no-report-channel",
+   "seed": 2026121501,
+   "seed_rule": "arm k samples with seed + k: standard A k = 0; hold i (0-based): B 1 + 2i, C 2 + 2i",
+   "model": "breakwater open-model CNOT (operations.cnot), not PACER V14's simulator",
+   "versions": {
+    "breakwater_qec": "0.13.0",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "stim": "1.16.0",
+    "pymatching": "2.4.0"
+   },
+   "commit": "9d8627b50d3527d6efecd8b7a13edd7bcefb7999",
+   "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+   "time_utc": "2026-12-16T03:11:03Z"
+  }
+ }
+}
