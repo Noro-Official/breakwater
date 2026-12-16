@@ -25,6 +25,16 @@ and every measurement in the window is flipped with probability p_meas * s * f(q
 at 1/2. Bursts may start before the circuit's first round (negative onset), so a burst that spans many shots
 in time is modelled shot by shot with `Burst.shifted`.
 
+`relax_model="twirled_amplitude_damping"` replaces the depolarising component by the Pauli twirl of amplitude
+damping with gamma = p_depol * s * f: X and Y with gamma/4 each, Z with (1 - sqrt(1 - gamma))/2 - gamma/4.
+Relaxation is biased towards X and Y errors, which symmetric depolarising noise does not capture. Several
+bursts on one qubit compose exactly through the channels' Pauli eigenvalues.
+
+Pauli-product measurements (MPP, MXX, MYY, MZZ) receive readout flips too: each product's result is flipped
+with the XOR-combination of its qubits' flip probabilities (the instruction is split into one instruction
+per product so that each carries its own probability; the measurement record is unchanged). The fast
+reweighting model (`burst_reweight`) does not yet model those flips and refuses them.
+
 Typical use, one burst against a quiet decoder (D0) and the realised-burst decoder (F, an oracle):
 
     noisy = add_burst(circuit, Burst(x=3, y=3, onset=10, length=2.0, tau=20, p_depol=0.05))
@@ -41,9 +51,11 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
 MEASUREMENTS = {"M": "X", "MZ": "X", "MR": "X", "MRZ": "X", "MX": "Z", "MRX": "Z", "MY": "X", "MRY": "X"}
-# Measurements of Pauli products: a burst's readout flip on them is not modelled. Circuits containing them are
-# refused when a burst has p_meas > 0 (their qubits still receive the per-round relaxation and phase errors).
+# Measurements of Pauli products. add_burst flips their results; the reweighting model (burst_reweight) does
+# not, and refuses them when a burst has p_meas > 0.
 UNSUPPORTED_MEASUREMENTS = {"MPP", "MXX", "MYY", "MZZ"}
+PRODUCT_MEASUREMENTS = UNSUPPORTED_MEASUREMENTS
+RELAX_MODELS = ("depolarizing", "twirled_amplitude_damping")
 
 
 def xor_compose(p1: float, p2: float) -> float:
@@ -73,6 +85,7 @@ class Burst:
     tau_phase: float | None = None  # decay time of the phase component, rounds (None: same as tau)
     length_final: float | None = None  # footprint length the burst spreads to (None: no spreading)
     spread_tau: float = 1.0  # rounds over which the footprint grows from `length` to `length_final`
+    relax_model: str = "depolarizing"  # or "twirled_amplitude_damping" (see the module docstring)
 
     def __post_init__(self):
         def finite(name):
@@ -96,6 +109,8 @@ class Burst:
             v = getattr(self, n)
             if not (isinstance(v, (int, float)) and 0 <= v <= hi):
                 raise ValueError(f"Burst.{n} must lie in [0, {hi}], got {v!r}")
+        if self.relax_model not in RELAX_MODELS:
+            raise ValueError(f"Burst.relax_model must be one of {RELAX_MODELS}, got {self.relax_model!r}")
         if not (0 <= self.cutoff < 0.5):
             raise ValueError(f"Burst.cutoff must lie in [0, 0.5), got {self.cutoff!r}")
 
@@ -119,6 +134,88 @@ class Burst:
     def shifted(self, rounds: float) -> Burst:
         """The same burst seen from a shot that starts `rounds` later (for bursts spanning many shots)."""
         return replace(self, onset=self.onset - rounds)
+
+
+def relax_pauli(gamma: float, model: str) -> tuple[float, float, float]:
+    """Pauli probabilities of a burst's relaxation component.
+
+    Parameters
+    ----------
+    gamma : float
+        Strength of the component, ``p_depol * s * f`` (template probability times footprint strength times
+        protection factor).
+    model : str
+        ``"depolarizing"`` (``gamma`` capped at 3/4, split evenly over X, Y, Z) or
+        ``"twirled_amplitude_damping"`` (the Pauli twirl of amplitude damping with damping ``gamma``,
+        capped at 1).
+
+    Returns
+    -------
+    tuple of float
+        ``(px, py, pz)``.
+    """
+    if model == "depolarizing":
+        g = min(gamma, 0.75)
+        return g / 3, g / 3, g / 3
+    g = min(max(gamma, 0.0), 1.0)
+    return g / 4, g / 4, (1 - math.sqrt(1 - g)) / 2 - g / 4
+
+
+def pauli_eigenvalues(px: float, py: float, pz: float) -> tuple[float, float, float]:
+    """Pauli-transfer eigenvalues of a single-qubit Pauli channel.
+
+    Independent Pauli channels on one qubit compose by multiplying these eigenvalues.
+
+    Parameters
+    ----------
+    px, py, pz : float
+        Probabilities of an X, Y and Z error.
+
+    Returns
+    -------
+    tuple of float
+        ``(lx, ly, lz)``, the factors by which the channel shrinks X, Y and Z.
+    """
+    return 1 - 2 * (py + pz), 1 - 2 * (px + pz), 1 - 2 * (px + py)
+
+
+def pauli_from_eigenvalues(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
+    """Inverse of `pauli_eigenvalues`.
+
+    Parameters
+    ----------
+    lx, ly, lz : float
+        Pauli-transfer eigenvalues of a single-qubit Pauli channel.
+
+    Returns
+    -------
+    tuple of float
+        ``(px, py, pz)``, the channel's X, Y and Z error probabilities.
+    """
+    return (1 + lx - ly - lz) / 4, (1 - lx + ly - lz) / 4, (1 - lx - ly + lz) / 4
+
+
+def independent_paulis(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
+    """Independent X, Y, Z channels with the same Pauli-transfer eigenvalues.
+
+    This is the form a Stim detector error model uses: three independent flips that together reproduce the
+    channel exactly.
+
+    Parameters
+    ----------
+    lx, ly, lz : float
+        Pauli-transfer eigenvalues; all must be positive.
+
+    Returns
+    -------
+    tuple of float
+        ``(qx, qy, qz)``, independent flip probabilities whose composition has eigenvalues
+        ``(lx, ly, lz)``.
+    """
+    a = math.sqrt(max(ly * lz / lx, 0.0))  # 1 - 2 qx
+    b = math.sqrt(max(lx * lz / ly, 0.0))
+    c = math.sqrt(max(lx * ly / lz, 0.0))
+    return (1 - a) / 2, (1 - b) / 2, (1 - c) / 2
 
 
 def _coords(circuit) -> dict[int, tuple[float, float]]:
@@ -153,11 +250,15 @@ def used_qubits(circuit) -> set[int]:
 
 
 def check_circuit(
-    circuit, bursts: Iterable[Burst] = (), allow_missing_coords: bool = False
+    circuit,
+    bursts: Iterable[Burst] = (),
+    allow_missing_coords: bool = False,
+    product_readout: bool = False,
 ) -> dict[int, tuple]:
     """Qubit positions, after checking the circuit can carry bursts: every used qubit has coordinates (unless
     allow_missing_coords, which leaves those qubits burst-free), and no Pauli-product measurement is present
-    when a burst flips readouts."""
+    when a burst flips readouts (unless product_readout, which the caller sets when it models those flips
+    itself, as `add_burst` does)."""
     xy = _coords(circuit)
     if not xy:
         raise ValueError("the circuit has no QUBIT_COORDS; bursts need qubit positions")
@@ -167,12 +268,13 @@ def check_circuit(
             f"qubits without QUBIT_COORDS would get no burst errors: {missing[:10]}"
             f"{' ...' if len(missing) > 10 else ''}; add coordinates or pass allow_missing_coords=True"
         )
-    if any(b.p_meas > 0 for b in bursts):
+    if any(b.p_meas > 0 for b in bursts) and not product_readout:
         bad = sorted({i.name for i in _unrolled(circuit) if i.name in UNSUPPORTED_MEASUREMENTS})
         if bad:
             raise ValueError(
-                f"readout flips (p_meas) are not modelled for {', '.join(bad)}; set p_meas = 0 or "
-                "rewrite these measurements with single-qubit measurements"
+                f"readout flips (p_meas) are not modelled here for {', '.join(bad)}; set p_meas = 0, "
+                "use add_burst (which flips product measurements), or rewrite them as single-qubit "
+                "measurements"
             )
     return xy
 
@@ -241,8 +343,9 @@ def add_burst(
     import stim
 
     bursts = [bursts] if isinstance(bursts, Burst) else list(bursts)
-    xy = check_circuit(circuit, bursts, allow_missing_coords)
+    xy = check_circuit(circuit, bursts, allow_missing_coords, product_readout=True)
     mode, flat, starts, current = round_plan(circuit, ticks_per_round)
+    twirled = any(b.relax_model != "depolarizing" for b in bursts)
     if mode == "none" and any(b.onset > 0 for b in bursts):
         raise ValueError(
             "the circuit gives no way to count rounds (no detector time coordinates): pass ticks_per_round"
@@ -250,7 +353,28 @@ def add_burst(
     qubits = sorted(xy)
     out = stim.Circuit()
 
+    def round_noise_pauli(r: float):
+        groups: dict[tuple, list[int]] = {}
+        for q in qubits:
+            lx = ly = lz = 1.0
+            for b in bursts:
+                s = b.strength(xy[q], r)
+                sz = b.strength(xy[q], r, "phase") if b.tau_phase is not None else s
+                if s <= 0 and sz <= 0:
+                    continue
+                f = b.protection_factor if q in b.protected else 1.0
+                ex, ey, ez = pauli_eigenvalues(*relax_pauli(b.p_depol * s * f, b.relax_model))
+                pz = min(0.5, b.p_phase * sz)
+                lx, ly, lz = lx * ex * (1 - 2 * pz), ly * ey * (1 - 2 * pz), lz * ez
+            px, py, pz = pauli_from_eigenvalues(lx, ly, lz)
+            if px + py + pz > bursts[0].cutoff:
+                groups.setdefault((round(px, 12), round(py, 12), round(pz, 12)), []).append(q)
+        for (px, py, pz), qs in groups.items():
+            out.append("PAULI_CHANNEL_1", qs, [max(px, 0.0), max(py, 0.0), max(pz, 0.0)])
+
     def round_noise(r: float):
+        if twirled:
+            return round_noise_pauli(r)
         dep: dict[float, list[int]] = {}
         ph: dict[float, list[int]] = {}
         for q in qubits:
@@ -271,6 +395,41 @@ def add_burst(
             out.append("DEPOLARIZE1", qs, p)
         for p, qs in ph.items():
             out.append("Z_ERROR", qs, p)
+
+    def product_flip(qs: list[int], r: float) -> float:
+        p = 0.0
+        for q in qs:
+            for b in bursts:
+                s = b.strength(xy.get(q, (math.inf, math.inf)), r)
+                if s > 0:
+                    f = b.protection_factor if q in b.protected else 1.0
+                    p = xor_compose(p, min(0.5, b.p_meas * s * f))
+        return p
+
+    def product_measurement(inst, r: float) -> bool:  # noqa: C901
+        """Append a Pauli-product measurement with its readout flips; False if it carries none."""
+        if inst.name not in PRODUCT_MEASUREMENTS or not any(b.p_meas > 0 for b in bursts):
+            return False
+        base = inst.gate_args_copy()
+        base_p = base[0] if base else 0.0
+        targets = inst.targets_copy()
+        products: list[list] = []
+        if inst.name == "MPP":
+            products = mpp_products(targets)
+        else:
+            products = [targets[i : i + 2] for i in range(0, len(targets), 2)]
+        for prod in products:
+            p = xor_compose(base_p, product_flip([t.value for t in prod], r))
+            if inst.name == "MPP":
+                tt: list = []
+                for k, t in enumerate(prod):
+                    if k:
+                        tt.append(stim.target_combiner())
+                    tt.append(t)
+            else:
+                tt = list(prod)
+            out.append(inst.name, tt, [p] if p > 0 else [])
+        return True
 
     def meas_noise(inst, r: float):
         flip = MEASUREMENTS.get(inst.name)
@@ -295,9 +454,41 @@ def add_burst(
     for i, inst in enumerate(flat):
         if i in starts:
             round_noise(starts[i])
+        if product_measurement(inst, current[i]):
+            continue
         meas_noise(inst, current[i])
         out.append(inst)
     return out
+
+
+def mpp_products(targets) -> list[list]:
+    """Split an MPP instruction's targets into its Pauli products.
+
+    Scans left to right; targets joined by a combiner (``*``) belong to one product. A qubit may appear in
+    several products.
+
+    Parameters
+    ----------
+    targets : list of stim.GateTarget
+        The instruction's targets, as ``stim.CircuitInstruction.targets_copy()`` returns them.
+
+    Returns
+    -------
+    list of list of stim.GateTarget
+        One list per product, combiners removed, in measurement order.
+    """
+    products: list[list] = []
+    joined = False
+    for t in targets:
+        if t.is_combiner:
+            joined = True
+            continue
+        if joined and products:
+            products[-1].append(t)
+        else:
+            products.append([t])
+        joined = False
+    return products
 
 
 def sinter_tasks(

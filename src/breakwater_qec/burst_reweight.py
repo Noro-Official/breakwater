@@ -224,6 +224,7 @@ class BurstModel:
         self.loc_r = np.array(loc_r, float)[keep_a] if len(keep_a) else np.zeros(0)
         self.loc_xy = np.array([xy[q] for q in qs], float).reshape(-1, 2)
         self.loc_q = qs
+        self.loc_pauli = np.array(loc_pauli)[keep_a] if len(keep_a) else np.zeros(0, str)
         self.L2U = sp.csr_matrix(
             (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)), shape=(len(loc_unit), n_unit)
         )
@@ -257,9 +258,24 @@ class BurstModel:
         )
         p = np.zeros(len(s))
         dep = self.loc_kind == 0
-        pd = np.minimum(0.75, burst.p_depol * s[dep] * f[dep])
-        # DEPOLARIZE1(p) as three independent X, Y, Z channels, the way Stim's error model represents it
-        p[dep] = 0.5 - 0.5 * np.sqrt(np.clip(1 - 4 * pd / 3, 0, 1))
+        if burst.relax_model == "depolarizing":
+            pd = np.minimum(0.75, burst.p_depol * s[dep] * f[dep])
+            # DEPOLARIZE1(p) as three independent X, Y, Z channels, the way Stim's error model represents it
+            p[dep] = 0.5 - 0.5 * np.sqrt(np.clip(1 - 4 * pd / 3, 0, 1))
+        else:
+            # Pauli twirl of amplitude damping, as independent X, Y, Z channels with the same eigenvalues
+            g = np.clip(burst.p_depol * s[dep] * f[dep], 0, 1)
+            px = py = g / 4
+            pz = (1 - np.sqrt(1 - g)) / 2 - g / 4
+            lx, ly, lz = 1 - 2 * (py + pz), 1 - 2 * (px + pz), 1 - 2 * (px + py)
+            lx, ly, lz = (np.maximum(v, 1e-12) for v in (lx, ly, lz))
+            q = {
+                "X": (1 - np.sqrt(ly * lz / lx)) / 2,
+                "Y": (1 - np.sqrt(lx * lz / ly)) / 2,
+                "Z": (1 - np.sqrt(lx * ly / lz)) / 2,
+            }
+            pa = self.loc_pauli[dep]
+            p[dep] = np.select([pa == "X", pa == "Y", pa == "Z"], [q["X"], q["Y"], q["Z"]], 0.0)
         ph = self.loc_kind == 1
         p[ph] = np.minimum(0.5, burst.p_phase * s[ph])
         me = self.loc_kind == 2
