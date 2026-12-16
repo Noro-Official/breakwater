@@ -69,6 +69,14 @@ def test_perfect_report_resolves_a_track():
     assert evidence([0.5, 0.5]) == (0.0, 0.0)
 
 
+def test_required_hold_with_a_perfect_first_report():
+    """[RT] Thm 1 edge case (q_1 = 0): one perfect report settles a track, so the planner needs one report
+    and does not apply the bias law."""
+    r = required_hold(RecoveryProfile.exponential(0.0, 30.0), 10, 1e-3)
+    assert r.exact == 1
+    assert r.fixed_bias == 1.0
+
+
 def test_v14_split_floors():
     """[V14] Sec. IV.B and Table II: split floors under the T6 report channel, via [RT] Thm 1 and [V14] Eq. 5."""
     t6 = RecoveryProfile.v14_t6()
@@ -227,6 +235,11 @@ def test_floor_track_check_and_separation():
     meas = F.measurements_by_qubit(c)[0]
     assert F.complement_check(c, [meas], 0)[0]["is_track"]
     assert not F.complement_check(c, [meas[:2]], 0)[0]["is_track"]
+    # regression: a measurement included twice in the observable cancels, so the observable is constant
+    # and no set of reports can be a track for it
+    twice = stim.Circuit("R 0\nM 0\nOBSERVABLE_INCLUDE(0) rec[-1]\nOBSERVABLE_INCLUDE(0) rec[-1]")
+    assert F.measurement_maps(twice)[1] == {0: set()}
+    assert not F.complement_check(twice, [[0]], 0)[0]["is_track"]
     sep = F.separation(0.0009970, 1, 16384)
     assert sep["held_upper"] == pytest.approx(0.0003401, abs=2e-7)
     assert sep["ratio_lower"] > 2.93
