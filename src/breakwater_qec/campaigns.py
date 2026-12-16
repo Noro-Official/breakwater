@@ -20,7 +20,7 @@ import os
 import platform
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import as_completed
 from pathlib import Path
 
 import numpy as np
@@ -268,7 +268,9 @@ def step_blocks(bundle, out, kind, program, pilot, workers, limit, shard=0, of=1
         flush=True,
     )
     t0, done = time.perf_counter(), 0
-    with ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn")) as pool:
+    from .parallel import pool as _pool
+
+    with _pool(workers, mp.get_context("spawn")) as pool:
         futs = [pool.submit(_block, j) for j in jobs]
         for fu in as_completed(futs):
             name, res = fu.result()
