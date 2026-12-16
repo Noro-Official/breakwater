@@ -1,4 +1,4 @@
-"""Correlated matching, the twirled relaxation channel and product-measurement readout."""
+"""Correlated matching, the twirled relaxation channel, product-measurement readout and per-shot impacts."""
 
 import numpy as np
 import pytest
@@ -6,8 +6,8 @@ import pytest
 stim = pytest.importorskip("stim")
 pymatching = pytest.importorskip("pymatching")
 
-
 from breakwater_qec.burst_reweight import BurstModel, graphlike  # noqa: E402
+from breakwater_qec.impacts import ImpactDistribution, sample_impacts  # noqa: E402
 from breakwater_qec.open_model.decoders import firing_probabilities  # noqa: E402
 from breakwater_qec.stim_burst import (  # noqa: E402
     Burst,
@@ -129,3 +129,31 @@ def test_product_measurement_readout_flips():
     assert rates == pytest.approx([x(s[0], s[1]), x(s[1], s[2])], abs=0.006)
     with pytest.raises(ValueError):
         BurstModel(m).location_probabilities(b)
+
+
+def test_per_shot_sampler_matches_add_burst_for_one_impact():
+    c = _circuit(5, 6)
+    b = Burst(x=4, y=4, onset=2, length=2, tau=5, p_depol=0.2, p_phase=0.03, p_meas=0.05, tau_phase=9)
+    N = 40_000
+    bt = sample_impacts(c, b, N, ImpactDistribution(positions=[[4, 4]], onset=2), seed=5)
+    det = add_burst(c, b).compile_detector_sampler(seed=6).sample(N)
+    a, r = bt.detectors.mean(0), det.mean(0)
+    z = (a - r) / np.sqrt((a * (1 - a) + r * (1 - r)) / N + 1e-12)
+    assert np.abs(z).max() < 4.5
+    assert abs(z.mean()) < 0.5
+
+
+def test_per_shot_impacts_differ_and_respect_the_rate():
+    c = _circuit()
+    b = Burst(x=0, y=0, length=2, tau=4, p_depol=0.1)
+    bt = sample_impacts(
+        c,
+        b,
+        5000,
+        ImpactDistribution(onset=(0, 6), scale=("lognormal", 0.0, 0.3), rate_per_round=0.05),
+        seed=1,
+    )
+    assert len(np.unique(bt.impacts["x"])) == 5000
+    rounds = 7  # round_plan counts the final measurement round too
+    assert bt.impacts["hit"].mean() == pytest.approx(1 - np.exp(-0.05 * rounds), abs=0.03)
+    assert bt.detectors.shape == (5000, c.num_detectors)
