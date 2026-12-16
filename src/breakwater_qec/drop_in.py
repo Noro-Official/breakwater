@@ -236,6 +236,7 @@ def burst_matching(
     at=None,
     onset=None,
     ticks_per_round: int | None = None,
+    correlated: bool = False,
     **preset_options,
 ):
     """A `pymatching.Matching` for `circuit`'s own error model with one known burst added: for shots where a
@@ -245,14 +246,18 @@ def burst_matching(
     `pymatching.Matching.from_detector_error_model(add_bursts(circuit, ...).detector_error_model(...))`
     would, up to how Stim decomposes hyperedges, but in milliseconds once the circuit's model is built
     (`burst_model`). It needs the circuit, not only its detector error model, because a burst is placed by
-    qubit position and round."""
+    qubit position and round.
+
+    With `correlated=True` the result is PyMatching's correlated matching, built from the reweighted
+    detector error model with its hyperedge decompositions; its decode calls use the correlations unless
+    told otherwise."""
     model = burst_model(circuit, ticks_per_round)
     if preset is None and burst is None:
-        return model.matching(None)
+        return model.matching(None, correlated=correlated)
     bs = _as_bursts(circuit, preset, burst, at, onset, preset_options)
     if len(bs) != 1:
         raise ValueError("burst_matching takes one burst (one impact point and one onset)")
-    return model.matching(bs[0])
+    return model.matching(bs[0], correlated=correlated)
 
 
 class BurstAwareMatching:
@@ -283,6 +288,7 @@ class BurstAwareMatching:
         "spacing",
         "onset_step",
         "reach",
+        "correlated",
     }
 
     def __init__(

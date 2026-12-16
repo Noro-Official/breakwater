@@ -7,6 +7,41 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `breakwater_qec.theory`: the information limits behind hold the merge (PACER V14 Secs. IV-V, PACER
+  Recovery Theory). Exact single-track and parity risks (Theorem 1, V14 Eq. 5), recovery profiles
+  including V14's T6 channel, `required_hold` (exact, finite-bound bracket, Theorem 2 laws), the empirical
+  seam-fault dead time, an exact strip decoder with hidden seam faults, the seam-blind decoder, posterior
+  stopping (Theorem 7), track checks on a circuit's own detectors, V14's floor confidence construction,
+  minimum-rank summaries, Theorem 5 certificates and Theorem 6 protection bounds. See docs/THEORY.md.
+- `breakwater hold sweep` (`hold.sweep`): standard, held and split-and-wait CNOTs at several hold lengths
+  on the open model, with V14's T6 report channel on the new seam tracks, correlated matching, and the
+  theory's floor and required hold printed alongside. `--out` writes JSON with a `provenance` block (the
+  full command, seeds, package versions, commit and platform). `breakwater hold need` prints the required
+  hold.
+- docs/results/hold_sweep_d9.md: the d = 9 hold-length sweep on the open-model CNOT (not V14's simulator).
+- `breakwater_qec.impacts.sample_impacts`: a different impact (position, onset, strength, Poisson arrival)
+  for every shot, in one `FlipSimulator` pass.
+- Correlated matching: `burst_matching(..., correlated=True)`, `BurstAwareMatching(..., correlated=True)`,
+  `BurstModel.matching(burst, correlated=True)` and the sinter decoder's options.
+  `BurstModel.detector_error_model(burst)` exports the reweighted model; `burst_reweight.graphlike` drops
+  the errors matching cannot use and reports their mass.
+- `Burst(relax_model="twirled_amplitude_damping")`: relaxation as the Pauli twirl of amplitude damping
+  (biased towards X and Y) instead of symmetric depolarising. It is supported by `add_burst`, the
+  reweighting model and the impact sampler.
+- `breakwater_qec.parallel.pool`: worker pools that use one math-library thread per worker.
+- A `slow` pytest marker (`pytest -m "not slow"` for a quick run).
+
+### Changed
+- `add_burst` no longer refuses a burst with `p_meas > 0` on circuits with Pauli-product measurements (MPP,
+  MXX, MYY, MZZ); it flips their results, one instruction per product, and the measurement record is
+  unchanged. Code that relied on the `ValueError` now gets a noisy circuit instead. The reweighting model
+  (`burst_matching`, `BurstAwareMatching`) and `impacts.sample_impacts` still refuse them.
+- Parallel runners (`datasets.pmap`, campaign blocks, `rerun` shards) start their workers with one
+  math-library thread each.
+- docs/DESIGN.md records the engine decisions in the repository instead of linking to a private document.
+- docs/API_STABILITY.md: the Stim and PyMatching drop-ins have been public since 0.13, not 0.14.
+
 ## [0.13.0] - hold the merge
 
 ### Added

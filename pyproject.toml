@@ -60,6 +60,7 @@ breakwater_qec = ["protocols/*.json", "data/*.json", "hold/data/*.json", "hold/p
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: long statistical tests (deselect with -m 'not slow' for a quick run)"]
 
 [tool.ruff]
 line-length = 110

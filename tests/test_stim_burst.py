@@ -143,8 +143,15 @@ def test_unsupported_circuits_are_refused_not_silently_mishandled():
     m = stim.Circuit(
         "QUBIT_COORDS(0, 0) 0\nQUBIT_COORDS(1, 0) 1\nR 0 1\nMPP X0*X1\nDETECTOR(0, 0, 0) rec[-1]"
     )
+    # add_burst flips product-measurement readouts (one MPP per product); the reweighting model refuses them
+    assert "MPP(0.1" in str(add_burst(m, Burst(x=0, y=0, p_meas=0.1)))
+    from breakwater_qec.burst_reweight import BurstModel
+
+    mz = stim.Circuit(
+        "QUBIT_COORDS(0, 0) 0\nQUBIT_COORDS(1, 0) 1\nR 0 1\nMPP Z0*Z1\nDETECTOR(0, 0, 0) rec[-1]"
+    )
     with pytest.raises(ValueError, match="MPP"):
-        add_burst(m, Burst(x=0, y=0, p_meas=0.1))
+        BurstModel(mz).location_probabilities(Burst(x=0, y=0, p_meas=0.1))
     add_burst(m, Burst(x=0, y=0, p_depol=0.1))  # no readout flips: allowed
 
 

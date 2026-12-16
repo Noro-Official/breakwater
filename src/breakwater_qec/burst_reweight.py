@@ -224,10 +224,13 @@ class BurstModel:
         self.loc_r = np.array(loc_r, float)[keep_a] if len(keep_a) else np.zeros(0)
         self.loc_xy = np.array([xy[q] for q in qs], float).reshape(-1, 2)
         self.loc_q = qs
+        self.loc_pauli = np.array(loc_pauli)[keep_a] if len(keep_a) else np.zeros(0, str)
         self.L2U = sp.csr_matrix(
             (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)), shape=(len(loc_unit), n_unit)
         )
         self.n_units, self.n_edges, self.n_locations = n_unit, n_edge, len(loc_unit)
+        self.unit_comps = unit_comps
+        self._dem_text: list[str] | None = None
 
     # --- per burst -----------------------------------------------------------------------------------------
 
@@ -257,9 +260,24 @@ class BurstModel:
         )
         p = np.zeros(len(s))
         dep = self.loc_kind == 0
-        pd = np.minimum(0.75, burst.p_depol * s[dep] * f[dep])
-        # DEPOLARIZE1(p) as three independent X, Y, Z channels, the way Stim's error model represents it
-        p[dep] = 0.5 - 0.5 * np.sqrt(np.clip(1 - 4 * pd / 3, 0, 1))
+        if burst.relax_model == "depolarizing":
+            pd = np.minimum(0.75, burst.p_depol * s[dep] * f[dep])
+            # DEPOLARIZE1(p) as three independent X, Y, Z channels, the way Stim's error model represents it
+            p[dep] = 0.5 - 0.5 * np.sqrt(np.clip(1 - 4 * pd / 3, 0, 1))
+        else:
+            # Pauli twirl of amplitude damping, as independent X, Y, Z channels with the same eigenvalues
+            g = np.clip(burst.p_depol * s[dep] * f[dep], 0, 1)
+            px = py = g / 4
+            pz = (1 - np.sqrt(1 - g)) / 2 - g / 4
+            lx, ly, lz = 1 - 2 * (py + pz), 1 - 2 * (px + pz), 1 - 2 * (px + py)
+            lx, ly, lz = (np.maximum(v, 1e-12) for v in (lx, ly, lz))
+            q = {
+                "X": (1 - np.sqrt(ly * lz / lx)) / 2,
+                "Y": (1 - np.sqrt(lx * lz / ly)) / 2,
+                "Z": (1 - np.sqrt(lx * ly / lz)) / 2,
+            }
+            pa = self.loc_pauli[dep]
+            p[dep] = np.select([pa == "X", pa == "Y", pa == "Z"], [q["X"], q["Y"], q["Z"]], 0.0)
         ph = self.loc_kind == 1
         p[ph] = np.minimum(0.5, burst.p_phase * s[ph])
         me = self.loc_kind == 2
@@ -280,9 +298,101 @@ class BurstModel:
     def edge_probabilities(self, burst: Burst | None) -> np.ndarray:
         return np.clip((1 - np.exp(self.U2E.T @ self.symptom_log(burst))) / 2, 1e-15, 0.5 - 1e-12)
 
-    def matching(self, burst: Burst | None):
+    def unit_probabilities(self, burst: Burst | None) -> np.ndarray:
+        """Probability of every unit of the error model, with the burst added.
+
+        A unit is one symptom of the circuit's detector error model together with its graph-like
+        decomposition.
+
+        Parameters
+        ----------
+        burst : Burst or None
+            The burst to add; None gives the quiet model.
+
+        Returns
+        -------
+        numpy.ndarray
+            One probability per unit, in [0, 1/2].
+        """
+        return np.clip((1 - np.exp(self.symptom_log(burst))) / 2, 0.0, 0.5)
+
+    def _graphlike_units(self) -> list[bool]:
+        """Units whose decomposition is graph-like (every component has one or two detectors); the others
+        (Stim's decomposition failures, undetectable parts) are left out of the exported model, as matching
+        cannot use them."""
+        return [all(1 <= len(dets) <= 2 for dets, _ in comps) for comps in self.unit_comps]
+
+    def _unit_targets(self) -> list[str]:
+        if self._dem_text is None:
+            out = []
+            for comps in self.unit_comps:
+                parts = []
+                for dets, obs in comps:
+                    parts.append(" ".join([*(f"D{d}" for d in dets), *(f"L{o}" for o in obs)]))
+                out.append(" ^ ".join(pt for pt in parts if pt))
+            self._dem_text = out
+        return self._dem_text
+
+    def detector_error_model(
+        self, burst: Burst | None, min_probability: float = 1e-15, graphlike_only: bool = True
+    ):
+        """The reweighted detector error model, decomposed for correlated matching.
+
+        One error per unit, with its graph-like components separated by ``^``, which is the form
+        PyMatching's correlated matching needs.
+
+        Parameters
+        ----------
+        burst : Burst or None
+            The burst to add; None gives the quiet model.
+        min_probability : float, optional
+            Units at or below this probability are left out.
+        graphlike_only : bool, optional
+            True (the default, for decoding) leaves out errors matching cannot use: undecomposable
+            hyperedges and components with no detector (undetectable logical errors). Pass False for a model
+            to sample from, which keeps every error.
+
+        Returns
+        -------
+        stim.DetectorErrorModel
+        """
+        import stim
+
+        p = self.unit_probabilities(burst)
+        ok = self._graphlike_units() if graphlike_only else [True] * len(p)
+        lines = [
+            f"error({min(pi, 0.5):.17g}) {t}"
+            for pi, t, g in zip(p, self._unit_targets(), ok, strict=True)
+            if pi > min_probability and t and g
+        ]
+        lines.append(f"detector D{self.num_detectors - 1}" if self.num_detectors else "")
+        lines += [f"logical_observable L{o}" for o in range(self.num_observables)]
+        return stim.DetectorErrorModel("\n".join(x for x in lines if x))
+
+    def matching(self, burst: Burst | None, correlated: bool = False):
+        """A matcher for the circuit with the burst added.
+
+        Parameters
+        ----------
+        burst : Burst or None
+            The burst to add; None gives the quiet matcher.
+        correlated : bool, optional
+            Use PyMatching's correlated matching (PyMatching >= 2.3, the decoder PACER V14 uses), built
+            from `detector_error_model(burst)`.
+
+        Returns
+        -------
+        pymatching.Matching or CorrelatedMatching
+            A plain matcher, or with ``correlated=True`` a `CorrelatedMatching` whose decode calls use the
+            correlations by default.
+        """
         import pymatching
 
+        if correlated:
+            m = pymatching.Matching.from_detector_error_model(
+                self.detector_error_model(burst), enable_correlations=True
+            )
+            return CorrelatedMatching(m)
         p = self.edge_probabilities(burst)
         return pymatching.Matching.from_check_matrix(
             self.edges.H,
@@ -290,3 +400,70 @@ class BurstModel:
             faults_matrix=self.edges.O,
             use_virtual_boundary_node=True,
         )
+
+
+def graphlike(dem):
+    """Drop the errors that matching cannot use from a detector error model.
+
+    An error is dropped if any of its components has no detector or more than two. PyMatching's correlated
+    matching refuses such errors, and uncorrelated matching ignores them anyway. Use the result for
+    decoding only: it no longer contains undetectable logical errors, so it is wrong for sampling.
+
+    Parameters
+    ----------
+    dem : stim.DetectorErrorModel
+        A decomposed detector error model.
+
+    Returns
+    -------
+    tuple of (stim.DetectorErrorModel, float)
+        The filtered model (flattened) and the total probability of the dropped errors.
+    """
+    import stim
+
+    out = stim.DetectorErrorModel()
+    dropped = 0.0
+    for inst in dem.flattened():
+        if inst.type == "error":
+            comps, cur = [], 0
+            for t in inst.targets_copy():
+                if t.is_separator():
+                    comps.append(cur)
+                    cur = 0
+                elif t.is_relative_detector_id():
+                    cur += 1
+            comps.append(cur)
+            if max(comps) > 2 or min(comps) == 0:
+                dropped += inst.args_copy()[0]
+                continue
+        out.append(inst)
+    return out, dropped
+
+
+class CorrelatedMatching:
+    """A `pymatching.Matching` built with correlations, whose decode calls use them unless told not to.
+
+    Every other attribute is forwarded to the wrapped matcher.
+
+    Parameters
+    ----------
+    matching : pymatching.Matching
+        A matcher built with ``enable_correlations=True``.
+    """
+
+    def __init__(self, matching):
+        self.matching = matching
+        self.num_detectors = matching.num_detectors
+
+    def decode_batch(self, shots, **kw):
+        """`pymatching.Matching.decode_batch` with ``enable_correlations=True`` by default."""
+        kw.setdefault("enable_correlations", True)
+        return self.matching.decode_batch(shots, **kw)
+
+    def decode(self, syndrome, **kw):
+        """`pymatching.Matching.decode` with ``enable_correlations=True`` by default."""
+        kw.setdefault("enable_correlations", True)
+        return self.matching.decode(syndrome, **kw)
+
+    def __getattr__(self, name):
+        return getattr(self.matching, name)

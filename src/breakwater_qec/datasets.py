@@ -173,10 +173,10 @@ def pmap(fn: Callable, items: Iterable, workers: int = 1, progress: bool = False
             out.append(fn(x))
             tick(i)
         return out
-    from concurrent.futures import ProcessPoolExecutor
+    from .parallel import pool
 
     out = []
-    with ProcessPoolExecutor(max_workers=min(workers, len(items))) as ex:
+    with pool(min(workers, len(items))) as ex:
         for i, r in enumerate(ex.map(fn, items), 1):
             out.append(r)
             tick(i)

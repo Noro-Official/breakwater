@@ -679,6 +679,84 @@ def _hold_decoders(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hold_sweep(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold.sweep import sweep, t6
+
+    holds = [int(x) for x in args.holds.split(",") if x.strip()]
+    r = sweep(
+        args.distance,
+        holds,
+        p=args.p,
+        shots=args.shots,
+        basis=args.basis,
+        report_channel=None if args.no_report_channel else t6,
+        correlated=not args.uncorrelated,
+        seed=args.seed,
+    )
+    print(r.table())
+    if args.out:
+        from dataclasses import asdict
+
+        out = asdict(r)
+        out["provenance"] = _sweep_provenance(args)
+        Path(args.out).write_text(json.dumps(out, indent=1, default=str) + "\n")
+    return 0
+
+
+def _sweep_provenance(args: argparse.Namespace) -> dict:
+    """What a `hold sweep` result needs to be rerun: command, seeds, versions and where it ran."""
+    import platform
+    import time
+
+    from breakwater_qec import __version__
+    from breakwater_qec.certify import _commit
+
+    versions: dict[str, str | None] = {"breakwater_qec": __version__, "python": platform.python_version()}
+    for mod in ("numpy", "scipy", "stim", "pymatching"):
+        try:
+            versions[mod] = __import__(mod).__version__
+        except Exception:
+            versions[mod] = None
+    cmd = f"breakwater hold sweep -d {args.distance} --holds {args.holds} --p {args.p!r} --shots {args.shots}"
+    cmd += f" --basis {args.basis} --seed {args.seed}"
+    if args.no_report_channel:
+        cmd += " --no-report-channel"
+    if args.uncorrelated:
+        cmd += " --uncorrelated"
+    return {
+        "command": cmd,
+        "seed": args.seed,
+        "seed_rule": "arm k samples with seed + k: standard A k = 0; hold i (0-based): B 1 + 2i, C 2 + 2i",
+        "model": "breakwater open-model CNOT (operations.cnot), not PACER V14's simulator",
+        "versions": versions,
+        "commit": _commit(),
+        "platform": platform.platform(),
+        "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
+
+
+def _hold_need(args: argparse.Namespace) -> int:
+    from breakwater_qec.theory.planner import required_hold, seam_dead_time
+    from breakwater_qec.theory.tracks import RecoveryProfile
+
+    if args.profile == "t6":
+        prof = RecoveryProfile.v14_t6()
+    elif args.profile == "exponential":
+        prof = RecoveryProfile.exponential(args.q0, args.tau, args.t0)
+    else:
+        prof = RecoveryProfile.power(args.c, args.beta, args.tau, args.b0)
+    m = args.tracks or args.distance + 1
+    for eps in args.eps:
+        print(required_hold(prof, m, eps).report())
+    if args.p_seam:
+        dt = seam_dead_time(args.p_seam, args.tau, m)
+        print(
+            f"hidden seam faults at {args.p_seam:g} per pair per round add about {dt.fit:.0f} rounds "
+            f"(closed form {dt.closed_form:.0f}); {dt.note}"
+        )
+    return 0
+
+
 def _hold_confirm(args: argparse.Namespace) -> int:
     from breakwater_qec.hold import confirm as hc
 
@@ -1171,6 +1249,39 @@ def main(argv: list[str] | None = None) -> int:
     hf.add_argument("--simulator", help="lattice-surgery-burst-protection checkout or its pacer_simulator/")
     hf.add_argument("--timing-shots", type=int, default=200)
     hf.set_defaults(func=_hold_followup)
+    hs = hsub.add_parser(
+        "sweep",
+        help="standard, held and split-and-wait CNOTs at several hold lengths, against the theory's prediction",
+    )
+    hs.add_argument("--distance", "-d", type=int, default=9)
+    hs.add_argument(
+        "--holds", default="10,20,30,50", help="comma-separated extra rounds (default 10,20,30,50)"
+    )
+    hs.add_argument("--p", type=float, default=1e-3, help="background error strength (default 1e-3)")
+    hs.add_argument("--shots", type=int, default=4096)
+    hs.add_argument("--basis", choices=["Z", "X"], default="Z")
+    hs.add_argument("--no-report-channel", action="store_true", help="background only (no T6 report flips)")
+    hs.add_argument(
+        "--uncorrelated", action="store_true", help="plain matching instead of correlated matching"
+    )
+    hs.add_argument("--seed", type=int, default=2026121501)
+    hs.add_argument("--out", help="write the result as JSON")
+    hs.set_defaults(func=_hold_sweep)
+    hn = hsub.add_parser(
+        "need", help="how many merge reports a recovering seam needs (isolated-track theory)"
+    )
+    hn.add_argument("--distance", "-d", type=int, default=9)
+    hn.add_argument("--tracks", type=int, help="number of seam tracks (default d + 1)")
+    hn.add_argument("--eps", type=float, nargs="+", default=[1e-3, 1e-6])
+    hn.add_argument("--profile", choices=["t6", "exponential", "power"], default="t6")
+    hn.add_argument("--q0", type=float, default=0.5)
+    hn.add_argument("--tau", type=float, default=30.0)
+    hn.add_argument("--t0", type=float, default=0.0)
+    hn.add_argument("--c", type=float, default=1.0)
+    hn.add_argument("--beta", type=float, default=1.0)
+    hn.add_argument("--b0", type=float, default=0.0)
+    hn.add_argument("--p-seam", type=float, help="hidden seam data-fault rate per pair per round")
+    hn.set_defaults(func=_hold_need)
     r = rsub.add_parser("regenerate", help="rerun sampled archived tasks through the native PACER simulator")
     r.add_argument(
         "--sim", required=True, help="checkout of the PACER research repository (scripts/, src/, configs/)"

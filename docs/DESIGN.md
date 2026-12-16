@@ -1,9 +1,25 @@
 # Design
 
-The living design document is the Claude Doc "FABLE-Inspect: Design Doc"
-(https://claude.ai/artifact/F2XBqWyU46U7FVQfEiz1Ro), which covers objectives, the evidence ledger,
-core abstractions, engines, correctness, performance, interfaces, related work and milestones.
-The software has since been named Breakwater; FABLE remains the name of its decision method.
+The maintainer keeps a fuller working design document ("FABLE-Inspect: Design Doc") that is not public.
+This page records the decisions that matter for using and contributing to the code. The software has since
+been named Breakwater; FABLE remains the name of its decision method.
+
+## Engine decisions (0.14)
+
+- A burst's relaxation channel is pluggable (`Burst.relax_model`): symmetric depolarising (the default,
+  unchanged so that frozen results reproduce) or the Pauli twirl of amplitude damping. Overlapping bursts
+  compose through Pauli eigenvalues, and the reweighting model converts each channel to the independent
+  X, Y, Z form a detector error model uses, so fast and rebuilt models agree exactly.
+- Readout flips on Pauli-product measurements (MPP, MXX, MYY, MZZ) are applied by `add_burst`, one
+  instruction per product. The reweighting model does not model them yet and says so.
+- Correlated matching (PyMatching 2.3+) is available wherever Breakwater builds a matcher. Errors that
+  Stim cannot decompose into graph-like parts are dropped from the model correlated matching sees, as
+  uncorrelated matching already ignores them (`burst_reweight.graphlike` reports the mass dropped).
+- `impacts.sample_impacts` draws a separate impact for every shot in one `FlipSimulator` pass. It is tested
+  against `add_burst` shot statistics, not bit for bit.
+- `breakwater_qec.theory` holds the isolated-track theory. The tests check every theorem it implements
+  numerically against brute force or against the numbers in the V14 manuscript; none has had outside
+  review.
 
 ## Decisions recorded in code so far
 

@@ -246,7 +246,6 @@ def run_shard(
 ) -> dict:
     """Runs every arm and mode for events with index % shards == shard, split across worker processes."""
     import multiprocessing as mp  # noqa: PLC0415
-    from concurrent.futures import ProcessPoolExecutor  # noqa: PLC0415
 
     import numpy as np  # noqa: PLC0415
 
@@ -260,7 +259,9 @@ def run_shard(
         for part in parts
         if part
     ]
-    with ProcessPoolExecutor(max_workers=len(args), mp_context=mp.get_context("spawn")) as pool:
+    from .parallel import pool as _pool  # noqa: PLC0415
+
+    with _pool(len(args), mp.get_context("spawn")) as pool:
         results = list(pool.map(_shard_worker, args))
     rows = [r for res in results for r in res["rows"]]
     failures = [f for res in results for f in res["failures"]]
