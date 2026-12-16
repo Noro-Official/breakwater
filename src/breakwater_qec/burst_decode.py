@@ -18,6 +18,9 @@ is calibrated on simulated quiet shots so the decoder departs from quiet decodin
 
 Information set: ESTIMATED_EVENT (deployable).
 
+`correlated=True` matches with PyMatching's correlated matching (the quiet and every candidate matcher),
+the decoder PACER V14 uses; the candidate scores are unchanged.
+
 Two construction methods give the same decoder. `method="reweight"` (default) maps burst locations to
 error-model edges once (`burst_reweight.BurstModel`), so each candidate costs a few sparse products, and
 each candidate's matcher is built only when a shot first selects it. `method="rebuild"` builds every
@@ -81,11 +84,15 @@ class BurstAwareDecoder:
         method: str = "reweight",
         model=None,
         cache_size: int | None = 256,
+        correlated: bool = False,
         **grid_kw,
     ):
         import pymatching
 
         self.circuit, self.template, self.method = circuit, template, method
+        self.correlated = correlated
+        if correlated and method != "reweight":
+            raise ValueError("correlated matching needs method='reweight'")
         self.candidates = (
             candidates if candidates is not None else candidate_grid(circuit, template, **grid_kw)
         )
@@ -102,7 +109,7 @@ class BurstAwareDecoder:
             from .burst_reweight import BurstModel
 
             self.model = model or BurstModel(circuit)
-            self.quiet = self.model.matching(None)
+            self.quiet = self.model.matching(None, correlated=correlated)
             q0 = self.model.detector_probabilities(None)
             for c in self.candidates:
                 q = self.model.detector_probabilities(self._burst(c))
@@ -138,7 +145,7 @@ class BurstAwareDecoder:
         if k in self._matchers:
             self._matchers.move_to_end(k)
             return self._matchers[k]
-        m = self.model.matching(self._burst(self.candidates[k]))
+        m = self.model.matching(self._burst(self.candidates[k]), correlated=self.correlated)
         self._matchers[k] = m
         if self.cache_size is not None:
             while len(self._matchers) > self.cache_size:
