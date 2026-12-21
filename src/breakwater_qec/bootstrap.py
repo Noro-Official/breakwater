@@ -50,7 +50,9 @@ class StratifiedEventBootstrap:
 
     def replicates(self, values: np.ndarray) -> np.ndarray:
         """Bootstrap replicates of the population-weighted mean, shape (n_boot,)."""
-        return sum(self.boot_weights[:, h] * values[self.boot_idx[h]].mean(1) for h in range(self.n_strata))
+        return np.asarray(
+            sum(self.boot_weights[:, h] * values[self.boot_idx[h]].mean(1) for h in range(self.n_strata))
+        )
 
     def replicates_binomial(self, values: np.ndarray, shots: np.ndarray, key: str) -> np.ndarray:
         """Replicates with within-event binomial resampling (see module docstring).

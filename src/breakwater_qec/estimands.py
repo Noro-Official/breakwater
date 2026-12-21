@@ -386,12 +386,14 @@ def excess_effect(
     """
     table.require_paired([(arm, dec, m) for _, arm, dec in terms for m in MODES])
     point = sum(c * excess_risk(table, boot, arm, dec, baseline, endpoint=endpoint) for c, arm, dec in terms)
-    reps = sum(
-        c
-        * excess_risk(
-            table, boot, arm, dec, baseline, replicates=True, endpoint=endpoint, within_event=within_event
+    reps = np.asarray(
+        sum(
+            c
+            * excess_risk(
+                table, boot, arm, dec, baseline, replicates=True, endpoint=endpoint, within_event=within_event
+            )
+            for c, arm, dec in terms
         )
-        for c, arm, dec in terms
     )
     return make_effect(label, point, reps, tuple(dict.fromkeys(t[2] for t in terms)))
 
