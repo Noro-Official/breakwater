@@ -60,15 +60,23 @@ def measurement_maps(circuit):
         if isinstance(inst, stim.CircuitRepeatBlock):  # pragma: no cover (flattened has none)
             continue
         if inst.name == "DETECTOR":
-            dets.append({k + t.value for t in inst.targets_copy() if t.is_measurement_record_target})
+            dets.append(_parity_support(k, inst))
         elif inst.name == "OBSERVABLE_INCLUDE":
             o = int(inst.gate_args_copy()[0])
-            obs.setdefault(o, set()).update(
-                k + t.value for t in inst.targets_copy() if t.is_measurement_record_target
-            )
+            # a measurement included twice cancels: supports combine by symmetric difference
+            obs[o] = obs.get(o, set()) ^ _parity_support(k, inst)
         else:
             k += _instruction_measurements(inst)
     return dets, obs
+
+
+def _parity_support(k: int, inst) -> set:
+    """Absolute measurement indices whose parity `inst` takes (a repeated record target cancels)."""
+    out: set = set()
+    for t in inst.targets_copy():
+        if t.is_measurement_record_target:
+            out ^= {k + t.value}
+    return out
 
 
 def measurements_by_qubit(circuit) -> dict[int, list[int]]:

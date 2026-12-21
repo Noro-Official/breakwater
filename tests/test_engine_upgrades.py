@@ -143,6 +143,27 @@ def test_per_shot_sampler_matches_add_burst_for_one_impact():
     assert abs(z.mean()) < 0.5
 
 
+@pytest.mark.parametrize("model", ["depolarizing", "twirled_amplitude_damping"])
+def test_per_shot_sampler_applies_the_cutoff_like_add_burst(model):
+    """Every burst probability here is below `cutoff`, so add_burst adds nothing and neither may the sampler."""
+    c = stim.Circuit.generated("surface_code:rotated_memory_x", distance=3, rounds=4)
+    b = Burst(
+        x=2,
+        y=2,
+        onset=1,
+        length=2,
+        tau=4,
+        p_depol=0.05,
+        p_phase=0.03,
+        p_meas=0.04,
+        cutoff=0.1,
+        relax_model=model,
+    )
+    assert add_burst(c, b).detector_error_model().num_errors == 0
+    bt = sample_impacts(c, b, 2000, ImpactDistribution(positions=[[2, 2]], onset=1), seed=3)
+    assert not bt.detectors.any()
+
+
 def test_per_shot_impacts_differ_and_respect_the_rate():
     c = _circuit()
     b = Burst(x=0, y=0, length=2, tau=4, p_depol=0.1)

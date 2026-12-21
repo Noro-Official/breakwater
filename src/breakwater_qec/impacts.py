@@ -300,8 +300,28 @@ class _Shots:
         t, allq = self.template, slice(None)
         s = self._strength(allq, r, "depol")
         sz = self._strength(allq, r, "phase") if t.tau_phase is not None else s
-        if t.p_depol > 0:
-            g = t.p_depol * s * self.f * self.scale[None, :]
+        g = t.p_depol * s * self.f * self.scale[None, :] if t.p_depol > 0 else None
+        pz_phase = np.minimum(0.5, t.p_phase * sz * self.scale[None, :]) if t.p_phase > 0 else None
+        # add_burst leaves out any channel whose probability is at most `cutoff`; do the same per shot
+        if t.relax_model == "depolarizing":
+            if g is not None:
+                g = np.where(np.minimum(g, 0.75) > t.cutoff, g, 0.0)
+            if pz_phase is not None:
+                pz_phase = np.where(pz_phase > t.cutoff, pz_phase, 0.0)
+        elif g is not None or pz_phase is not None:
+            # twirled: add_burst writes relaxation and phase as one Pauli channel and cuts on its total
+            gg = np.clip(g, 0, 1) if g is not None else 0.0
+            px = gg / 4
+            pzr = (1 - np.sqrt(1 - gg)) / 2 - gg / 4
+            ph = 1 - 2 * (pz_phase if pz_phase is not None else 0.0)
+            lxy = (1 - 2 * (px + pzr)) * ph
+            total = (3 - 2 * lxy - (1 - 4 * px)) / 4
+            keep = total > t.cutoff
+            if g is not None:
+                g = np.where(keep, g, 0.0)
+            if pz_phase is not None:
+                pz_phase = np.where(keep, pz_phase, 0.0)
+        if g is not None:
             u = self.rng.random(g.shape)
             if t.relax_model == "depolarizing":
                 pd = np.minimum(g, 0.75)
@@ -313,9 +333,8 @@ class _Shots:
                 edges = [(0 * px, px), (px, 2 * px), (2 * px, 2 * px + pz)]
             for (a, b), pa in zip(edges, "XYZ", strict=True):
                 self._apply(pa, self.qubits, (u >= a) & (u < b))
-        if t.p_phase > 0:
-            pz = np.minimum(0.5, t.p_phase * sz * self.scale[None, :])
-            self._apply("Z", self.qubits, self.rng.random(pz.shape) < pz)
+        if pz_phase is not None:
+            self._apply("Z", self.qubits, self.rng.random(pz_phase.shape) < pz_phase)
 
     def meas_noise(self, inst, r: float) -> None:
         pa = MEASUREMENTS.get(inst.name)
@@ -329,4 +348,5 @@ class _Shots:
             return
         s = self._strength(rows, r, "meas")
         p = np.minimum(0.5, self.template.p_meas * s * self.f[rows] * self.scale[None, :])
+        p = np.where(p > self.template.cutoff, p, 0.0)  # as add_burst: flips at most `cutoff` are left out
         self._apply(pa, self.qubits[rows], self.rng.random(p.shape) < p)

@@ -176,7 +176,10 @@ def required_hold(
                 "the law assumes n << tau; here n is a sizeable fraction of tau, use the exact value"
             )
     b0 = 1 - 2 * float(profile.flips(1)[0])
-    if b0 > 0.05:
+    if b0 >= 1:  # a perfect first report: one report settles the track, and the bias law has no meaning
+        fixed = 1.0
+        notes.append("the first report is perfect: one report settles each track")
+    elif b0 > 0.05:
         fixed = L / (-math.log(1 - b0**2) / 2)
         notes.append(
             f"the first report already has bias {b0:.2f}: bounded-time regime, the tau-exponents of the "
