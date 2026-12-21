@@ -42,6 +42,15 @@ All notable changes to Breakwater are recorded here. The format follows
 - docs/DESIGN.md records the engine decisions in the repository instead of linking to a private document.
 - docs/API_STABILITY.md: the Stim and PyMatching drop-ins have been public since 0.13, not 0.14.
 
+### Fixed
+- `open_model.compile_operation` no longer keeps a check compared only with its qubits' preparation unless
+  every qubit was prepared that round. Seam checks that are new at a merge had been kept as detectors that
+  reached back to the patch's |+> preparation, so single faults in between fired three detectors and
+  matching decoded them wrongly. The open-model CNOT failed about 2% of the time per basis at p = 1e-3 with
+  no burst, at d = 5, 7 and 9 alike, and held CNOTs about three times as often. Results that sample the
+  open model with a matching decoder (`hold assess` replays, `hold decoders`, `hold sweep`,
+  docs/results/hold_sweep_d9.md) carried that floor; results from the PACER simulator did not.
+
 ## [0.13.0] - hold the merge
 
 ### Added

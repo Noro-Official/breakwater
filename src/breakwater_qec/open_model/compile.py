@@ -82,6 +82,7 @@ def compile_operation(
         return {q for (_t, sup) in op.tables[table].values() for q in sup}
 
     R = len(op.rounds)
+    entered: dict[int, int] = {}  # data qubit -> round it was prepared
     for r, table in enumerate(op.rounds):
         need = data_in(table)
         new = sorted(need - live)
@@ -93,6 +94,8 @@ def compile_operation(
                 if grp:
                     c.append("R" if b == "Z" else "RX", [qi[q] for q in grp])
             live |= set(new)
+            for q in new:
+                entered[q] = r
         gone = sorted(live - need)
         if gone:
             for b in ("Z", "X"):
@@ -157,7 +160,13 @@ def compile_operation(
             ):
                 cands.append(([arecs[i - 1]["rec"], cur["rec"]], (x, y, cur["round"])))
             else:
-                cands.append(([cur["rec"]], (x, y, cur["round"])))
+                # A check compared with nothing but its qubits' preparation is a candidate only when every
+                # qubit was prepared this round. Otherwise the detector can reach back to an old preparation
+                # (a seam check that is new at a merge, whose patch half is fixed only because the patch
+                # began in |+>): single faults between then and now fire three detectors, which a matching
+                # decoder cannot decompose, and the gate shows a failure floor that does not fall with d.
+                if all(entered.get(q, -1) == cur["round"] for q in sup):
+                    cands.append(([cur["rec"]], (x, y, cur["round"])))
                 if i:
                     prv = arecs[i - 1]
                     cands.append(([prv["rec"], cur["rec"]], (x, y, cur["round"])))
