@@ -57,6 +57,9 @@ burst at all, a distance-7 color code failed 8.9% of the time.
 - docs/results/hold_sweep_d9.md and docs/THEORY.md: rerun on the corrected open-model CNOT. The earlier
   conclusion that longer holds cost background exposure was caused by the detector bug below and is
   withdrawn.
+- docs/BENCHMARK.md: reference scores rerun on the corrected CNOT (means unchanged at 0.16 and 0.10; decoder E
+  closes 40% of the gap on the central CNOT, not 57%). docs/results/open_model_vs_pacer.md is marked as
+  predating the fix.
 - `open_model.compile_operation` no longer keeps a check compared only with its qubits' preparation unless
   every qubit was prepared that round. Seam checks that are new at a merge had been kept as detectors that
   reached back to the patch's |+> preparation, so single faults in between fired three detectors and
