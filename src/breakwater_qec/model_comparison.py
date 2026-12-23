@@ -149,6 +149,15 @@ def _fmt(v) -> str:
     return f"{d * 1e3:+.2f} ({lo * 1e3:+.2f} to {hi * 1e3:+.2f})"
 
 
+# The stored open-model runs behind this page sampled the CNOT before PR #19. Drop this once they are rerun.
+PREDATES_FIX = [
+    "> **The open-model CNOT column predates a fix.** These runs used an open-model CNOT with a detector bug",
+    "> (fixed in PR #19) that added false burst-free failures under matching. The `cnot_*` rows need a rerun",
+    "> with the `open-model` workflow before their size or direction is relied on. PACER's values are unaffected.",
+    "",
+]
+
+
 def markdown(rows: list[dict]) -> str:
     lines = [
         "# Open model against PACER",
@@ -156,6 +165,7 @@ def markdown(rows: list[dict]) -> str:
         "Excess-risk difference, comparator minus typed, in units of 10⁻³ per operation, with 95% intervals.",
         "Positive means typed is lower. Only the direction is compared; see `model_comparison.py` for why.",
         "",
+        *PREDATES_FIX,
         "| configuration | comparison | open model | PACER | PACER source | verdict |",
         "|---|---|---|---|---|---|",
     ]

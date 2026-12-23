@@ -67,7 +67,7 @@ from breakwater_qec.joint import optimize_joint
 from breakwater_qec.matchability import UnmatchableModelError
 from breakwater_qec.records import IntegrityError, TaskTable
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 __all__ = [
     "hold",

@@ -7,6 +7,12 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - silent failures fixed
+
+**Upgrade if you decoded anything other than a surface or repetition code.** Up to 0.13.0, Breakwater's
+matching decoders accepted color codes and silently ignored the errors matching cannot represent. With no
+burst at all, a distance-7 color code failed 8.9% of the time.
+
 ### Added
 - `breakwater_qec.theory`: the information limits behind hold the merge (PACER V14 Secs. IV-V, PACER
   Recovery Theory). Exact single-track and parity risks (Theorem 1, V14 Eq. 5), recovery profiles
@@ -33,6 +39,10 @@ All notable changes to Breakwater are recorded here. The format follows
 - A `slow` pytest marker (`pytest -m "not slow"` for a quick run).
 
 ### Changed
+- Every matcher Breakwater builds raises `UnmatchableModelError` when the circuit's error model contains
+  errors matching cannot use, and reports how much probability would have been dropped.
+  `on_unmatchable="warn"` or `"ignore"` on `burst_matching`, `BurstAwareMatching` and `BurstModel` keeps the
+  old behaviour. `sinter_tasks` warns, because the decoder is chosen later.
 - `add_burst` no longer refuses a burst with `p_meas > 0` on circuits with Pauli-product measurements (MPP,
   MXX, MYY, MZZ); it flips their results, one instruction per product, and the measurement record is
   unchanged. Code that relied on the `ValueError` now gets a noisy circuit instead. The reweighting model
@@ -43,6 +53,10 @@ All notable changes to Breakwater are recorded here. The format follows
 - docs/API_STABILITY.md: the Stim and PyMatching drop-ins have been public since 0.13, not 0.14.
 
 ### Fixed
+- The `sinter` and `bposd` extras can be installed together (`bposd` no longer pins `sinter<1.16`).
+- docs/results/hold_sweep_d9.md and docs/THEORY.md: rerun on the corrected open-model CNOT. The earlier
+  conclusion that longer holds cost background exposure was caused by the detector bug below and is
+  withdrawn.
 - `open_model.compile_operation` no longer keeps a check compared only with its qubits' preparation unless
   every qubit was prepared that round. Seam checks that are new at a merge had been kept as detectors that
   reached back to the patch's |+> preparation, so single faults in between fired three detectors and

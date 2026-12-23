@@ -67,10 +67,11 @@ which is not yet in Breakwater.
 CNOT. The arms are standard (A), held (B) and split-and-wait (C), and the T6 channel is applied to the new
 ZZ seam tracks only. Decoding uses correlated matching on the background model. The output lists failures
 next to the theory's floor and required hold. At d = 5 (4,096 shots) the floor for C matches V14 Table II
-exactly (11.855%). Held failures fall from 333 at +5 to 183 at +10. Beyond that, extra background exposure
-dominates: 224 at +20, of which 182 occur without the report channel. At d = 9
-([results](results/hold_sweep_d9.md)), the readout part of the gain is gone by +10 (19 reports, against the
-16 the theory asks for 1e-3). Longer holds only add exposure: 187 held failures at +10 against 427 at +50.
+exactly (11.855%). Held failures fall from 245 at +5 to 40 at +10 and 7 at +20, and background failures stay
+at 13 or fewer in every arm. At d = 9 ([results](results/hold_sweep_d9.md)), held failures fall to 27 at +10
+(19 reports, against the 16 the theory asks for 1e-3), 1 at +20 and 0 beyond, while split-and-wait stays at
+11 to 12.5%. An earlier version of this page reported that longer holds add exposure. That came from a
+detector bug in the open-model CNOT, since fixed.
 This is an independent implementation of the protocol, not V14's simulator.
 
 ## References

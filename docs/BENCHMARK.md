@@ -12,7 +12,6 @@ The benchmark needs only the open model, not PACER's simulator:
 pip install "breakwater-qec[open] @ git+https://github.com/Noro-Official/breakwater"
 ```
 
-(The repository is private for now; until it opens, install from a copy you were given.)
 
 ## Submitting a layout
 
