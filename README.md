@@ -72,13 +72,14 @@ hit by a strong simulated burst:
 
 | distance | PyMatching, correlated | Breakwater, no settings | |
 |---|---|---|---|
-| 5 | 1.95% | 1.60% | 1.2 times fewer failures |
-| 7 | 0.335% | 0.211% | 1.6 times |
-| 9 | 0.0346% | 0.0167% | 2.1 times |
+| 5 | 1.95% | 1.50% | 1.3 times fewer failures |
+| 7 | 0.335% | 0.173% | 1.9 times |
+| 9 | 0.0346% | 0.0129% | 2.7 times |
 
 For weak bursts there is no measurable gain, and color and qLDPC codes gain little or nothing so far. On ordinary shots
-it does as well as PyMatching to within what 4 million shots can show. All of this is simulation. The full comparison,
-including Tesseract, BP+OSD and what false alarms cost: [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md).
+it does as well as PyMatching to within what 4 million shots can show (at d = 5), in 1.2 to 1.7 times the time.
+All of this is simulation. The full comparison,
+including Tesseract, BP+OSD, speed and what false alarms cost: [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md).
 
 ### Hold the merge
 

@@ -16,32 +16,32 @@
     "matching": {
      "failures": 60,
      "shots": 60000,
-     "us_per_shot": 1.9750042999930884
+     "us_per_shot": 4.833949816672127
     },
     "matching_corr": {
      "failures": 39,
      "shots": 60000,
-     "us_per_shot": 5.673683000001499
+     "us_per_shot": 18.41745166664926
     },
     "bw": {
      "failures": 36,
      "shots": 60000,
-     "us_per_shot": 33.44389473333346
+     "us_per_shot": 75.72861499999513
     },
     "bw_named": {
-     "failures": 39,
+     "failures": 40,
      "shots": 60000,
-     "us_per_shot": 15.619874016662532
+     "us_per_shot": 44.936657866674075
     },
     "bw_eager": {
-     "failures": 39,
+     "failures": 40,
      "shots": 60000,
-     "us_per_shot": 28.36029671666438
+     "us_per_shot": 95.39932518332535
     },
     "told": {
      "failures": 40,
      "shots": 60000,
-     "us_per_shot": 5.322480900016065
+     "us_per_shot": 19.91090898335036
     }
    }
   },
@@ -61,32 +61,32 @@
     "matching": {
      "failures": 346,
      "shots": 60000,
-     "us_per_shot": 3.2003509666689447
+     "us_per_shot": 7.6587925000088335
     },
     "matching_corr": {
      "failures": 240,
      "shots": 60000,
-     "us_per_shot": 8.622200633332492
+     "us_per_shot": 28.07477106665222
     },
     "bw": {
-     "failures": 231,
+     "failures": 221,
      "shots": 60000,
-     "us_per_shot": 48.004315599988935
+     "us_per_shot": 135.1803721833221
     },
     "bw_named": {
-     "failures": 222,
+     "failures": 217,
      "shots": 60000,
-     "us_per_shot": 22.696599416667596
+     "us_per_shot": 89.14859193332632
     },
     "bw_eager": {
-     "failures": 188,
+     "failures": 170,
      "shots": 60000,
-     "us_per_shot": 38.66863218333189
+     "us_per_shot": 133.12685809999795
     },
     "told": {
      "failures": 152,
      "shots": 60000,
-     "us_per_shot": 8.360194283356273
+     "us_per_shot": 30.56181208333631
     }
    }
   },
@@ -106,32 +106,32 @@
     "matching": {
      "failures": 1575,
      "shots": 60000,
-     "us_per_shot": 6.358465166673947
+     "us_per_shot": 17.39257981666924
     },
     "matching_corr": {
      "failures": 1169,
      "shots": 60000,
-     "us_per_shot": 18.10293809999166
+     "us_per_shot": 52.265995066666925
     },
     "bw": {
-     "failures": 963,
+     "failures": 901,
      "shots": 60000,
-     "us_per_shot": 65.14530049998939
+     "us_per_shot": 197.51864676665414
     },
     "bw_named": {
-     "failures": 916,
+     "failures": 872,
      "shots": 60000,
-     "us_per_shot": 38.51181688332872
+     "us_per_shot": 156.37347468332337
     },
     "bw_eager": {
-     "failures": 775,
+     "failures": 766,
      "shots": 60000,
-     "us_per_shot": 59.36358771665861
+     "us_per_shot": 212.9708222500085
     },
     "told": {
      "failures": 730,
      "shots": 60000,
-     "us_per_shot": 17.72927001666176
+     "us_per_shot": 52.06372548332183
     }
    }
   },
@@ -151,32 +151,32 @@
     "matching": {
      "failures": 28,
      "shots": 240000,
-     "us_per_shot": 5.032400929174704
+     "us_per_shot": 17.412931345840356
     },
     "matching_corr": {
      "failures": 8,
      "shots": 240000,
-     "us_per_shot": 16.175648875006726
+     "us_per_shot": 58.8326160666611
     },
     "bw": {
-     "failures": 10,
-     "shots": 240000,
-     "us_per_shot": 93.3545770291668
-    },
-    "bw_named": {
      "failures": 8,
      "shots": 240000,
-     "us_per_shot": 45.405328141665294
+     "us_per_shot": 199.39465422083535
+    },
+    "bw_named": {
+     "failures": 6,
+     "shots": 240000,
+     "us_per_shot": 130.52649734999778
     },
     "bw_eager": {
-     "failures": 5,
+     "failures": 6,
      "shots": 240000,
-     "us_per_shot": 65.4633489458244
+     "us_per_shot": 192.99261210415656
     },
     "told": {
      "failures": 5,
      "shots": 240000,
-     "us_per_shot": 17.05326547083435
+     "us_per_shot": 64.97961827499996
     }
    }
   },
@@ -196,32 +196,32 @@
     "matching": {
      "failures": 174,
      "shots": 240000,
-     "us_per_shot": 7.808629724994868
+     "us_per_shot": 23.145718495826866
     },
     "matching_corr": {
      "failures": 99,
      "shots": 240000,
-     "us_per_shot": 25.06449874166113
+     "us_per_shot": 77.13374747916079
     },
     "bw": {
-     "failures": 94,
+     "failures": 86,
      "shots": 240000,
-     "us_per_shot": 131.02496288333896
+     "us_per_shot": 321.23222733750936
     },
     "bw_named": {
-     "failures": 84,
+     "failures": 69,
      "shots": 240000,
-     "us_per_shot": 63.23544993332841
+     "us_per_shot": 214.8516714083371
     },
     "bw_eager": {
-     "failures": 48,
+     "failures": 55,
      "shots": 240000,
-     "us_per_shot": 87.9368020125033
+     "us_per_shot": 270.42744907916284
     },
     "told": {
      "failures": 48,
      "shots": 240000,
-     "us_per_shot": 26.71228629583311
+     "us_per_shot": 83.71211166666701
     }
    }
   },
@@ -241,32 +241,32 @@
     "matching": {
      "failures": 982,
      "shots": 180000,
-     "us_per_shot": 13.446168455564273
+     "us_per_shot": 34.23083040000973
     },
     "matching_corr": {
      "failures": 603,
      "shots": 180000,
-     "us_per_shot": 41.163320922224656
+     "us_per_shot": 116.02951112777696
     },
     "bw": {
-     "failures": 379,
+     "failures": 312,
      "shots": 180000,
-     "us_per_shot": 192.19931391666657
+     "us_per_shot": 505.27751192778646
     },
     "bw_named": {
-     "failures": 327,
+     "failures": 288,
      "shots": 180000,
-     "us_per_shot": 117.46170055556225
+     "us_per_shot": 415.2892457555582
     },
     "bw_eager": {
-     "failures": 269,
+     "failures": 260,
      "shots": 180000,
-     "us_per_shot": 172.19716652777808
+     "us_per_shot": 507.92980521667533
     },
     "told": {
      "failures": 257,
      "shots": 180000,
-     "us_per_shot": 43.57717652222972
+     "us_per_shot": 133.2519564277694
     }
    }
   },
@@ -286,32 +286,32 @@
     "matching": {
      "failures": 4,
      "shots": 240000,
-     "us_per_shot": 13.905007087510057
+     "us_per_shot": 31.79019503750548
     },
     "matching_corr": {
      "failures": 0,
      "shots": 240000,
-     "us_per_shot": 47.95844865833866
+     "us_per_shot": 103.39255163333594
     },
     "bw": {
      "failures": 0,
      "shots": 240000,
-     "us_per_shot": 297.5168986541651
+     "us_per_shot": 626.4973931916567
     },
     "bw_named": {
      "failures": 0,
      "shots": 240000,
-     "us_per_shot": 140.6637328208376
+     "us_per_shot": 300.3424135583221
     },
     "bw_eager": {
      "failures": 0,
      "shots": 240000,
-     "us_per_shot": 225.36609610832556
+     "us_per_shot": 2950.744991262502
     },
     "told": {
      "failures": 0,
      "shots": 240000,
-     "us_per_shot": 51.98770301250306
+     "us_per_shot": 129.23145109582492
     }
    }
   },
@@ -331,32 +331,32 @@
     "matching": {
      "failures": 15,
      "shots": 240000,
-     "us_per_shot": 19.394739633336638
+     "us_per_shot": 31.36296581666329
     },
     "matching_corr": {
      "failures": 7,
      "shots": 240000,
-     "us_per_shot": 65.2667891291723
+     "us_per_shot": 100.78893449165587
     },
     "bw": {
-     "failures": 7,
+     "failures": 5,
      "shots": 240000,
-     "us_per_shot": 680.444162541672
+     "us_per_shot": 1594.2027746833294
     },
     "bw_named": {
-     "failures": 7,
+     "failures": 2,
      "shots": 240000,
-     "us_per_shot": 193.20550554583636
+     "us_per_shot": 471.6463088333285
     },
     "bw_eager": {
      "failures": 2,
      "shots": 240000,
-     "us_per_shot": 360.6031017458349
+     "us_per_shot": 2868.246975379168
     },
     "told": {
      "failures": 1,
      "shots": 240000,
-     "us_per_shot": 71.23882463749472
+     "us_per_shot": 111.17433260833423
     }
    }
   },
@@ -376,32 +376,32 @@
     "matching": {
      "failures": 193,
      "shots": 240000,
-     "us_per_shot": 26.82098301665974
+     "us_per_shot": 27.885483458343668
     },
     "matching_corr": {
      "failures": 83,
      "shots": 240000,
-     "us_per_shot": 88.58710578333178
+     "us_per_shot": 92.79896437084669
     },
     "bw": {
-     "failures": 40,
+     "failures": 31,
      "shots": 240000,
-     "us_per_shot": 907.4184432749954
+     "us_per_shot": 1446.574451033329
     },
     "bw_named": {
-     "failures": 32,
+     "failures": 29,
      "shots": 240000,
-     "us_per_shot": 296.4030938083245
+     "us_per_shot": 875.6315406666583
     },
     "bw_eager": {
-     "failures": 26,
+     "failures": 29,
      "shots": 240000,
-     "us_per_shot": 2557.9737463874912
+     "us_per_shot": 2713.5410174541753
     },
     "told": {
      "failures": 27,
      "shots": 240000,
-     "us_per_shot": 107.07325935416065
+     "us_per_shot": 115.0929388833409
     }
    }
   }
@@ -416,5 +416,5 @@
  },
  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
  "python": "3.13.18",
- "seconds": 1304
+ "seconds": 2751
 }

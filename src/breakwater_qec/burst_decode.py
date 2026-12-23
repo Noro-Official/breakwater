@@ -35,6 +35,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from .evidence import Evidence
 from .matchability import matcher_for
 from .open_model.decoders import firing_probabilities
 from .stim_burst import Burst, add_burst
@@ -53,7 +54,14 @@ def _rounds(circuit) -> int:
     return int(max(t) - min(t)) + 1 if t else 1
 
 
-CACHE_MB = 500.0  # memory for reweighted matchers, by default
+CONFIRM_SHOTS = 100_000  # burst-free shots that calibrate the evidence threshold
+SCREEN_RATE = 0.02  # share of burst-free shots that the quick screen passes on to `evidence`
+
+
+# With no kind of burst named, impact points are this many template lengths apart. Closer ones double the work for
+# 1 to 2% fewer failures.
+DEFAULT_SPACING = 1.5
+CACHE_MB = 1000.0  # memory for reweighted matchers, by default
 
 
 def alarm_threshold(best, rate: float) -> float:
@@ -66,7 +74,8 @@ def alarm_threshold(best, rate: float) -> float:
     if not 0 < rate < 1:
         raise ValueError(f"quiet_switch_rate must be between 0 and 1, got {rate}")
     if rate * n >= 50 or n < 2000:
-        return float(np.quantile(best, 1.0 - rate))
+        # -inf marks shots a screen already rejected; interpolating between two of them would give NaN
+        return float(np.quantile(best, 1.0 - rate, method="linear" if np.isfinite(best).all() else "higher"))
     k = max(20, int(0.005 * n))
     base = best[-k - 1]
     return float(base + (best[-k:] - base).mean() * math.log(k / n / rate))
@@ -112,6 +121,15 @@ def candidate_grid(
     return [Candidate(float(x), float(y), float(t)) for t in onsets for x in xs for y in ys]
 
 
+def default_candidates(model, templates: list[Burst]) -> list[Candidate]:
+    """The search grid for `default_templates`."""
+    return [
+        replace(c, kind=i)
+        for i, t in enumerate(templates)
+        for c in candidate_grid(model, t, spacing=DEFAULT_SPACING * t.length)
+    ]
+
+
 class BurstAwareDecoder:
     def __init__(
         self,
@@ -127,6 +145,7 @@ class BurstAwareDecoder:
         cache_size: int | str | None = "auto",
         correlated: bool = False,
         decoder="matching",
+        confirm: bool = False,
         **grid_kw,
     ):
 
@@ -152,25 +171,32 @@ class BurstAwareDecoder:
         # Reweighted matchers are built lazily and kept in a bounded LRU cache (cache_size=None: unbounded).
         # Rebuilt matchers are all made at construction and never evicted.
         self._matchers: OrderedDict[int, object] = OrderedDict()
-        # "auto" keeps as many as fit in about CACHE_MB: a matcher takes about 1 MB at d = 5 and 12 MB at d = 11.
+        # "auto" keeps as many as fit in about CACHE_MB. A matcher that has decoded shots holds about five times
+        # what it held when built: 2.5 MB at d = 5, 19 MB at d = 9, 36 MB at d = 11.
         self.cache_size: int | None = None
         if method == "reweight" and cache_size == "auto":
             units = (model.n_units if model is not None else 0) or 5000
-            self.cache_size = int(min(1024, max(32, CACHE_MB / (2e-4 * units))))
+            self.cache_size = int(min(1024, max(4, CACHE_MB / (4.5e-4 * units))))
         elif method == "reweight":
             assert cache_size is None or isinstance(cache_size, int)
             self.cache_size = cache_size
         if self.cache_size is not None and self.cache_size < 1:
             raise ValueError("cache_size must be at least 1, or None")
         W, c0 = [], []
+        table: Evidence | None = None
         if method == "reweight":
             from .burst_reweight import BurstModel
 
             self.model = model or BurstModel(circuit)
             self.quiet = self.model.decoder(None, decoder, correlated=correlated)
             q0 = self.model.detector_probabilities(None)
-            for c in self.candidates:
-                q = self.model.detector_probabilities(self._burst(c))
+            if confirm and threshold is None and decoder == "matching" and self.candidates:
+                table = Evidence.build(self.model, len(self.candidates))
+            for k, c in enumerate(self.candidates):
+                logs = self.model.symptom_log(self._burst(c))
+                if table is not None:
+                    table.add(k, self.model.edges_from(logs))
+                q = self.model.detectors_from(logs)
                 W.append(np.log(q / q0) - np.log((1 - q) / (1 - q0)))
                 c0.append(float(np.log((1 - q) / (1 - q0)).sum()))
         elif method == "rebuild":
@@ -187,17 +213,36 @@ class BurstAwareDecoder:
                 self._matchers[i] = matcher_for(dem)
         else:
             raise ValueError(f"unknown method {method!r}")
+        self.quiet_observables = circuit.num_observables if model is None else model.num_observables
         self.W = np.array(W).T
         self.c0 = np.array(c0)
+        self._llr = np.ascontiguousarray(self.W, np.float32)
+        self._base = np.ascontiguousarray(self.c0, np.float32)
+        # With `confirm`, `threshold` is a loose screen and `evidence` decides. It needs the compiled core.
+        self.evidence: Evidence | None = table
+        self.evidence_threshold = -math.inf
+        self.threshold = threshold if threshold is not None else math.inf
         if threshold is None:
-            det = (
-                self.model.sample_quiet(calibration_shots, seed)
-                if method == "reweight"
-                else circuit.compile_detector_sampler(seed=seed).sample(calibration_shots)
-            )
-            threshold = alarm_threshold(self.best(det)[1], quiet_switch_rate)
-        self.threshold = threshold
+
+            def quiet(shots: int, seed: int) -> np.ndarray:
+                if method == "reweight":
+                    return self.model.sample_quiet(shots, seed)
+                return circuit.compile_detector_sampler(seed=seed).sample(shots)
+
+            self.calibrate(quiet, quiet_switch_rate, calibration_shots, seed)
         self.last_choice: np.ndarray | None = None
+
+    def calibrate(self, sample, rate: float, shots: int = 20_000, seed: int = 1) -> None:
+        """Set the thresholds so that a share `rate` of burst-free shots uses a burst model.
+
+        `sample(shots, seed)` returns burst-free detection events; `trial` passes shots at the device's own
+        noise level."""
+        # The screen must let through more than is asked for, or `evidence` would have nothing to decide.
+        screen = rate if self.evidence is None else min(0.5, max(SCREEN_RATE, 3 * rate))
+        self.threshold = alarm_threshold(self.best(sample(shots, seed))[1], screen)
+        if self.evidence is not None:
+            more = sample(max(shots, CONFIRM_SHOTS), seed + 1)
+            self.evidence_threshold = alarm_threshold(self.weigh(more)[1], rate)
 
     def _burst(self, c: Candidate) -> Burst:
         return replace(self.templates[c.kind], x=c.x, y=c.y, onset=c.onset)
@@ -223,6 +268,15 @@ class BurstAwareDecoder:
 
     def best(self, det: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Each shot's best candidate and its score, worked out in blocks to keep memory small."""
+        try:
+            from ._core import score
+        except ImportError:  # no compiled core: the same sums in NumPy
+            score = None
+        if score is not None and len(self.candidates):
+            x = np.ascontiguousarray(np.asarray(det).astype(bool)).view(np.uint8)
+            a, t = np.zeros(len(x), np.int32), np.zeros(len(x), np.float32)
+            score(x, self._llr, self._base, a, t)
+            return a.astype(int), t.astype(float)
         arg, top = np.zeros(len(det), int), np.zeros(len(det))
         for i in range(0, len(det), 4096):
             s = self.scores(det[i : i + 4096])
@@ -230,19 +284,39 @@ class BurstAwareDecoder:
             top[i : i + 4096] = s.max(1)
         return arg, top
 
+    def weigh(self, det: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Each shot's best candidate and the evidence for it (-inf for shots that fail the quick screen)."""
+        det = np.asarray(det).astype(np.uint8)
+        arg, top = self.best(det)
+        if self.evidence is None:
+            return arg, top
+        value = np.full(len(det), -np.inf)
+        rows = np.nonzero(top > self.threshold)[0]
+        if len(rows):
+            arg[rows], value[rows] = self.evidence(det[rows])
+        return arg, value
+
+    def choose(self, det: np.ndarray) -> np.ndarray:
+        """The candidate each shot is decoded with, or -1 for the quiet model."""
+        arg, value = self.weigh(det)
+        return np.where(
+            value > (self.threshold if self.evidence is None else self.evidence_threshold), arg, -1
+        )
+
     def decode_batch(self, det: np.ndarray) -> np.ndarray:
-        best, top = self.best(det)
-        use = top > self.threshold
-        pred = np.array(self.quiet.decode_batch(det))
-        for k in np.unique(best[use]):
-            rows = np.nonzero(use & (best == k))[0]
-            pred[rows] = self.matcher(int(k)).decode_batch(det[rows])
-        self.last_choice = np.where(use, best, -1)
+        choice = self.choose(det)
+        pred = np.zeros((len(det), self.quiet_observables), np.uint8)
+        # Matchers already in the cache go first: in plain order, a batch that needs more than fit would evict
+        # each one just before its turn.
+        for k in sorted(np.unique(choice).tolist(), key=lambda k: k not in self._matchers):
+            rows = np.nonzero(choice == k)[0]
+            m = self.quiet if k < 0 else self.matcher(int(k))
+            pred[rows] = np.asarray(m.decode_batch(det[rows])).reshape(len(rows), -1)
+        self.last_choice = choice
         return pred
 
     def locate(self, det: np.ndarray) -> list[Candidate | None]:
-        best, top = self.best(det)
-        return [self.candidates[k] if t > self.threshold else None for k, t in zip(best, top, strict=True)]
+        return [self.candidates[k] if k >= 0 else None for k in self.choose(det)]
 
 
 def compare(

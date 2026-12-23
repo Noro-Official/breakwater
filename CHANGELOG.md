@@ -30,10 +30,17 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ### Changed
 - **The false-alarm rate is 1 in 10,000 by default, not 1 in 50** (`quiet_switch_rate` in `BurstAwareDecoder`,
-  `BurstAwareMatching`, `WindowedDecoder`, `trial` and the sinter decoder). At 1 in 50, a d = 5 decoder failed 1.5 times
-  as often as PyMatching on burst-free shots (758 against 491 in 4 million), so it paid off only if over about 1.8% of
-  shots held a burst. Pass `quiet_switch_rate=0.02` for the old behaviour. The benchmark decoder `E` is unchanged.
-- Decoders keep reweighted matchers within a memory limit instead of a fixed count of 256.
+  `BurstAwareMatching`, `WindowedDecoder`, `trial` and the sinter decoder). At 1 in 50, the 0.14 way of
+  finding bursts failed 1.5 times as often as PyMatching on burst-free d = 5 shots (758 against 491 in 4 million), so
+  it paid off only if over about 1.8% of shots held a burst. Pass `quiet_switch_rate=0.02` for the old behaviour. The benchmark decoder `E` is unchanged.
+- **Burst-aware matching finds more bursts at the same false-alarm rate.** It now compares how well a quiet and a burst
+  model explain each suspicious shot, instead of relying on a linear score. Under a strong burst with no settings,
+  failures fell from 1.60% to 1.50% at d = 5, 0.211% to 0.173% at d = 7 and 0.0167% to 0.0129% at d = 9.
+  `confirm=False` turns this off. The benchmark decoder `E` is unchanged, and BP+OSD and Tesseract do not use it.
+- **Ordinary shots decode about 3 to 4 times faster** with burst-aware matching: 1.2 to 1.7 times PyMatching's time.
+  Batches full of bursts take about as long as before, because building matchers dominates. See
+  docs/DECODERS.md#speed.
+- Decoders keep reweighted matchers within a memory limit (about 1 GB) instead of a fixed count of 256.
 - `breakwater trial` searches a range of bursts when none is named; `--fit` fits one, as before.
 - PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
   `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,

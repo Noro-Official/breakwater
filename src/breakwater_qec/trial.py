@@ -185,7 +185,7 @@ def run(
         (burst,) = _as_bursts(circuit, preset, burst, None, None, preset_options)
     model = circuit if error_model is None else error_model
     aware = BurstAwareMatching(model, burst=burst, quiet_switch_rate=quiet_switch_rate, seed=seed)
-    aware.decoder.threshold, factor = _threshold(aware.decoder, det[:cut], quiet_switch_rate, seed)
+    factor = _calibrate(aware.decoder, det[:cut], quiet_switch_rate, seed)
 
     test, truth = det[cut:], obs[cut:]
     wrong = {
@@ -244,8 +244,8 @@ def run(
     )  # fmt: skip
 
 
-def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tuple[float, float]:
-    """(threshold, noise factor): the evidence threshold for a device noisier or quieter than its model.
+def _calibrate(decoder, calibration, quiet_switch_rate: float, seed: int) -> float:
+    """Set the decoder's thresholds for a device noisier or quieter than its model; returns the noise factor.
 
     Extra background noise looks like a burst to a threshold calibrated on the model alone. So the model's
     error probabilities are first multiplied by one factor, chosen so that simulated shots have as many
@@ -253,18 +253,16 @@ def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tup
     the 80% of shots with the fewest events, which keeps occasional bursts from inflating the factor."""
     import stim
 
-    from .burst_decode import alarm_threshold
-
     H = decoder.model.hyperedge_model(None).flattened()
 
-    def sample(g: float, shots: int):
+    def sample(g: float, shots: int, seed: int = seed + 1):
         dem = stim.DetectorErrorModel()
         for inst in H:
             if inst.type == "error":
                 dem.append("error", min(0.5, g * inst.args_copy()[0]), inst.targets_copy())
             else:
                 dem.append(inst)
-        return dem.compile_sampler(seed=seed + 1).sample(shots)[0]
+        return dem.compile_sampler(seed=seed).sample(shots)[0]
 
     def typical(det) -> float:
         n = np.sort(np.asarray(det).sum(1))
@@ -276,8 +274,8 @@ def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tup
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if typical(sample(2**mid, 5000)) < target else (lo, mid)
     factor = 2 ** ((lo + hi) / 2)
-    best = decoder.best(sample(factor, 20_000).astype(np.uint8))[1]
-    return alarm_threshold(best, quiet_switch_rate), factor
+    decoder.calibrate(lambda n, k: sample(factor, n, k), quiet_switch_rate, seed=seed + 1)
+    return factor
 
 
 def _wrong(decoder, det, obs) -> np.ndarray:

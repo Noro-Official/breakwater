@@ -33,21 +33,22 @@ over three impact points. Only the reference is told where and when the burst hi
 
 | d | burst strength | PyMatching | PyMatching, correlated | **Breakwater, no settings** | Breakwater, told the kind of burst | same, 2% false alarms | told the burst (reference) |
 |---|---|---|---|---|---|---|---|
-| 5 | 0.02 | 0.1% (0.078–0.13) | 0.065% (0.048–0.089) | 0.06% (0.043–0.083) | 0.065% (0.048–0.089) | 0.065% (0.048–0.089) | 0.0667% (0.049–0.091) |
-| 5 | 0.05 | 0.577% (0.52–0.64) | 0.4% (0.35–0.45) | 0.385% (0.34–0.44) | 0.37% (0.32–0.42) | 0.313% (0.27–0.36) | 0.253% (0.22–0.3) |
-| 5 | 0.1 | 2.62% (2.5–2.8) | 1.95% (1.8–2.1) | 1.6% (1.5–1.7) | 1.53% (1.4–1.6) | 1.29% (1.2–1.4) | 1.22% (1.1–1.3) |
-| 7 | 0.02 | 0.0117% (0.0081–0.017) | 0.00333% (0.0017–0.0066) | 0.00417% (0.0023–0.0077) | 0.00333% (0.0017–0.0066) | 0.00208% (0.00089–0.0049) | 0.00208% (0.00089–0.0049) |
-| 7 | 0.05 | 0.0725% (0.063–0.084) | 0.0413% (0.034–0.05) | 0.0392% (0.032–0.048) | 0.035% (0.028–0.043) | 0.02% (0.015–0.027) | 0.02% (0.015–0.027) |
-| 7 | 0.1 | 0.546% (0.51–0.58) | 0.335% (0.31–0.36) | 0.211% (0.19–0.23) | 0.182% (0.16–0.2) | 0.149% (0.13–0.17) | 0.143% (0.13–0.16) |
+| 5 | 0.02 | 0.1% (0.078–0.13) | 0.065% (0.048–0.089) | 0.06% (0.043–0.083) | 0.0667% (0.049–0.091) | 0.0667% (0.049–0.091) | 0.0667% (0.049–0.091) |
+| 5 | 0.05 | 0.577% (0.52–0.64) | 0.4% (0.35–0.45) | 0.368% (0.32–0.42) | 0.362% (0.32–0.41) | 0.283% (0.24–0.33) | 0.253% (0.22–0.3) |
+| 5 | 0.1 | 2.62% (2.5–2.8) | 1.95% (1.8–2.1) | 1.5% (1.4–1.6) | 1.45% (1.4–1.6) | 1.28% (1.2–1.4) | 1.22% (1.1–1.3) |
+| 7 | 0.02 | 0.0117% (0.0081–0.017) | 0.00333% (0.0017–0.0066) | 0.00333% (0.0017–0.0066) | 0.0025% (0.0011–0.0055) | 0.0025% (0.0011–0.0055) | 0.00208% (0.00089–0.0049) |
+| 7 | 0.05 | 0.0725% (0.063–0.084) | 0.0413% (0.034–0.05) | 0.0358% (0.029–0.044) | 0.0288% (0.023–0.036) | 0.0229% (0.018–0.03) | 0.02% (0.015–0.027) |
+| 7 | 0.1 | 0.546% (0.51–0.58) | 0.335% (0.31–0.36) | 0.173% (0.16–0.19) | 0.16% (0.14–0.18) | 0.144% (0.13–0.16) | 0.143% (0.13–0.16) |
 | 9 | 0.02 | 0.00167% (0.00065–0.0043) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) |
-| 9 | 0.05 | 0.00625% (0.0038–0.01) | 0.00292% (0.0014–0.006) | 0.00292% (0.0014–0.006) | 0.00292% (0.0014–0.006) | 0.000833% (0.00023–0.003) | 0.000417% (7.4e-05–0.0024) |
-| 9 | 0.1 | 0.0804% (0.07–0.093) | 0.0346% (0.028–0.043) | 0.0167% (0.012–0.023) | 0.0133% (0.0094–0.019) | 0.0108% (0.0074–0.016) | 0.0112% (0.0077–0.016) |
+| 9 | 0.05 | 0.00625% (0.0038–0.01) | 0.00292% (0.0014–0.006) | 0.00208% (0.00089–0.0049) | 0.000833% (0.00023–0.003) | 0.000833% (0.00023–0.003) | 0.000417% (7.4e-05–0.0024) |
+| 9 | 0.1 | 0.0804% (0.07–0.093) | 0.0346% (0.028–0.043) | 0.0129% (0.0091–0.018) | 0.0121% (0.0084–0.017) | 0.0121% (0.0084–0.017) | 0.0112% (0.0077–0.016) |
 
 - **The baseline to beat is correlated PyMatching**, which is one keyword away in PyMatching.
 - **With no settings, Breakwater's gain grows with burst strength and distance.** For the strongest burst here it
-  has 1.2 times fewer failures at d = 5, 1.6 times at d = 7 and 2.1 times at d = 9.
+  has 1.3 times fewer failures at d = 5, 1.9 times at d = 7 and 2.7 times at d = 9.
 - **For weaker bursts there is no resolved gain** with the default settings.
-- Naming the kind of burst adds a little. Allowing more false alarms adds more, at a cost explained next.
+- Naming the kind of burst, or allowing more false alarms, adds a little at the larger distances. False alarms have
+  a cost, explained next.
 
 ## False alarms
 
@@ -58,15 +59,15 @@ device nearly all shots are ordinary. `quiet_switch_rate` sets how often that ma
 | false-alarm rate | failures, no burst | failures, burst | pays off if this share of shots has a burst |
 |---|---|---|---|
 | burst-blind (PyMatching, correlated) | 491 | 2,815 | – |
-| 2%, the default before 0.15 | 758 | 2,072 | 1.8% |
-| 0.1% | 533 | 2,297 | 0.4% |
-| **0.01%, the default** | 503 | 2,487 | 0.2% |
+| 2% | 624 | 1,939 | 0.8% |
+| 0.1% | 516 | 2,122 | 0.2% |
+| **0.01%, the default** | 496 | 2,310 | 0.05% |
 
-At 0.01% the cost on ordinary shots is too small to resolve here (12 more failures than 491), so its last figure is
+At 0.01% the cost on ordinary shots is too small to resolve here (5 more failures than 491), so its last figure is
 only a rough one.
 
 **Is that worth it on your device?** In Google's 2022 Sycamore experiment a burst came about every ten seconds and
-lasted about 25 ms, so about 0.25% of the time was affected. That is close to the last column. On newer chips
+lasted about 25 ms, so about 0.25% of the time was affected. That is above the last figure, so it would pay off there. On newer chips
 bursts are far rarer, and an untriggered decoder buys little on average. There the case for it is the rare shot
 that must not fail, or a trigger: `bw.burst_matching` with a sensor has no false alarms of its own.
 
@@ -81,6 +82,29 @@ told the kind of burst and set to 2% false alarms:
 
 Breakwater's matching does at least as well here as a Tesseract that knows nothing about bursts, at 0.2 ms per
 shot instead of 29 ms. Burst awareness improves Tesseract too.
+
+## Speed
+
+Time per shot on one core of a shared 2.1 GHz Xeon, with no settings, for batches of 20,000 shots. In the burst columns
+every shot has a burst of strength 0.1. Times on this machine vary by about 30% from run to run.
+
+| d | setup | ordinary shots: PyMatching | Breakwater | burst shots: PyMatching | Breakwater, first batch | again |
+|---|---|---|---|---|---|---|
+| 3 | 0.5 s | 0.717 µs | 1.2 µs | 6.21 µs | 14.9 µs | 9.15 µs |
+| 5 | 1.3 s | 3.55 µs | 4.88 µs | 21 µs | 119 µs | 49.5 µs |
+| 7 | 3.3 s | 11.4 µs | 15.6 µs | 48.4 µs | 553 µs | 149 µs |
+| 9 | 7.9 s | 31.8 µs | 38.8 µs | 91 µs | 1,540 µs | 1,230 µs |
+
+- **On ordinary shots it takes about 1.2 to 1.7 times as long as PyMatching.** Both use correlated matching.
+- **Shots with a burst cost far more**, mostly because a matcher has to be built for each burst model that a batch
+  calls for: about 25 ms each at d = 5 and 220 ms at d = 9. Large batches share that cost. A small batch does not.
+- Matchers are kept for the next batch, within about 1 GB (`cache_size` changes how many). At d = 9 this batch needs
+  more than fit, so repeating it saves little.
+
+How it decides: a fast linear score picks out the shots that might hold a burst. Those are then matched under the
+quiet model and under the best burst model, and the burst model is used only if it explains the shot better by
+enough to meet the false-alarm rate. This applies to matching. With BP+OSD, Tesseract or `WindowedDecoder` the linear
+score decides.
 
 ## Color code
 
@@ -130,34 +154,34 @@ Burst strength 0.1 at the centre of the patch, 40,000 shots, no settings, one co
 
 | d | decoder | failure under the burst | µs per round, burst | µs per round, quiet |
 |---|---|---|---|---|
-| 3 | PyMatching, correlated | 9.37% (9.1–9.7) | 0.44 | 0.05 |
-| 3 | BurstAwareMatching | 9.3% (9–9.6) | 0.99 | 0.22 |
-| 3 | WindowedDecoder, no burst model | 9.34% (9.1–9.6) | 0.66 | 0.089 |
-| 3 | WindowedDecoder | 9.28% (9–9.6) | 0.9 | 0.18 |
-| 5 | PyMatching, correlated | 3.16% (3–3.3) | 1.6 | 0.22 |
-| 5 | BurstAwareMatching | 2.49% (2.3–2.6) | 5.8 | 0.88 |
-| 5 | WindowedDecoder, no burst model | 3.4% (3.2–3.6) | 2.9 | 0.42 |
-| 5 | WindowedDecoder | 2.84% (2.7–3) | 3.4 | 0.58 |
-| 7 | PyMatching, correlated | 0.542% (0.48–0.62) | 2.1 | 0.51 |
-| 7 | BurstAwareMatching | 0.347% (0.29–0.41) | 15 | 2.1 |
-| 7 | WindowedDecoder, no burst model | 0.615% (0.54–0.7) | 5.7 | 1.5 |
-| 7 | WindowedDecoder | 0.412% (0.35–0.48) | 7.2 | 1.3 |
-| 9 | PyMatching, correlated | 0.0575% (0.038–0.086) | 3.1 | 1 |
-| 9 | BurstAwareMatching | 0.015% (0.0069–0.033) | 32 | 4.7 |
-| 9 | WindowedDecoder, no burst model | 0.0475% (0.03–0.074) | 8.4 | 2.2 |
-| 9 | WindowedDecoder | 0.02% (0.01–0.039) | 12 | 2.9 |
+| 3 | PyMatching, correlated | 9.37% (9.1–9.7) | 0.73 | 0.076 |
+| 3 | BurstAwareMatching | 9.04% (8.8–9.3) | 1.7 | 0.13 |
+| 3 | WindowedDecoder, no burst model | 9.34% (9.1–9.6) | 0.72 | 0.11 |
+| 3 | WindowedDecoder | 9.17% (8.9–9.5) | 0.88 | 0.2 |
+| 5 | PyMatching, correlated | 3.16% (3–3.3) | 1.5 | 0.28 |
+| 5 | BurstAwareMatching | 2.39% (2.2–2.5) | 7.5 | 0.39 |
+| 5 | WindowedDecoder, no burst model | 3.4% (3.2–3.6) | 3.1 | 0.56 |
+| 5 | WindowedDecoder | 2.9% (2.7–3.1) | 3.9 | 0.65 |
+| 7 | PyMatching, correlated | 0.542% (0.48–0.62) | 3.1 | 0.88 |
+| 7 | BurstAwareMatching | 0.295% (0.25–0.35) | 26 | 0.71 |
+| 7 | WindowedDecoder, no burst model | 0.615% (0.54–0.7) | 4.1 | 0.86 |
+| 7 | WindowedDecoder | 0.4% (0.34–0.47) | 4.7 | 0.97 |
+| 9 | PyMatching, correlated | 0.0575% (0.038–0.086) | 5.2 | 1.9 |
+| 9 | BurstAwareMatching | 0.015% (0.0069–0.033) | 43 | 3.4 |
+| 9 | WindowedDecoder, no burst model | 0.0475% (0.03–0.074) | 7.9 | 3.7 |
+| 9 | WindowedDecoder | 0.0175% (0.0085–0.036) | 16 | 4.1 |
 
 | d | window, commit (rounds) | live: µs to close a window, median / 99% / max |
 |---|---|---|
-| 3 | 6, 3 | 5 / 32 / 66 |
-| 5 | 10, 5 | 16 / 157 / 295 |
-| 7 | 14, 7 | 33 / 272 / 499 |
-| 9 | 18, 9 | 72 / 407 / 593 |
+| 3 | 6, 3 | 9 / 61 / 454 |
+| 5 | 10, 5 | 22 / 128 / 374 |
+| 7 | 14, 7 | 25 / 172 / 294 |
+| 9 | 18, 9 | 94 / 520 / 801 |
 
 - **It keeps part of the burst gain** while using only past rounds. It is less accurate than
   `BurstAwareMatching`, which sees the whole shot and matches exactly.
-- **It is up to 3 times faster** than `BurstAwareMatching` under a burst, and slower than plain correlated
-  PyMatching, which does no burst search.
+- **It is about 2 to 5 times faster** than `BurstAwareMatching` under a burst, and slower than it on ordinary shots.
+  Plain correlated PyMatching, which does no burst search, is faster than both.
 - **It is not real-time on a CPU during a burst.** At a 1 µs cycle a decoder must average under 1 µs per round.
   This one does so at d = 3, and at d = 5 between bursts, but not at d = 5 or above while a burst lasts. Use it to
   study round-by-round decoding, or as a reference for a hardware version.
@@ -168,8 +192,9 @@ Burst strength 0.1 at the centre of the patch, 40,000 shots, no settings, one co
 pip install "breakwater-qec[open,bposd,tesseract]"
 python benchmarks/baselines/run.py --out results.json            # about an hour on 2 cores
 python benchmarks/baselines/false_alarms.py --out alarms.json    # about 10 minutes
+python benchmarks/baselines/speed.py --out speed.json            # a few minutes
 python benchmarks/baselines/windowed.py --out windowed.json      # a few minutes
 ```
 
 The stored results are in `benchmarks/baselines/`: `surface.json`, `false_alarms.json`, `color_qldpc.json`,
-`tesseract.json` (the two larger Tesseract runs) and `windowed.json`.
+`tesseract.json` (the two larger Tesseract runs), `speed.json` and `windowed.json`.

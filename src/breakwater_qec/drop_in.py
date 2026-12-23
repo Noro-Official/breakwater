@@ -442,6 +442,7 @@ class BurstAwareDecoder:
         "onset_step",
         "reach",
         "correlated",
+        "confirm",
     }
 
     def __init__(
@@ -456,7 +457,7 @@ class BurstAwareDecoder:
         **options,
     ):
         from .burst_decode import BurstAwareDecoder as Search
-        from .burst_decode import default_templates
+        from .burst_decode import default_candidates, default_templates
 
         circuit = load(circuit)
         model = burst_model(circuit, ticks_per_round, on_unmatchable)
@@ -470,11 +471,14 @@ class BurstAwareDecoder:
         dec_kw = {k: options.pop(k) for k in list(options) if k in self._DECODER_OPTIONS}
         dec_kw.setdefault("correlated", decoder == "matching")
         dec_kw.setdefault("quiet_switch_rate", DEFAULT_SWITCH_RATE)
+        dec_kw.setdefault("confirm", True)
         templates: Burst | list[Burst]
         if preset is None and burst is None:
             if options:
                 raise TypeError(f"options {sorted(options)} describe a burst: give preset= or burst= too")
             templates, self.looking_for = default_templates(model), "any burst (no kind named)"
+            if not {"candidates", "spacing", "onset_step", "reach"} & set(dec_kw):
+                dec_kw["candidates"] = default_candidates(model, templates)
         else:
             if preset is not None and not {"p_depol", "p_phase", "p_meas"} & set(options):
                 p = resolve(preset)

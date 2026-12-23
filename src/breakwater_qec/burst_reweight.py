@@ -206,6 +206,7 @@ class BurstModel:
             (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)),
             shape=(len(loc_unit), self.n_units),
         )
+        self._u2l = self.L2U.T.tocsr()
         self.n_locations = len(loc_unit)
 
     def _assemble(self, unit_full: list[tuple], unit_comps: list[tuple], quiet_log: dict[int, float]):
@@ -224,6 +225,7 @@ class BurstModel:
                 cols.append(e)
         n_edge = len(edge_index)
         self.U2E = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(n_unit, n_edge))
+        self.E2U = self.U2E.T.tocsr()
         er, ec, orr, oc = [], [], [], []
         for (dets, obs), e in edge_index.items():
             for d in dets:
@@ -248,6 +250,7 @@ class BurstModel:
         self.n_units, self.n_edges = n_unit, n_edge
         self.unit_full, self.unit_comps = unit_full, unit_comps
         self._dem_text: list[str] | None = None
+        self._graphlike: np.ndarray | None = None
 
     # --- the quiet model as a source of shots and coordinates ----------------------------------------------
 
@@ -327,13 +330,21 @@ class BurstModel:
         if burst is None:
             return self.quiet_log.copy()
         p = np.clip(self.location_probabilities(burst), 0, 0.5 - 1e-12)
-        return self.quiet_log + self.L2U.T @ np.log1p(-2 * p)
+        return self.quiet_log + self._u2l @ np.log1p(-2 * p)
+
+    def detectors_from(self, logs: np.ndarray) -> np.ndarray:
+        """Each detector's firing probability, from `symptom_log`."""
+        return np.clip((1 - np.exp(self.D2U @ logs)) / 2, 1e-12, 0.5 - 1e-12)
+
+    def edges_from(self, logs: np.ndarray) -> np.ndarray:
+        """Each matching edge's probability, from `symptom_log`."""
+        return np.clip((1 - np.exp(self.E2U @ logs)) / 2, 1e-15, 0.5 - 1e-12)
 
     def detector_probabilities(self, burst: Burst | None) -> np.ndarray:
-        return np.clip((1 - np.exp(self.D2U @ self.symptom_log(burst))) / 2, 1e-12, 0.5 - 1e-12)
+        return self.detectors_from(self.symptom_log(burst))
 
     def edge_probabilities(self, burst: Burst | None) -> np.ndarray:
-        return np.clip((1 - np.exp(self.U2E.T @ self.symptom_log(burst))) / 2, 1e-15, 0.5 - 1e-12)
+        return self.edges_from(self.symptom_log(burst))
 
     def unit_probabilities(self, burst: Burst | None) -> np.ndarray:
         """Probability of every unit of the error model, with the burst added.
@@ -353,16 +364,20 @@ class BurstModel:
         """
         return np.clip((1 - np.exp(self.symptom_log(burst))) / 2, 0.0, 0.5)
 
-    def _graphlike_units(self) -> list[bool]:
+    def _graphlike_units(self) -> np.ndarray:
         """Units whose decomposition is graph-like (every component has one or two detectors); the others
         (Stim's decomposition failures, undetectable parts) are left out of the exported model, as matching
         cannot use them."""
-        return [all(1 <= len(dets) <= 2 for dets, _ in comps) for comps in self.unit_comps]
+        if self._graphlike is None:
+            self._graphlike = np.array(
+                [all(1 <= len(dets) <= 2 for dets, _ in comps) for comps in self.unit_comps], bool
+            )
+        return self._graphlike
 
     def unmatchable_probability(self, burst: Burst | None) -> tuple[float, float]:
         """(dropped, total): summed probability of the errors matching cannot use, and of all errors."""
         p = self.unit_probabilities(burst)
-        return float(p[~np.array(self._graphlike_units(), bool)].sum()), float(p.sum())
+        return float(p[~self._graphlike_units()].sum()), float(p.sum())
 
     def _unit_targets(self) -> list[str]:
         if self._dem_text is None:
@@ -401,11 +416,14 @@ class BurstModel:
         import stim
 
         p = self.unit_probabilities(burst)
-        ok = self._graphlike_units() if graphlike_only else [True] * len(p)
+        text = self._unit_targets()
+        keep = p > min_probability
+        if graphlike_only:
+            keep &= self._graphlike_units()
         lines = [
-            f"error({min(pi, 0.5):.17g}) {t}"
-            for pi, t, g in zip(p, self._unit_targets(), ok, strict=True)
-            if pi > min_probability and t and g
+            f"error({pi:.15g}) {text[i]}"
+            for i, pi in zip(np.nonzero(keep)[0].tolist(), np.minimum(p[keep], 0.5).tolist(), strict=True)
+            if text[i]
         ]
         lines.append(f"detector D{self.num_detectors - 1}" if self.num_detectors else "")
         lines += [f"logical_observable L{o}" for o in range(self.num_observables)]
