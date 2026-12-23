@@ -8,6 +8,18 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater trial` (`trial.run`): a paired test of burst-aware decoding against PyMatching on recorded shots
+  with known logical outcomes. The report holds counts and settings, never raw data. See docs/TRIAL.md.
+- `BurstAwareDecoder` and `burst_decoder`: burst-aware decoding with matching, BP+OSD (`decoder="bposd"`), Tesseract
+  (`decoder="tesseract"`), a sinter-style decoder or your own factory. Color and qLDPC codes now work.
+- Detector error models as input to `add_bursts`, `burst_matching`, `burst_decoder` and the burst-aware
+  decoders, when no circuit is available. Approximate: see docs/DECODERS.md.
+- `breakwater_qec.windowed.WindowedDecoder`: a compiled decoder that works round by round and finds the burst as
+  it happens. Wheels are now built per platform (stable ABI, Python 3.11+). Without a C compiler, a source
+  install works except for this module.
+- Decoder plug-ins `C0`, `CF` and `CE` (correlated matching: blind, told, burst-aware), `bposd` and `tesseract`.
+- docs/DECODERS.md and `benchmarks/baselines/`: comparisons with correlated PyMatching, BP+OSD and Tesseract.
+
 ### Changed
 - PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
   `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,
