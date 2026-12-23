@@ -15,7 +15,27 @@ on:
         default: testpypi
 
 jobs:
-  build:
+  wheels:
+    # One stable-ABI wheel per platform; each is installed and tests/test_windowed.py run against it.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install cibuildwheel==4.4.0
+      - run: python -m cibuildwheel --output-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          path: dist/*.whl
+
+  sdist:
+    needs: wheels
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -23,12 +43,19 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install build twine
-      - run: python -m build
+      - run: python -m build --sdist
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist/
       - run: twine check dist/*
+      - name: A wheel must contain the compiled core
+        run: for w in dist/*.whl; do unzip -l "$w" | grep -q "breakwater_qec/_core\." || exit 1; done
       - name: Install the wheel in a clean environment and run the quickstart
         run: |
           python -m venv /tmp/fresh
-          /tmp/fresh/bin/pip install "$(ls dist/*.whl)[open]"
+          /tmp/fresh/bin/pip install "$(ls dist/*manylinux*x86_64*.whl)[open]"
           cd /tmp && /tmp/fresh/bin/python $GITHUB_WORKSPACE/examples/00_quickstart.py
       - uses: actions/upload-artifact@v4
         with:
@@ -36,7 +63,7 @@ jobs:
           path: dist/
 
   publish:
-    needs: build
+    needs: sdist
     runs-on: ubuntu-latest
     environment:
       name: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'pypi' }}

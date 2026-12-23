@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=77"]  # ext-modules in pyproject.toml needs 74.1
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -51,6 +51,23 @@ Paper = "https://arxiv.org/abs/2611.14583"
 
 [project.scripts]
 breakwater = "breakwater_qec.cli:main"
+
+# The compiled windowed decoder. `optional`: without a C compiler the install succeeds and only
+# breakwater_qec.windowed is unavailable. Stable ABI, so one wheel per platform serves Python 3.11 and later.
+[[tool.setuptools.ext-modules]]
+name = "breakwater_qec._core"
+sources = ["src/breakwater_qec/_core.c"]
+py-limited-api = true
+optional = true
+
+[tool.distutils.bdist_wheel]
+py-limited-api = "cp311"
+
+[tool.cibuildwheel]
+build = "cp311-*"
+skip = "*-musllinux_i686 *-manylinux_i686 *-win32"
+test-requires = ["pytest", "stim>=1.13", "pymatching>=2.3"]
+test-command = "pytest -q {project}/tests/test_windowed.py"
 
 [tool.setuptools.packages.find]
 where = ["src"]
