@@ -7,6 +7,17 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `BurstAwareDecoder` and `burst_decoder`: burst-aware decoding with matching, BP+OSD (`decoder="bposd"`), Tesseract
+  (`decoder="tesseract"`), a sinter-style decoder or your own factory. Color and qLDPC codes now work.
+- Detector error models as input to `add_bursts`, `burst_matching`, `burst_decoder` and the burst-aware
+  decoders, when no circuit is available. Approximate: see docs/DECODERS.md.
+- `breakwater_qec.windowed.WindowedDecoder`: a compiled decoder that works round by round and finds the burst as
+  it happens. Wheels are now built per platform (stable ABI, Python 3.11+). Without a C compiler, a source
+  install works except for this module.
+- Decoder plug-ins `C0`, `CF` and `CE` (correlated matching: blind, told, burst-aware), `bposd` and `tesseract`.
+- docs/DECODERS.md and `benchmarks/baselines/`: comparisons with correlated PyMatching, BP+OSD and Tesseract.
+
 ### Changed
 - PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
   `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,
@@ -14,6 +25,11 @@ All notable changes to Breakwater are recorded here. The format follows
   `robustness`. `breakwater research ...` works as before once it is installed, and says how to install it
   otherwise. `breakwater_qec.campaigns` becomes `breakwater_pacer.campaigns`, and so on. No public name in
   docs/API_STABILITY.md changes, and every archived PACER quantity recomputes exactly.
+- **Correlated matching is the default** in `burst_matching`, `BurstAwareMatching`, `failure_rates`,
+  `burst_decode.compare` and the sinter decoder, because burst-blind correlated PyMatching matches or beats
+  burst-aware plain matching. `correlated=False` restores the old numbers. Compare the sinter decoder with
+  sinter's `"pymatching-correlated"`. Needs PyMatching 2.3 or later. Benchmark decoders `D0`, `E` and `F` are
+  unchanged.
 
 ## [0.14.0] - silent failures fixed
 

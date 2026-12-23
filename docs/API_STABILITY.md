@@ -13,6 +13,8 @@ removal:
   `template`;
 - the Stim and PyMatching drop-ins (from 0.13): `add_bursts`, `burst_matching`, `BurstAwareMatching`,
   `preset_burst` and `with_line_coords`, and from 0.14 `UnmatchableModelError`, exported by `breakwater_qec` from `breakwater_qec.drop_in`;
+- `burst_decoder` and `BurstAwareDecoder` (from 0.15), and `breakwater_qec.engines`: the `decoder=` names,
+  `build` and `configured`;
 - `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
   `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;
 - each task function's keyword options and the meaning of the columns in its `rows` and `summary`;

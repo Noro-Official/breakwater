@@ -45,7 +45,7 @@ the burst's own model (F).
 ### Burst-aware decoding in sinter
 
 `sinter_decoders` wraps the burst-aware decoder E as a `sinter.Decoder`. It can then run in
-`sinter.collect` next to "pymatching", over many workers, and its results go into sinter's CSV and plots:
+`sinter.collect` next to "pymatching-correlated", over many workers, and its results go into sinter's CSV and plots:
 
 ```python
 import sinter
@@ -56,7 +56,7 @@ template = Burst(x=0, y=0, onset=0, length=2.0, tau=6, p_depol=0.06)    # or bur
 tasks = sinter_tasks(circuit, bursts, decoders=("D0", "E", "F"))
 stats = sinter.collect(
     tasks=tasks,
-    decoders=["pymatching"],                                         # D0 and F
+    decoders=["pymatching-correlated"],                              # D0 and F
     custom_decoders=sinter_decoders.decoders(template, [circuit]),   # E, named "breakwater-burst-aware"
     num_workers=4,
     max_shots=100_000,
@@ -67,7 +67,7 @@ E is given the burst-free circuit and the template, never the burst, so it is de
 decoder only an error model. The decoder is therefore told its burst-free circuits up front, and it
 recognises each task by the burst-free model that `sinter_tasks` attaches to E tasks. Each worker builds E
 once per circuit, which takes seconds at d = 3. On a d = 3, 12-round memory with one burst (4,000 shots),
-the failure rates were D0 3.4%, E 2.8% and F 3.1%.
+the failure rates were D0 3.4%, E 2.8% and F 3.1% with plain matching (`correlated=False`).
 
 Install with `pip install "breakwater-qec[sinter]"`. Use sinter 1.16 or later: `sinter.collect` in sinter
 1.15 fails on NumPy 2.4 and later, even with plain PyMatching.
@@ -205,7 +205,8 @@ before the shot to its end. Each shot's detection events are scored against ever
 likelihood ratio, and the shot is decoded with the best candidate's matcher when the score clears a
 threshold calibrated on simulated quiet shots. It is deployable: it never sees the burst itself.
 
-On a distance-5 X-memory surface code (30 rounds, background noise 10⁻³), with bursts at random positions
+The numbers below use plain matching (`correlated=False`), the default before 0.15. For correlated matching
+and other codes see [DECODERS.md](DECODERS.md). On a distance-5 X-memory surface code (30 rounds, background noise 10⁻³), with bursts at random positions
 and onsets, scored by the share of the gap between quiet matching (D0) and matching told the realised burst (F, a
 reference, not an optimal bound)
 it closes:

@@ -41,7 +41,7 @@ def report(dropped: float, total: float, policy: str = "raise") -> None:
         f"matching cannot represent this circuit's error model: errors carrying {dropped:.3g} of its "
         f"{total:.3g} total error probability ({dropped / total:.2%}) do not split into pieces with one or "
         "two detectors, and a matcher would silently ignore them. This is expected for color codes and "
-        "qLDPC codes. Use a decoder that accepts hyperedges, or pass on_unmatchable='warn' or 'ignore' "
+        "qLDPC codes. Use BurstAwareDecoder or burst_decoder with decoder='tesseract' or 'bposd', or pass on_unmatchable='warn' or 'ignore' "
         "if you want the approximate matcher anyway"
     )
     if policy == "raise":
