@@ -110,9 +110,9 @@ class WindowedDecoder:
             bursts += [replace(template, x=c.x, y=c.y, onset=c.onset) for c in self.candidates]
         elif preset_options:
             raise TypeError(f"options {sorted(preset_options)} need preset= or burst=")
-        for b in bursts[:2]:  # every candidate raises the same errors, so one stands for all
-            dropped, total = model.unmatchable_probability(b)
-            report(dropped, total, on_unmatchable)
+        # every candidate: one that lies outside the shot raises no errors and would hide the others'
+        dropped, total = max(model.unmatchable_probability(b) for b in bursts)
+        report(dropped, total, on_unmatchable)
         n_per_round = self.num_detectors / self.num_rounds
         self.window = window or min(self.num_rounds, max(3, 2 * round((n_per_round + 1) ** 0.5)))
         self.commit = commit or max(1, self.window // 2)
