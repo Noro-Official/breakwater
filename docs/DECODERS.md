@@ -48,7 +48,7 @@ happens when they are wrong.
   at d = 5, and about 2 times fewer at d = 7 and d = 9, for the strongest burst here.
 - **For weak bursts (0.02) there is no resolved gain** at any distance.
 
-Tesseract is more accurate than matching and far slower. On 9,000 shots at d = 5:
+Tesseract searches for the most likely error directly and is far slower. On 9,000 shots at d = 5:
 
 | d | burst strength | PyMatching, correlated | **Breakwater** | told the burst (reference) | Tesseract | **Breakwater, Tesseract** |
 |---|---|---|---|---|---|---|
