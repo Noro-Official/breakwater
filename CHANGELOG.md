@@ -7,6 +7,10 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `breakwater trial` (`trial.run`): a paired test of burst-aware decoding against PyMatching on recorded shots
+  with known logical outcomes. The report holds counts and settings, never raw data. See docs/TRIAL.md.
+
 ### Changed
 - PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
   `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,
