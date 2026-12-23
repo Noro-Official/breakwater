@@ -27,6 +27,8 @@ from typing import Any
 
 import numpy as np
 
+from .matchability import matcher_for
+
 SEES = ("quiet", "burst", "syndrome")
 
 
@@ -44,9 +46,8 @@ class Decoder:
 
 class _Matching:
     def __init__(self, dem):
-        import pymatching
 
-        self.m = pymatching.Matching.from_detector_error_model(dem)
+        self.m = matcher_for(dem)
 
     def decode(self, det):
         return np.asarray(self.m.decode_batch(det), bool)

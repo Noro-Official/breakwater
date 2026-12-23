@@ -12,7 +12,7 @@ removal:
   (`archive`, `read_events`, `count_shots`, `pmap`); [API.md](API.md) documents each, and `run` and
   `template`;
 - the Stim and PyMatching drop-ins (from 0.13): `add_bursts`, `burst_matching`, `BurstAwareMatching`,
-  `preset_burst` and `with_line_coords`, exported by `breakwater_qec` from `breakwater_qec.drop_in`;
+  `preset_burst` and `with_line_coords`, and from 0.14 `UnmatchableModelError`, exported by `breakwater_qec` from `breakwater_qec.drop_in`;
 - `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
   `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;
 - each task function's keyword options and the meaning of the columns in its `rows` and `summary`;

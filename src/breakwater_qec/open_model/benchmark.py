@@ -49,6 +49,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import operations as ops
+from ..matchability import matcher_for
 from . import study
 from .experiment import events, layouts
 
@@ -205,8 +206,6 @@ def run_decoder(
     """Decoder track: the submitted decoder, D0 and the oracle F on the same shots, typed layout."""
     from dataclasses import replace as _replace
 
-    import pymatching
-
     from .. import __version__
     from .experiment import _seed
     from .noise import add_noise
@@ -245,9 +244,7 @@ def run_decoder(
                 det, obs = c.compile_detector_sampler(seed=_seed(ex.seed, e, b)).sample(
                     ex.shots, separate_observables=True
                 )
-                f = pymatching.Matching.from_detector_error_model(
-                    c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-                )
+                f = matcher_for(c)
                 for k, m in (("submission", decs[b]), ("D0", ex.d0(b)), ("F", f)):
                     fails[k][e] += (np.asarray(m.decode_batch(det)) != obs).any(1).mean() / 2.0
         result["scenarios"][name] = {

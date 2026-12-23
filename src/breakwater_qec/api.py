@@ -46,6 +46,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .matchability import matcher_for
+
 FORMAT = "breakwater.experiment/1"
 
 
@@ -1107,7 +1109,6 @@ def _sens_strength(job) -> tuple[dict, list[int]]:
 def _bf_position(job, decode0=None) -> tuple[int, int, int, int]:
     """One impact position of burst_failure: (D0 failures, F failures, D0-only, F-only). Runs in a worker
     process (circuits as text, the decoder as a description) or in this one (decode0 given)."""
-    import pymatching
     import stim
 
     from .stim_burst import add_burst
@@ -1117,9 +1118,7 @@ def _bf_position(job, decode0=None) -> tuple[int, int, int, int]:
     truth = stim.Circuit(truth) if isinstance(truth, str) else truth
     if decode0 is None:
         if decoder is None:
-            m0 = pymatching.Matching.from_detector_error_model(
-                c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-            )
+            m0 = matcher_for(c)
             decode0 = m0.decode_batch
         else:
             from .decoders import resolve
@@ -1127,9 +1126,7 @@ def _bf_position(job, decode0=None) -> tuple[int, int, int, int]:
             decode0 = resolve("decoder", decoder).build(c, None, tmpl).decode
     noisy = add_burst(truth, b)
     det, obs = noisy.compile_detector_sampler(seed=s).sample(shots, separate_observables=True)
-    mF = pymatching.Matching.from_detector_error_model(
-        noisy.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-    )
+    mF = matcher_for(noisy)
     f0 = (decode0(det) != obs).any(1)
     fF = (mF.decode_batch(det) != obs).any(1)
     return int(f0.sum()), int(fF.sum()), int((f0 & ~fF).sum()), int((~f0 & fF).sum())
@@ -1203,7 +1200,6 @@ def burst_failure(
     several positions the summary averages them with equal weights (impacts equally likely at each, as on a
     uniform grid over the chip), each position keeping its own uncertainty (stratified, not pooled)."""
     import numpy as np
-    import pymatching
     from scipy.stats import binomtest
 
     from .burst_presets import to_burst
@@ -1229,9 +1225,7 @@ def burst_failure(
         ]
     else:
         pts = [list(map(float, p)) for p in positions]
-    m0 = pymatching.Matching.from_detector_error_model(
-        c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-    )
+    m0 = matcher_for(c)
     dec0 = None
     if decoder is not None:
         from .decoders import resolve
@@ -2776,7 +2770,6 @@ def stress_test(
     With max_multiplier, a scenario passes when its multiple's upper bound is below it, fails when the lower
     bound is above it, and is unresolved otherwise. Needs Stim and PyMatching."""
     import numpy as np
-    import pymatching
 
     from .burst_presets import to_burst
     from .noise_plugins import apply_all, describe
@@ -2800,9 +2793,7 @@ def stress_test(
         dec = dobj.build(c, None, None)
         decode = dec.decode
     else:
-        m = pymatching.Matching.from_detector_error_model(
-            c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-        )
+        m = matcher_for(c)
 
         def decode(det):
             return m.decode_batch(det)

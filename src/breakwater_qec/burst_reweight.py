@@ -29,6 +29,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .matchability import report
 from .stim_burst import MEASUREMENTS, Burst, _coords, _unrolled
 
 PROBE_P = 1e-9
@@ -84,7 +85,13 @@ class _Edges:
 class BurstModel:
     """Everything needed to turn a burst into a matcher or detector firing probabilities, for one circuit."""
 
-    def __init__(self, circuit, ticks_per_round: int | None = None, allow_missing_coords: bool = False):
+    def __init__(
+        self,
+        circuit,
+        ticks_per_round: int | None = None,
+        allow_missing_coords: bool = False,
+        on_unmatchable: str = "raise",
+    ):
         import scipy.sparse as sp
 
         from .stim_burst import UNSUPPORTED_MEASUREMENTS, check_circuit
@@ -94,6 +101,7 @@ class BurstModel:
             {i.name for i in _unrolled(circuit) if i.name in UNSUPPORTED_MEASUREMENTS}
         )
         self.circuit = circuit
+        self.on_unmatchable = on_unmatchable
         self.num_detectors, self.num_observables = circuit.num_detectors, circuit.num_observables
         xy = _coords(circuit)
         probe = probe_circuit(circuit, ticks_per_round)
@@ -322,6 +330,11 @@ class BurstModel:
         cannot use them."""
         return [all(1 <= len(dets) <= 2 for dets, _ in comps) for comps in self.unit_comps]
 
+    def unmatchable_probability(self, burst: Burst | None) -> tuple[float, float]:
+        """(dropped, total): summed probability of the errors matching cannot use, and of all errors."""
+        p = self.unit_probabilities(burst)
+        return float(p[~np.array(self._graphlike_units(), bool)].sum()), float(p.sum())
+
     def _unit_targets(self) -> list[str]:
         if self._dem_text is None:
             out = []
@@ -388,6 +401,7 @@ class BurstModel:
         """
         import pymatching
 
+        report(*self.unmatchable_probability(burst), self.on_unmatchable)
         if correlated:
             m = pymatching.Matching.from_detector_error_model(
                 self.detector_error_model(burst), enable_correlations=True

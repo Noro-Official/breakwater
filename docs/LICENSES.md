@@ -1,6 +1,6 @@
 # Licences of everything Breakwater uses
 
-Checked 2026-11-24, before the repository is made public.
+Checked 2026-11-24, before the first public release.
 
 | component | how Breakwater uses it | licence |
 |---|---|---|
@@ -16,7 +16,7 @@ Checked 2026-11-24, before the repository is made public.
 
 ## Material copied into this repository from private sources
 
-These are Eric Kim's own material, so licensing is not the question; whether to publish them is.
+These are Eric Kim's own material and were published with this repository in v0.12.0.
 
 - `research/regeneration/fixtures/stage13_information_diagnostic/`: arrays copied unchanged (subsets) from the
   stage-13 witness results in the PACER evidence archive. Provenance and original hashes in
@@ -26,6 +26,5 @@ These are Eric Kim's own material, so licensing is not the question; whether to 
 - `research/regeneration/frozen_readout_tables/`: readout lookup tables frozen by the d = 13 decoder-validity study.
 - `src/breakwater_qec/regenerate.py` records SHA-256 digests of private simulator inputs (no content).
 
-Before going public, decide whether each of these may be released, and whether the PACER simulator itself
-will be. Breakwater's `verify`, robustness map, report, exposure maps and HAL-RISE run without the private
-simulator; regeneration and new campaigns do not.
+Breakwater's `verify`, robustness map, report, exposure maps and HAL-RISE run without the private
+simulator. Regeneration and new campaigns do not.

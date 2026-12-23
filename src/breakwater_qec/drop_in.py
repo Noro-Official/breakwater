@@ -214,18 +214,18 @@ def add_bursts(
 
 
 @lru_cache(maxsize=4)
-def _model(text: str, ticks_per_round: int | None):
+def _model(text: str, ticks_per_round: int | None, on_unmatchable: str):
     import stim
 
     from .burst_reweight import BurstModel
 
-    return BurstModel(stim.Circuit(text), ticks_per_round=ticks_per_round)
+    return BurstModel(stim.Circuit(text), ticks_per_round=ticks_per_round, on_unmatchable=on_unmatchable)
 
 
-def burst_model(circuit, ticks_per_round: int | None = None):
+def burst_model(circuit, ticks_per_round: int | None = None, on_unmatchable: str = "raise"):
     """The circuit's `burst_reweight.BurstModel` (cached for the last few circuits): maps burst locations to
     error-model edges once, so each reweighted matcher costs a few sparse products."""
-    return _model(str(circuit), ticks_per_round)
+    return _model(str(circuit), ticks_per_round, on_unmatchable)
 
 
 def burst_matching(
@@ -237,6 +237,7 @@ def burst_matching(
     onset=None,
     ticks_per_round: int | None = None,
     correlated: bool = False,
+    on_unmatchable: str = "raise",
     **preset_options,
 ):
     """A `pymatching.Matching` for `circuit`'s own error model with one known burst added: for shots where a
@@ -250,8 +251,11 @@ def burst_matching(
 
     With `correlated=True` the result is PyMatching's correlated matching, built from the reweighted
     detector error model with its hyperedge decompositions; its decode calls use the correlations unless
-    told otherwise."""
-    model = burst_model(circuit, ticks_per_round)
+    told otherwise.
+
+    A circuit matching cannot represent (a color code, for example) raises `UnmatchableModelError`;
+    `on_unmatchable="warn"` or `"ignore"` returns the approximate matcher instead."""
+    model = burst_model(circuit, ticks_per_round, on_unmatchable)
     if preset is None and burst is None:
         return model.matching(None, correlated=correlated)
     bs = _as_bursts(circuit, preset, burst, at, onset, preset_options)
@@ -298,6 +302,7 @@ class BurstAwareMatching:
         *,
         burst: Burst | None = None,
         ticks_per_round: int | None = None,
+        on_unmatchable: str = "raise",
         **options,
     ):
         from .burst_decode import BurstAwareDecoder
@@ -307,7 +312,7 @@ class BurstAwareMatching:
         self.template = template
         self.circuit = circuit
         self.decoder = BurstAwareDecoder(
-            circuit, template, model=burst_model(circuit, ticks_per_round), **dec_kw
+            circuit, template, model=burst_model(circuit, ticks_per_round, on_unmatchable), **dec_kw
         )
         self.quiet = self.decoder.quiet
         self.num_detectors = circuit.num_detectors

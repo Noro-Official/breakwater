@@ -31,6 +31,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from ..matchability import matcher_for
 from .noise import add_noise
 
 
@@ -86,7 +87,6 @@ class EstimatedEventDecoder:
         calibration_shots: int = 20000,
         seed: int = 1,
     ):
-        import pymatching
 
         self.threshold = threshold
         ex = experiment
@@ -114,7 +114,7 @@ class EstimatedEventDecoder:
             q = firing_probabilities(dem, n)
             W.append(np.log(q / q0) - np.log((1 - q) / (1 - q0)))
             c0.append(float(np.log((1 - q) / (1 - q0)).sum()))
-            self.matchers.append(pymatching.Matching.from_detector_error_model(dem))
+            self.matchers.append(matcher_for(dem))
         self.W = np.array(W).T  # detectors x candidates
         self.c0 = np.array(c0)
         if threshold is None:

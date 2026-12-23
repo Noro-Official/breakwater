@@ -12,7 +12,6 @@ The benchmark needs only the open model, not PACER's simulator:
 pip install "breakwater-qec[open] @ git+https://github.com/Noro-Official/breakwater"
 ```
 
-(The repository is private for now; until it opens, install from a copy you were given.)
 
 ## Submitting a layout
 
@@ -66,7 +65,7 @@ reported as unresolved rather than as a ratio of noise. The reference is `builti
 decoder in `open_model/decoders.py`. E scores each shot's detection events against a grid of candidate
 bursts by a likelihood ratio, and decodes with the best candidate's model. Its switching threshold is
 calibrated on quiet shots, so on burst-free shots it matches D0 (within 1% at d = 3). In a d = 3 trial on the
-central CNOT scenario it closed about 57% of the gap.
+central CNOT scenario (quick tier, dev split) it closed 40% of the gap (95% interval 6% to 61%).
 
 ## Checking and ranking runs
 
@@ -128,15 +127,18 @@ These are development numbers at distance 3. They are not a reported benchmark s
 
 | scenario | typed removed | shallow removed |
 |---|---|---|
-| cnot_central | 0.24 (0.15–0.32) | 0.10 (0.01–0.20) |
-| cnot_small_footprint | 0.03 (−0.22–0.24) | 0.00 (−0.22–0.19) |
-| cnot_large_footprint | 0.22 (0.17–0.28) | 0.15 (0.10–0.20) |
-| cnot_reports_only | 0.24 (0.08–0.39) | 0.17 (−0.01–0.32) |
-| cnot_long_burst | 0.20 (0.14–0.25) | 0.12 (0.07–0.17) |
-| cnot_phase_errors | 0.04 (−0.01–0.10) | 0.01 (−0.03–0.05) |
-| parity3_central | 0.17 (0.11–0.23) | 0.15 (0.09–0.22) |
+| cnot_central | 0.26 (0.18–0.35) | 0.12 (0.02–0.23) |
+| cnot_small_footprint | 0.01 (−0.23–0.18) | −0.04 (−0.24–0.14) |
+| cnot_large_footprint | 0.22 (0.17–0.28) | 0.17 (0.13–0.22) |
+| cnot_reports_only | 0.21 (0.07–0.34) | 0.15 (0.00–0.28) |
+| cnot_long_burst | 0.18 (0.13–0.23) | 0.11 (0.05–0.16) |
+| cnot_phase_errors | 0.05 (0.00–0.11) | 0.03 (−0.02–0.07) |
+| parity3_central | 0.18 (0.12–0.24) | 0.17 (0.11–0.23) |
 | mean | 0.16 | 0.10 |
 
-Typed removes more of the excess than shallow in every scenario. Neither removes much of it in the
+These were rerun on 23 December 2026 after the open-model CNOT fix (PR #19). The means did not change. Runs
+made with 0.13.0 or earlier should be rerun before they are compared with these.
+
+Typed's point estimate is above shallow's in every scenario, though most intervals overlap. Neither removes much of it in the
 phase-error scenario, because hardening an ancilla does nothing against phase errors there. That scenario is
 included to make the limit visible.

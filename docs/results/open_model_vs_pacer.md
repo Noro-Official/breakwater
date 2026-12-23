@@ -3,6 +3,10 @@
 Excess-risk difference, comparator minus typed, in units of 10⁻³ per operation, with 95% intervals.
 Positive means typed is lower. Only the direction is compared; see `model_comparison.py` for why.
 
+> **The open-model CNOT column predates a fix.** These runs used an open-model CNOT with a detector bug
+> (fixed in PR #19) that added false burst-free failures under matching. The `cnot_*` rows need a rerun
+> with the `open-model` workflow before their size or direction is relied on. PACER's values are unaffected.
+
 | configuration | comparison | open model | PACER | PACER source | verdict |
 |---|---|---|---|---|---|
 | cnot_d5_central | shallow vs typed, D0 | +1.37 (-0.05 to +2.56) | +0.38 (+0.17 to +0.87) | map footprint = 1 | same direction, one unresolved |

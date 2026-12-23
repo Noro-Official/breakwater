@@ -229,6 +229,7 @@ def sweep(
     """
     import pymatching  # noqa: PLC0415
 
+    from breakwater_qec.matchability import dropped_probability, report  # noqa: PLC0415
     from breakwater_qec.open_model.compile import compile_operation  # noqa: PLC0415
     from breakwater_qec.open_model.noise import add_noise  # noqa: PLC0415
 
@@ -238,10 +239,7 @@ def sweep(
         co = compile_operation(op, basis, prep=prep, measure=measure)
         quiet = add_noise(co, p)
         dem = quiet.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-        if correlated:
-            from breakwater_qec.burst_reweight import graphlike  # noqa: PLC0415
-
-            dem, _ = graphlike(dem)
+        report(*dropped_probability(dem))  # matching must be able to use every error
         m = pymatching.Matching.from_detector_error_model(dem, enable_correlations=correlated)
         true = add_noise(co, p, burst) if burst is not None else quiet
         if report_channel is not None:

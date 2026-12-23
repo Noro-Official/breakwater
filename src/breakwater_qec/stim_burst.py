@@ -50,6 +50,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 
+from .matchability import dropped_probability, matcher_for, report
+
 MEASUREMENTS = {"M": "X", "MZ": "X", "MR": "X", "MRZ": "X", "MX": "Z", "MRX": "Z", "MY": "X", "MRY": "X"}
 # Measurements of Pauli products. add_burst flips their results; the reweighting model (burst_reweight) does
 # not, and refuses them when a burst has p_meas > 0.
@@ -509,6 +511,8 @@ def sinter_tasks(
     import sinter
 
     quiet = circuit.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
+    # sinter picks the decoder later and it may accept hyperedges, so this only warns
+    report(*dropped_probability(quiet), "warn")
     tasks = []
     for i, b in enumerate(bursts):
         noisy = add_burst(circuit, b)
@@ -538,17 +542,14 @@ def sinter_tasks(
 
 def failure_rates(circuit, burst: Burst, shots: int, seed: int = 0) -> dict[str, float]:
     """Logical failure rate of one burst under D0 and F, without sinter (pymatching only)."""
-    import pymatching
 
     noisy = add_burst(circuit, burst)
     det, obs = noisy.compile_detector_sampler(seed=seed).sample(shots, separate_observables=True)
     out = {}
     for name, c in (("D0", circuit), ("F", noisy)):
-        m = pymatching.Matching.from_detector_error_model(
-            c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-        )
+        m = matcher_for(c)
         out[name] = float((m.decode_batch(det) != obs).any(1).mean())
     q_det, q_obs = circuit.compile_detector_sampler(seed=seed + 1).sample(shots, separate_observables=True)
-    m0 = pymatching.Matching.from_detector_error_model(circuit.detector_error_model(decompose_errors=True))
+    m0 = matcher_for(circuit)
     out["quiet"] = float((m0.decode_batch(q_det) != q_obs).any(1).mean())
     return out

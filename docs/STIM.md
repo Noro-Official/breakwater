@@ -157,10 +157,20 @@ stats = sinter.collect(
 sinter starts worker processes, so in a script put this under `if __name__ == "__main__":`. Use sinter
 1.16 or later: sinter 1.15's `collect` fails on NumPy 2.4 and later.
 
+## Circuits matching cannot decode
+
+Matching needs every error to split into pieces with one or two detectors. Color codes and most qLDPC codes
+do not satisfy this. `burst_matching`, `BurstAwareMatching` and every other matcher Breakwater builds raise
+`bw.UnmatchableModelError` for them and say how much error probability would have been ignored. Versions up
+to 0.13 returned a matcher that silently ignored those errors. `add_bursts` works on these circuits, so you
+can decode the noisy circuit with a decoder that accepts hyperedges. Pass `on_unmatchable="warn"` or
+`"ignore"` only if you want the approximate matcher anyway.
+
 ## What it does not do (yet)
 
 - Decoders other than matching. Burst-aware BP-OSD and qLDPC decoding are not built in. To bring your own
   decoder, use the burst-noise circuits from `add_bursts` with it, or see
   [Bring your own decoder](BYOD_BENCHMARK.md).
 - Bursts on a `stim.DetectorErrorModel` alone, without the circuit.
-- Pauli-product measurements (`MPP`) with readout flips (`p_meas`): use `p_meas=0` for those circuits.
+- Reweighted matchers for Pauli-product measurements (`MPP`) with readout flips (`p_meas`). `add_bursts`
+  supports them; for `burst_matching` and `BurstAwareMatching` use `p_meas=0`.

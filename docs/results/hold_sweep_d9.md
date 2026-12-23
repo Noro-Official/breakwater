@@ -1,22 +1,27 @@
 # Hold-length sweep at d = 9 (open model, T6 report channel)
 
+> **Corrected on 23 December 2026.** The first version of this page (16 December) ran on an open-model CNOT
+> with a detector bug, fixed in PR #19: some single faults fired three detectors, matching decoded them
+> wrongly, and every arm failed far too often with no burst at all. That version concluded that longer holds
+> cost exposure (167 to 448 background failures between +10 and +50). **That conclusion was wrong.** On the
+> fixed model, with the same seed and shots, background failures are 0 or 1 in 4,096 in every arm.
+
 > **Model caveat.** This ran on Breakwater's own open-model CNOT (`operations.cnot`), not PACER V14's
-> simulator. Its background failure rate is far higher than V14's, so read the shape of the result, not its
-> size. See "What it does not show" below.
+> simulator.
 
 The sweep was run with and without the T6 channel. The settings are the Z basis, SI1000-like background
-p = 1e-3, and correlated matching on the background-only model. T6 is q(t) = 0.16 exp(-(t + 2)/30), applied to the 10 new ZZ seam tracks only.
-Every count is block failures out of 4,096 shots, and all of them land on the second Z observable. The raw
-output is in `hold_sweep_d9.json`.
+p = 1e-3, and correlated matching on the background-only model. T6 is q(t) = 0.16 exp(-(t + 2)/30), applied
+to the 10 new ZZ seam tracks only. Every count is block failures out of 4,096 shots. The raw output is in
+`hold_sweep_d9.json`.
 
-| hold | held B, T6 | held B, background | B excess from T6 | wait C, T6 | wait C, background | C excess from T6 |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 10 | 187 | 167 | 20 | 582 | 145 | 437 |
-| 20 | 241 | 230 | 11 | 700 | 214 | 486 |
-| 30 | 326 | 317 | 9 | 744 | 286 | 458 |
-| 50 | 427 | 448 | -21 | 875 | 454 | 421 |
+| hold | held B, T6 | held B, background | wait C, T6 | wait C, background |
+| ---: | ---: | ---: | ---: | ---: |
+| 10 | 27 | 0 | 451 | 0 |
+| 20 | 1 | 0 | 503 | 0 |
+| 30 | 0 | 0 | 512 | 0 |
+| 50 | 0 | 0 | 494 | 0 |
 
-Standard A: 570 failures with T6, 77 without.
+Standard A: 505 failures with T6, 1 without.
 
 Theory (`breakwater hold need -d 9`): the seam needs 16 ZZ reports for parity risk 1e-3 and 26 for 1e-6.
 A +10 hold gives 19. After a split, no detector-only decoder can do better than 3.01% on this channel
@@ -24,18 +29,15 @@ A +10 hold gives 19. After a split, no detector-only decoder can do better than 
 
 What this shows:
 
-- **+10 already removes the readout part of the gain.** From +10 onward, B's excess over background is
-  within Poisson noise of zero (about ±20 failures). A 50-round hold adds nothing on this channel.
-- **Holding longer costs exposure.** B's background failures grow from 167 to 448 between +10 and +50, so
-  B fails less at +10 (187) than at +50 (427). The best B/C ratio, 0.32, comes at the shortest hold tested.
-- **The split arm stays above the floor.** C's excess from T6 (421-486, about 10-12%) stays above the 3.01%
-  floor at every hold, as the floor requires.
+- **Holding removes the readout failures.** Held failures fall from 505 (no hold) to 27 at +10, 1 at +20 and 0 at
+  +30 and +50.
+- **Waiting after a split does not.** C stays at 451 to 512 failures (11 to 12.5%) at every hold, above the
+  3.01% floor, as the floor requires.
+- **No exposure cost is visible.** With 0 background failures in 4,096 shots, the 95% upper limit is about
+  0.07% per arm (rule of three), so a cost below that would not be seen here.
 
-What it does not show: this is Breakwater's independent open-model CNOT, not V14's simulator. Its
-background failure rate is far higher (77 of 4,096 standard gates, against V14's held arm with one failure
-in 4,096 on T6). The exposure cost of holding is therefore exaggerated here, so read the shape of the
-result, not its size. There is no radiation burst in this run, only the T6 report channel, as in V14's T6
-experiment. The decisive version is the same sweep in V14's own pipeline and under its burst model.
+What it does not show: there is no radiation burst in this run, only the T6 report channel, as in V14's T6
+experiment, and it is one simulated device model.
 
 ## How to reproduce
 
@@ -51,18 +53,17 @@ Each arm samples with its own seed, seed + k: the standard arm uses k = 0, and h
 0) uses k = 1 + 2i for the held arm and k = 2 + 2i for the split-and-wait arm. The theory numbers (floor and
 required hold) are deterministic.
 
-The counts were first produced on the author's machine and then reproduced exactly, shot for shot, on a
-second machine with:
+The corrected counts were produced with:
 
 | package | version |
 | --- | --- |
-| Python | 3.12.3 (Linux x86_64) |
-| breakwater-qec | 0.13.0 plus this branch |
+| Python | 3.13 (Linux x86_64) |
+| breakwater-qec | main after PR #19, plus the matching check |
 | stim | 1.16.0 |
 | pymatching | 2.4.0 |
 | numpy | 2.5.5 |
 | scipy | 1.18.1 |
 
-The two runs took about 2.5 minutes together on 4 cores. Stim's samplers are deterministic for a given seed
+The two runs took about 2.5 minutes together on 2 cores. Stim's samplers are deterministic for a given seed
 and Stim version but are not promised to give the same shots across Stim versions or CPU instruction sets,
 so another version may give different counts with the same statistics.
