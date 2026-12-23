@@ -12,7 +12,7 @@ with it) as a `sinter.Decoder`, so it can sit next to "pymatching" in `sinter.co
     tasks = sinter_tasks(circuit, bursts, decoders=("D0", "E", "F"))
     stats = sinter.collect(
         tasks=tasks,
-        decoders=["pymatching"],                                         # D0 and F tasks
+        decoders=["pymatching-correlated"],                              # D0 and F tasks
         custom_decoders=sinter_decoders.decoders(template, [circuit]),   # E tasks
         num_workers=4,
         max_shots=10_000,
@@ -70,7 +70,8 @@ class BurstAwareSinterDecoder:
     """Decoder E for sinter. `circuits` are the burst-free circuits of the tasks it will decode.
 
     Keyword options go to `BurstAwareDecoder` (for example `quiet_switch_rate`, `calibration_shots`,
-    `onset_step`, `spacing`, `seed`). The object holds circuits as text, so it pickles into sinter's worker
+    `onset_step`, `spacing`, `seed`, `correlated`, `decoder`). Correlated matching is the default, so
+    compare it with sinter's "pymatching-correlated". The object holds circuits as text, so it pickles into sinter's worker
     processes.
     """
 
@@ -114,7 +115,9 @@ class BurstAwareSinterDecoder:
         if i not in self._built:
             from .burst_decode import BurstAwareDecoder
 
-            self._built[i] = BurstAwareDecoder(self._circuit(i), self.template, **self.options)
+            options = dict(self.options)
+            options.setdefault("correlated", options.get("decoder", "matching") == "matching")
+            self._built[i] = BurstAwareDecoder(self._circuit(i), self.template, **options)
         return self._built[i]
 
     def compile_decoder_for_dem(self, *, dem) -> CompiledBurstAware:

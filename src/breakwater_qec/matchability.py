@@ -41,7 +41,7 @@ def report(dropped: float, total: float, policy: str = "raise") -> None:
         f"matching cannot represent this circuit's error model: errors carrying {dropped:.3g} of its "
         f"{total:.3g} total error probability ({dropped / total:.2%}) do not split into pieces with one or "
         "two detectors, and a matcher would silently ignore them. This is expected for color codes and "
-        "qLDPC codes. Use a decoder that accepts hyperedges, or pass on_unmatchable='warn' or 'ignore' "
+        "qLDPC codes. Use BurstAwareDecoder or burst_decoder with decoder='tesseract' or 'bposd', or pass on_unmatchable='warn' or 'ignore' "
         "if you want the approximate matcher anyway"
     )
     if policy == "raise":
@@ -72,12 +72,17 @@ def dropped_probability(dem) -> tuple[float, float]:
     return dropped, total
 
 
-def matcher_for(source, on_unmatchable: str = "raise"):
-    """A `pymatching.Matching` for a circuit or a decomposed detector error model, checked first."""
+def matcher_for(source, on_unmatchable: str = "raise", correlated: bool = False):
+    """A `pymatching.Matching` for a circuit or a decomposed detector error model, checked first.
+    `correlated=True` gives PyMatching's correlated matching."""
     import pymatching
 
     dem = source
     if hasattr(source, "detector_error_model"):
         dem = source.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
     report(*dropped_probability(dem), on_unmatchable)
+    if correlated:
+        from .burst_reweight import correlated_matching
+
+        return correlated_matching(dem)
     return pymatching.Matching.from_detector_error_model(dem)

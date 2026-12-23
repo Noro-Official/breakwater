@@ -51,7 +51,14 @@ DEFAULT_CYCLE_TIME_S = 1e-6
 DEFAULT_PITCH_MM = 1.0
 
 
+def _is_dem(source) -> bool:
+    """Whether the source is a detector error model rather than a circuit."""
+    return hasattr(source, "num_errors") and not hasattr(source, "num_qubits")
+
+
 def _xy(circuit) -> np.ndarray:
+    if _is_dem(circuit):
+        return burst_model(circuit).positions()
     xy = _coords(circuit)
     used = used_qubits(circuit)
     pts = [xy[q] for q in sorted(xy) if q in used] or list(xy.values())
@@ -123,6 +130,11 @@ def preset_burst(
         raise KeyError(f"unknown preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
     if pitch_mm is None:
         pitch_mm = p.pitch_mm or DEFAULT_PITCH_MM
+    if mm_per_unit is None and _is_dem(circuit):
+        raise ValueError(
+            "a detector error model does not say how far apart the qubits are: pass mm_per_unit= "
+            "(millimetres per detector-coordinate unit; pitch / sqrt(2) for Stim's rotated surface code)"
+        )
     if mm_per_unit is None:
         mm_per_unit = pitch_mm / neighbour_spacing(circuit)
     x, y = at if at is not None else centre(circuit)
@@ -206,11 +218,48 @@ def add_bursts(
     compose exactly. Other keywords go to `preset_burst` (cycle_time_s, pitch_mm, mm_per_unit, p_depol,
     p_phase, p_meas, idle_time_s, ...). The input circuit is not modified. Needs QUBIT_COORDS (Stim's
     generated surface codes have them; `with_line_coords` adds them to a chain); rounds are read from
-    detector time coordinates, or pass ticks_per_round."""
+    detector time coordinates, or pass ticks_per_round.
+
+    Given a `stim.DetectorErrorModel` instead of a circuit, returns an error model with the burst added
+    approximately (see `dem_burst`); it takes one burst."""
+    if _is_dem(circuit):
+        if ticks_per_round is not None or allow_missing_coords:
+            raise TypeError("ticks_per_round and allow_missing_coords apply to circuits, not error models")
+        (one,) = _one(_as_bursts(circuit, preset, burst, at, onset, preset_options), "an error model")
+        return _dem_with_burst(circuit, one)
     bursts = _as_bursts(circuit, preset, burst, at, onset, preset_options)
     return add_burst(
         circuit, bursts, ticks_per_round=ticks_per_round, allow_missing_coords=allow_missing_coords
     )
+
+
+def _one(bursts: list[Burst], what: str) -> list[Burst]:
+    if len(bursts) != 1:
+        raise ValueError(f"{what} takes one burst (one impact point and one onset)")
+    return bursts
+
+
+def _dem_with_burst(dem, burst: Burst):
+    import stim
+
+    # Drop the export's bare declaration of the last detector: it would hide that detector's coordinates.
+    model = burst_model(dem).detector_error_model(burst, graphlike_only=False)
+    out = stim.DetectorErrorModel()
+    for inst in model:
+        if inst.type != "detector":
+            out.append(inst)
+    for d, c in dem.get_detector_coordinates().items():
+        out.append("detector", c, [stim.target_relative_detector_id(d)])
+    return out
+
+
+@lru_cache(maxsize=4)
+def _dem_model(text: str, data_per_detector: float, on_unmatchable: str):
+    import stim
+
+    from .dem_burst import DemBurstModel
+
+    return DemBurstModel(stim.DetectorErrorModel(text), data_per_detector, on_unmatchable)
 
 
 @lru_cache(maxsize=4)
@@ -222,10 +271,18 @@ def _model(text: str, ticks_per_round: int | None, on_unmatchable: str):
     return BurstModel(stim.Circuit(text), ticks_per_round=ticks_per_round, on_unmatchable=on_unmatchable)
 
 
-def burst_model(circuit, ticks_per_round: int | None = None, on_unmatchable: str = "raise"):
-    """The circuit's `burst_reweight.BurstModel` (cached for the last few circuits): maps burst locations to
-    error-model edges once, so each reweighted matcher costs a few sparse products."""
-    return _model(str(circuit), ticks_per_round, on_unmatchable)
+def burst_model(
+    source,
+    ticks_per_round: int | None = None,
+    on_unmatchable: str = "raise",
+    data_per_detector: float = 1.0,
+):
+    """The reweighting model of a circuit (`burst_reweight.BurstModel`, exact) or of a detector error model
+    (`dem_burst.DemBurstModel`, approximate). Cached for the last few inputs, so each further burst costs a
+    few sparse products."""
+    if _is_dem(source):
+        return _dem_model(str(source), data_per_detector, on_unmatchable)
+    return _model(str(source), ticks_per_round, on_unmatchable)
 
 
 def burst_matching(
@@ -236,7 +293,7 @@ def burst_matching(
     at=None,
     onset=None,
     ticks_per_round: int | None = None,
-    correlated: bool = False,
+    correlated: bool = True,
     on_unmatchable: str = "raise",
     **preset_options,
 ):
@@ -249,37 +306,65 @@ def burst_matching(
     (`burst_model`). It needs the circuit, not only its detector error model, because a burst is placed by
     qubit position and round.
 
-    With `correlated=True` the result is PyMatching's correlated matching, built from the reweighted
+    The result uses PyMatching's correlated matching (PyMatching 2.3 or later), built from the reweighted
     detector error model with its hyperedge decompositions; its decode calls use the correlations unless
-    told otherwise.
+    told otherwise. `correlated=False` gives plain matching: about three times faster, but often no better
+    under a burst than correlated matching that knows nothing about it.
 
     A circuit matching cannot represent (a color code, for example) raises `UnmatchableModelError`;
     `on_unmatchable="warn"` or `"ignore"` returns the approximate matcher instead."""
     model = burst_model(circuit, ticks_per_round, on_unmatchable)
     if preset is None and burst is None:
         return model.matching(None, correlated=correlated)
-    bs = _as_bursts(circuit, preset, burst, at, onset, preset_options)
-    if len(bs) != 1:
-        raise ValueError("burst_matching takes one burst (one impact point and one onset)")
-    return model.matching(bs[0], correlated=correlated)
+    (b,) = _one(_as_bursts(circuit, preset, burst, at, onset, preset_options), "burst_matching")
+    return model.matching(b, correlated=correlated)
 
 
-class BurstAwareMatching:
-    """A drop-in for `pymatching.Matching` when nothing tells you where or when a burst hit.
+def burst_decoder(
+    source,
+    preset: str | PhysicalBurst | None = None,
+    *,
+    decoder="matching",
+    burst: Burst | None = None,
+    at=None,
+    onset=None,
+    ticks_per_round: int | None = None,
+    on_unmatchable: str = "raise",
+    **preset_options,
+):
+    """`burst_matching` for any decoder: a decoder told where and when one burst hit.
+
+        burst_decoder(color_code, decoder="tesseract", preset="sycamore_2022", at=(3, 5), onset=4)
+
+    source: a `stim.Circuit`, or a `stim.DetectorErrorModel` (approximate, see `dem_burst`).
+    decoder: "matching" (correlated), "bposd", "tesseract", a sinter-style decoder, a factory taking an error
+        model, or `engines.configured("bposd", osd_order=10)`. All but matching accept color and qLDPC codes.
+    Returns an object with `decode_batch(detection_events)`."""
+    model = burst_model(source, ticks_per_round, on_unmatchable)
+    if preset is None and burst is None:
+        return model.decoder(None, decoder)
+    (b,) = _one(_as_bursts(source, preset, burst, at, onset, preset_options), "burst_decoder")
+    return model.decoder(b, decoder)
+
+
+class BurstAwareDecoder:
+    """A decoder for when nothing tells you where or when a burst hit, for any code.
 
     It scores every candidate burst (the template moved over the chip and through the rounds) against the
-    quiet model from each shot's detection events, and matches with the best candidate's reweighted matcher
+    quiet model from each shot's detection events, and decodes with the best candidate's reweighted model
     when the evidence clears a threshold calibrated so that at most `quiet_switch_rate` of burst-free shots
-    leave quiet decoding. This is `burst_decode.BurstAwareDecoder` (decoder E) behind PyMatching's
-    interface; `.quiet` is the plain matcher and `.last_choice` / `.locate` say which burst was assumed.
+    leave quiet decoding. `.quiet` is the burst-blind decoder and `.last_choice` / `.locate` say which burst
+    was assumed.
 
-        BurstAwareMatching(circuit, preset="sycamore_2022")
-        BurstAwareMatching(circuit, preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
-        BurstAwareMatching(circuit, burst=template, quiet_switch_rate=0.01)
+        BurstAwareDecoder(surface_code, preset="sycamore_2022")                          # matching
+        BurstAwareDecoder(color_code, decoder="tesseract", burst=template)
+        BurstAwareDecoder(qldpc_circuit, decoder="bposd", burst=template)
+        BurstAwareDecoder(error_model, burst=template)                                    # no circuit
 
-    The template's position and onset do not matter: candidates cover every position and round. Options
-    for the decoder (quiet_switch_rate, calibration_shots, seed, spacing, onset_step, reach, threshold,
-    candidates, cache_size) go to `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
+    `decoder` takes what `burst_decoder` takes. The template's position and onset do not matter: candidates
+    cover every position and round. Options for the search (quiet_switch_rate, calibration_shots, seed,
+    spacing, onset_step, reach, threshold, candidates, cache_size, correlated) go to
+    `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
     """
 
     _DECODER_OPTIONS = {
@@ -303,16 +388,22 @@ class BurstAwareMatching:
         burst: Burst | None = None,
         ticks_per_round: int | None = None,
         on_unmatchable: str = "raise",
+        decoder="matching",
         **options,
     ):
-        from .burst_decode import BurstAwareDecoder
+        from .burst_decode import BurstAwareDecoder as Search
 
         dec_kw = {k: options.pop(k) for k in list(options) if k in self._DECODER_OPTIONS}
+        dec_kw.setdefault("correlated", decoder == "matching")
         (template,) = _as_bursts(circuit, preset, burst, None, None, options)
         self.template = template
         self.circuit = circuit
-        self.decoder = BurstAwareDecoder(
-            circuit, template, model=burst_model(circuit, ticks_per_round, on_unmatchable), **dec_kw
+        self.decoder = Search(
+            circuit,
+            template,
+            model=burst_model(circuit, ticks_per_round, on_unmatchable),
+            decoder=decoder,
+            **dec_kw,
         )
         self.quiet = self.decoder.quiet
         self.num_detectors = circuit.num_detectors
@@ -342,6 +433,22 @@ class BurstAwareMatching:
     def locate(self, shots) -> list:
         """The burst each shot was decoded with (a `burst_decode.Candidate`: x, y, onset), or None."""
         return self.decoder.locate(np.asarray(shots, dtype=np.uint8))
+
+
+class BurstAwareMatching(BurstAwareDecoder):
+    """`BurstAwareDecoder` with matching: a drop-in for `pymatching.Matching` when no trigger exists.
+
+        BurstAwareMatching(circuit, preset="sycamore_2022")
+        BurstAwareMatching(circuit, preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
+        BurstAwareMatching(circuit, burst=template, quiet_switch_rate=0.01, correlated=False)
+
+    Correlated matching is the default (from 0.15); `correlated=False` gives plain matching.
+    """
+
+    def __init__(self, circuit, preset: str | PhysicalBurst | None = None, **options):
+        if "decoder" in options:
+            raise TypeError("BurstAwareMatching always matches; use BurstAwareDecoder(..., decoder=...)")
+        super().__init__(circuit, preset, **options)
 
 
 def describe(burst: Burst, cycle_time_s: float | None = None) -> str:

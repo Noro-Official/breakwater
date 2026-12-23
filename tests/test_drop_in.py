@@ -132,7 +132,7 @@ def test_burst_matching_matches_the_rebuilt_model():
 def test_burst_aware_matching_is_decoder_e_behind_pymatching_interface():
     c = _surface(3, 9)
     dm = bw.BurstAwareMatching(c, seed=1, **WILLOW)
-    ref = BurstAwareDecoder(c, bw.preset_burst(c, **WILLOW), seed=1)
+    ref = BurstAwareDecoder(c, bw.preset_burst(c, **WILLOW), seed=1, correlated=True)
     noisy = bw.add_bursts(c, at=(2, 2), onset=3, **WILLOW)
     det, obs = noisy.compile_detector_sampler(seed=5).sample(500, separate_observables=True)
     out = dm.decode_batch(det)

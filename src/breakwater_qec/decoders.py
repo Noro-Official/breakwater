@@ -1,10 +1,13 @@
 """Decoder plug-ins: run any decoder on the same burst shots as Breakwater's own.
 
-A decoder is given one detector error model and then decodes batches of detection events. Three built-ins:
+A decoder is given one detector error model and then decodes batches of detection events. Built-ins:
 
     "D0"  matching on the quiet error model (what a burst-unaware decoder does)
     "F"   matching on the true burst's error model (a reference that is told the realised burst)
     "E"   burst_decode.BurstAwareDecoder: estimates the burst from the shot's syndrome, then matches
+    "C0", "CF", "CE"  the same three with correlated matching. C0 is the baseline to beat: it knows nothing
+          about bursts, yet often does as well as plain matching that was told the burst
+    "bposd", "tesseract"  burst-blind BP+OSD and Tesseract (see `engines`)
 
 and three ways to bring your own:
 
@@ -45,9 +48,8 @@ class Decoder:
 
 
 class _Matching:
-    def __init__(self, dem):
-
-        self.m = matcher_for(dem)
+    def __init__(self, dem, correlated=False):
+        self.m = matcher_for(dem, correlated=correlated)
 
     def decode(self, det):
         return np.asarray(self.m.decode_batch(det), bool)
@@ -102,16 +104,26 @@ def _import(path: str):
 
 
 def builtin(name: str) -> Decoder:
+    if name == "C0":
+        return Decoder("C0", "quiet", lambda q, b, t: _Matching(_dem(q), True), {"builtin": "C0"})
+    if name == "CF":
+        return Decoder("CF", "burst", lambda q, b, t: _Matching(_dem(b), True), {"builtin": "CF"})
+    if name in ("bposd", "tesseract"):
+        from .engines import build
+
+        return Decoder(
+            name, "quiet", lambda q, b, t: _Factory(lambda dem: build(name, dem), _dem(q)), {"builtin": name}
+        )
     if name == "D0":
         return Decoder("D0", "quiet", lambda q, b, t: _Matching(_dem(q)), {"builtin": "D0"})
     if name == "F":
         return Decoder("F", "burst", lambda q, b, t: _Matching(_dem(b)), {"builtin": "F"})
-    if name == "E":
+    if name in ("E", "CE"):
 
         def build_e(q, b, t):
             from .burst_decode import BurstAwareDecoder
 
-            e = BurstAwareDecoder(q, t)
+            e = BurstAwareDecoder(q, t, correlated=name == "CE")
 
             class _E:
                 def decode(self, det):
@@ -119,8 +131,8 @@ def builtin(name: str) -> Decoder:
 
             return _E()
 
-        return Decoder("E", "syndrome", build_e, {"builtin": "E"})
-    raise ValueError(f"unknown built-in decoder {name!r}: D0, F or E")
+        return Decoder(name, "syndrome", build_e, {"builtin": name})
+    raise ValueError(f"unknown built-in decoder {name!r}: D0, F, E, C0, CF, CE, bposd or tesseract")
 
 
 def resolve(name: str, spec) -> Decoder:

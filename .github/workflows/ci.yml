@@ -58,8 +58,8 @@ jobs:
           else
             echo "no results branch: the dur5 protocol-analysis regression test will skip"
           fi
-      - name: Open-model dependencies (Stim, PyMatching; ldpc for the BP+OSD decoder, sinter pinned to a wheel)
-        run: pip install -q stim==1.16.0 pymatching==2.4.0 sinter==1.15.0 ldpc==2.4.1 tqdm
+      - name: Open-model dependencies (Stim, PyMatching; ldpc and Tesseract for the other engines, sinter pinned to a wheel)
+        run: pip install -q stim==1.16.0 pymatching==2.4.0 sinter==1.15.0 ldpc==2.4.1 tesseract-decoder tqdm
       - name: Type check
         run: pip install -q mypy && mypy src/breakwater_qec --ignore-missing-imports
       - name: Nothing private in tracked files
@@ -69,6 +69,22 @@ jobs:
           BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
       - name: Burst-aware decoder end to end in sinter.collect (sinter 1.16; 1.15's collect fails on NumPy >= 2.4)
         run: pip install -q sinter==1.16.0 && pytest -q tests/test_sinter_decoders.py
+
+  compiled:
+    # The C core builds and passes its tests on every platform a wheel is published for.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test,open]"
+      - run: python -c "import breakwater_qec._core"
+      - run: pytest -q tests/test_windowed.py tests/test_matchability.py
 
   fresh-install:
     # What an outside user does: a clean virtual environment, a non-editable install, the public archive,

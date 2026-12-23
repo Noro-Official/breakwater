@@ -11,3 +11,8 @@ site/
 *.pyc
 .DS_Store
 .ipynb_checkpoints/
+
+# compiled extension
+src/breakwater_qec/_core*.so
+src/breakwater_qec/_core*.pyd
+build/

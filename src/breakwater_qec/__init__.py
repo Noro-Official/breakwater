@@ -43,8 +43,10 @@ from breakwater_qec.api import (
 )
 from breakwater_qec.bootstrap import StratifiedEventBootstrap
 from breakwater_qec.drop_in import (
+    BurstAwareDecoder,
     BurstAwareMatching,
     add_bursts,
+    burst_decoder,
     burst_matching,
     preset_burst,
     with_line_coords,
@@ -67,12 +69,14 @@ from breakwater_qec.joint import optimize_joint
 from breakwater_qec.matchability import UnmatchableModelError
 from breakwater_qec.records import IntegrityError, TaskTable
 
-__version__ = "0.14.0"
+__version__ = "0.15.0.dev0"
 
 __all__ = [
     "hold",
     "add_bursts",
+    "burst_decoder",
     "burst_matching",
+    "BurstAwareDecoder",
     "BurstAwareMatching",
     "UnmatchableModelError",
     "preset_burst",
