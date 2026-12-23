@@ -165,9 +165,7 @@ def _trial(args) -> int:
         if args.cycle_time_us:
             kw["cycle_time_s"] = args.cycle_time_us * 1e-6
     elif args.synthetic:
-        from .stim_burst import Burst
-
-        kw["burst"] = Burst(x=5, y=5, **trial.SYNTHETIC_BURST)
+        kw["burst"] = trial.SYNTHETIC_BURST
     if args.error_model:
         kw["error_model"] = stim.DetectorErrorModel.from_file(args.error_model)
     try:

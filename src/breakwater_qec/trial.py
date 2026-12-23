@@ -17,10 +17,12 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
+
+from .stim_burst import Burst
 
 FORMAT = "breakwater.trial/1"
 ALPHA = 0.05
@@ -68,6 +70,7 @@ class Trial:
             f"correlated PyMatching failed {s['baseline_failures']} times and Breakwater "
             f"{s['breakwater_failures']}. On all other shots the two are the same decoder.",
             f"- Burst model: {d['template_source']}: {_burst_line(d['template'])}.",
+            f"- The recorded background noise is {d['noise_factor']:.2f} times the model's (1 is a perfect match).",
             f"- Settings were fixed on the first {d['shots']['calibration']:,} shots and not on the scored ones.",
             f"- Circuit: {d['circuit']['detectors']} detectors, {d['circuit']['rounds']} rounds, "
             f"{d['circuit']['observables']} observables (sha256 {d['circuit']['sha256'][:12]}). Decoded with "
@@ -162,7 +165,7 @@ def run(
     aware = BurstAwareMatching(
         model, preset, burst=burst, quiet_switch_rate=quiet_switch_rate, seed=seed, **preset_options
     )
-    aware.decoder.threshold = _threshold(aware.decoder, det[:cut], seed)
+    aware.decoder.threshold, factor = _threshold(aware.decoder, det[:cut], quiet_switch_rate, seed)
 
     test, truth = det[cut:], obs[cut:]
     wrong = {
@@ -205,6 +208,7 @@ def run(
             "template": {k: v for k, v in asdict(aware.template).items() if k not in ("x", "y", "onset", "protected")},
             "template_source": source if burst is not None else f"preset {preset}",
             "quiet_switch_rate": quiet_switch_rate,
+            "noise_factor": round(factor, 3),
             "error_model": "the circuit's noise model" if error_model is None else "a supplied error model",
             "circuit": {
                 "sha256": hashlib.sha256(str(circuit).encode()).hexdigest(),
@@ -220,16 +224,38 @@ def run(
     )  # fmt: skip
 
 
-def _threshold(decoder, calibration, seed: int) -> float:
-    """The simulated threshold, moved to the recorded shots' scale.
+def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tuple[float, float]:
+    """(threshold, noise factor): the evidence threshold for a device noisier or quieter than its model.
 
-    A device noisier than its model raises every score, so the simulated threshold alone would mistake noise
-    for bursts. The scores' middle half is matched between simulated and recorded shots. Bursts sit in the
-    upper tail, so they do not move it as long as fewer than a quarter of the shots contain one."""
-    sim = np.quantile(decoder.scores(decoder.model.sample_quiet(20_000, seed + 1)).max(1), (0.25, 0.75))
-    rec = np.quantile(decoder.scores(calibration.astype(np.uint8)).max(1), (0.25, 0.75))
-    stretch = (rec[1] - rec[0]) / (sim[1] - sim[0]) if sim[1] > sim[0] else 1.0
-    return float(rec[0] + (decoder.threshold - sim[0]) * max(1.0, stretch))
+    Extra background noise looks like a burst to a threshold calibrated on the model alone. So the model's
+    error probabilities are first multiplied by one factor, chosen so that simulated shots have as many
+    detection events as the recorded ones, and the threshold is calibrated on that. Counts are averaged over
+    the 80% of shots with the fewest events, which keeps occasional bursts from inflating the factor."""
+    import stim
+
+    H = decoder.model.hyperedge_model(None).flattened()
+
+    def sample(g: float, shots: int):
+        dem = stim.DetectorErrorModel()
+        for inst in H:
+            if inst.type == "error":
+                dem.append("error", min(0.5, g * inst.args_copy()[0]), inst.targets_copy())
+            else:
+                dem.append(inst)
+        return dem.compile_sampler(seed=seed + 1).sample(shots)[0]
+
+    def typical(det) -> float:
+        n = np.sort(np.asarray(det).sum(1))
+        return float(n[: max(1, int(0.8 * len(n)))].mean())
+
+    target = typical(calibration)
+    lo, hi = -5.0, 5.0  # log2 of the factor
+    for _ in range(10):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if typical(sample(2**mid, 5000)) < target else (lo, mid)
+    factor = 2 ** ((lo + hi) / 2)
+    best = decoder.scores(sample(factor, 20_000).astype(np.uint8)).max(1)
+    return float(np.quantile(best, 1 - quiet_switch_rate)), factor
 
 
 def _wrong(decoder, det, obs) -> np.ndarray:
@@ -248,29 +274,28 @@ def _fit(circuit, det):
     return to_burst(summary, circuit)
 
 
-SYNTHETIC_BURST = dict(length=2.5, tau=8.0, p_depol=0.1)
+SYNTHETIC_BURST = Burst(x=5, y=5, length=2.5, tau=8.0, p_depol=0.2)  # for the made-up d = 5 data
 
 
-def synthetic_data(shots: int = 40_000, burst_fraction: float = 0.1, seed: int = 0):
+def synthetic_data(shots: int = 60_000, burst_fraction: float = 0.1, seed: int = 0):
     """(circuit, events, observables) with bursts at random places in some shots, to try the trial on."""
     import stim
 
-    from .stim_burst import Burst, add_burst
+    from .stim_burst import add_burst
 
     c = stim.Circuit.generated(
         "surface_code:rotated_memory_x",
         distance=5,
         rounds=15,
-        after_clifford_depolarization=2e-3,
-        before_measure_flip_probability=2e-3,
+        after_clifford_depolarization=1e-3,
+        before_measure_flip_probability=1e-3,
     )
     rng = np.random.default_rng(seed)
     det, obs = c.compile_detector_sampler(seed=seed).sample(shots, separate_observables=True)
     hit = np.nonzero(rng.random(shots) < burst_fraction)[0]
     for i, rows in enumerate(np.array_split(hit, 20)):
-        b = Burst(
-            x=rng.uniform(1, 9), y=rng.uniform(1, 9), onset=float(rng.integers(0, 8)), **SYNTHETIC_BURST
-        )
+        x, y = rng.uniform(1, 9, 2)
+        b = replace(SYNTHETIC_BURST, x=float(x), y=float(y), onset=float(rng.integers(0, 8)))
         s = add_burst(c, b).compile_detector_sampler(seed=seed + 1 + i)
         det[rows], obs[rows] = s.sample(len(rows), separate_observables=True)
     return c, det, obs

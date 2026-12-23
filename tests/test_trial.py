@@ -10,14 +10,13 @@ pytest.importorskip("pymatching")
 
 import breakwater_qec as bw  # noqa: E402
 from breakwater_qec import cli, trial  # noqa: E402
-from breakwater_qec.stim_burst import Burst  # noqa: E402
 
-TEMPLATE = Burst(x=5, y=5, **trial.SYNTHETIC_BURST)
+TEMPLATE = trial.SYNTHETIC_BURST
 
 
 @pytest.fixture(scope="module")
 def data():
-    return trial.synthetic_data(shots=60_000, burst_fraction=0.2, seed=3)  # enough bursts to resolve
+    return trial.synthetic_data(shots=60_000, burst_fraction=0.1, seed=3)
 
 
 def test_mcnemar_is_exact():
@@ -68,9 +67,11 @@ def test_an_error_model_and_a_noisier_device(data):
     dem = c.detector_error_model(decompose_errors=True)
     t = trial.run(c, det, obs, burst=TEMPLATE, error_model=dem)
     assert t.data["error_model"] == "a supplied error model"
-    quiet_model = stim.Circuit(str(c).replace("0.002", "0.0005"))  # the model understates the noise 4x
-    t = trial.run(quiet_model, det, obs, burst=TEMPLATE)
-    assert t.data["results"]["burst_shots"]["shots"] < 0.05 * t.data["shots"]["scored"]
+    assert 0.9 < t.data["noise_factor"] < 1.1
+    for scale in ("0.0005", "0.00025"):  # the model understates the noise two and four times
+        t = trial.run(stim.Circuit(str(c).replace("0.001", scale)), det, obs, burst=TEMPLATE)
+        assert t.data["noise_factor"] == pytest.approx(0.001 / float(scale), rel=0.1)
+        assert t.data["results"]["burst_shots"]["shots"] < 0.035 * t.data["shots"]["scored"]
 
 
 def test_bad_input_is_explained(data):

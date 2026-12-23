@@ -4,8 +4,8 @@
 decoding make fewer logical errors on your recorded shots?** It takes one command, runs on your machine, and
 writes a report with counts and settings but no detection events or logical outcomes.
 
-Nobody has published this test on hardware data yet. If you run it, a "no difference" or "it hurt" is as useful
-to us as a success.
+We do not yet have a result from hardware data. If you run it, a "no difference" or "it hurt" is as useful to us
+as a success.
 
 ## See a report first
 
@@ -52,9 +52,12 @@ strong and long enough to find. `breakwater presets` lists the published ones.
 
 ## Read the result with care
 
-- **Bursts are rare.** At rates like Google's, one burst every ten seconds or so, a short run may hold none. The
-  report says how many scored shots used a burst model. If that is close to 2% of them, it is the false-alarm
+- **Bursts are rare.** Google saw about one every ten seconds on its 2022 device and well under one a minute on
+  Willow in 2024, so a short run may hold none. The report says how many scored shots used a burst model. If that is close to 2% of them, it is the false-alarm
   rate and you have probably seen no bursts.
+- **It takes many disagreements.** In our simulations Breakwater fixes about 1.5 to 2 shots for each one it breaks.
+  Resolving that takes roughly 100 shots on which the two decoders disagree. With fewer, expect "no resolved
+  difference" even if there is a real gain.
 - **Decide before you look.** Choose the preset and strength, run once, and report that run. Trying several and
   keeping the best makes the p-value meaningless.
 - **A shot must contain the burst.** Decoding is per shot, so bursts much longer than a shot look like a noisier
