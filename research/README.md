@@ -15,7 +15,7 @@ The matching commands are under `breakwater research` (for example `breakwater r
 [docs/RESEARCH.md](../docs/RESEARCH.md) for the studies, their protocols and their results.
 
 **Paths.** These folders moved here from the repository root in v0.12. Frozen protocols
-(`src/breakwater_qec/protocols/*.json`) and the usage lines of the scripts still give the old paths
+(`packages/breakwater-pacer/src/breakwater_pacer/protocols/*.json`) and the usage lines of the scripts still give the old paths
 (`experiments/...`, `regeneration/...`); they are never edited after freezing, so read those paths as
 relative to this folder. The scripts themselves are kept byte-identical to the versions the published
 results were produced with.

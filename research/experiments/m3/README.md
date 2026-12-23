@@ -1,6 +1,6 @@
 # Running M3 and M4
 
-The runner lives in the package (`breakwater_qec.campaigns`) and is driven from the CLI. Every step is
+The runner lives in the package (`breakwater_pacer.campaigns`) and is driven from the CLI. Every step is
 resumable: rerun the same command after an interruption and finished work is skipped.
 
 ```bash
@@ -25,4 +25,4 @@ breakwater m4 blocks --form sensing --bundle $B --out $O
 breakwater report --runs $O
 ```
 
-Protocols: `src/breakwater_qec/protocols/m3_chain3_d9.json`, `m4_fabricate_once.json`, `m4_sensing.json`.
+Protocols: `packages/breakwater-pacer/src/breakwater_pacer/protocols/m3_chain3_d9.json`, `m4_fabricate_once.json`, `m4_sensing.json`.

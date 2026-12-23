@@ -4,6 +4,7 @@ from breakwater_qec import cli
 
 
 def test_research_commands_are_grouped_and_old_names_still_work(capsys):
+    pytest.importorskip("breakwater_pacer")
     with pytest.raises(SystemExit):
         cli.main(["--help"])
     top = capsys.readouterr().out

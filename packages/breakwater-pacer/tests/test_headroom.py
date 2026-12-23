@@ -4,11 +4,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from breakwater_qec import headroom as hr
+from breakwater_pacer import headroom as hr
 
 FIXTURE = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[3]
     / "research"
     / "regeneration"
     / "fixtures"

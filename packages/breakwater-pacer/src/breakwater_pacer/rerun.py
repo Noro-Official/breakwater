@@ -20,7 +20,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from breakwater_qec.regenerate import prepare_simulator
+from breakwater_pacer.regenerate import prepare_simulator
 
 D = 9
 WEAK_FRACTION = 0.3
@@ -259,7 +259,7 @@ def run_shard(
         for part in parts
         if part
     ]
-    from .parallel import pool as _pool  # noqa: PLC0415
+    from breakwater_qec.parallel import pool as _pool  # noqa: PLC0415
 
     with _pool(len(args), mp.get_context("spawn")) as pool:
         results = list(pool.map(_shard_worker, args))
@@ -307,7 +307,7 @@ def analyze(
     a = protocol["analysis"]
     boot = StratifiedEventBootstrap(bank, n_boot=a["bootstrap"]["n_boot"], seed=a["bootstrap"]["seed"])
     baseline = QuietBaseline.from_pacer_json(quiet_file, protocol["d"], tuple(protocol["decoders"]))
-    from breakwater_qec.protocol_analysis import compare, decide  # noqa: PLC0415
+    from breakwater_pacer.protocol_analysis import compare, decide  # noqa: PLC0415
 
     out = compare(
         table,

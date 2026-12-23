@@ -116,7 +116,7 @@ def analyze(folder: str | Path, n_boot: int = 4000) -> dict:
     from ..bootstrap import StratifiedEventBootstrap
     from ..estimands import QuietBaseline, contrast, decoder_contrast, excess_risk
     from ..events import EventBank
-    from ..m3_analysis import load_table
+    from ..records import load_table
 
     folder = Path(folder)
     z = np.load(folder / "events.npz")

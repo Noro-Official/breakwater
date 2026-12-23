@@ -10,9 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-from .bootstrap import StratifiedEventBootstrap, interval
-from .estimands import excess_risk
-from .events import EventBank
+from breakwater_qec.bootstrap import StratifiedEventBootstrap, interval
+from breakwater_qec.estimands import excess_risk
+from breakwater_qec.events import EventBank
+
 from .m3_analysis import load_table, quiet_baseline
 
 

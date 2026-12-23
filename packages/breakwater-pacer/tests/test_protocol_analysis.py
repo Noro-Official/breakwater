@@ -9,10 +9,9 @@ import os
 from pathlib import Path
 
 import pytest
-
-from breakwater_qec import rerun
-from breakwater_qec.archive import find_archive
-from breakwater_qec.protocol_analysis import decide
+from breakwater_pacer import rerun
+from breakwater_pacer.archive import find_archive
+from breakwater_pacer.protocol_analysis import decide
 
 DUR5 = os.environ.get("BREAKWATER_DUR5_DIR")
 

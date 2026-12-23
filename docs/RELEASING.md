@@ -38,6 +38,9 @@ leave research-only material in the private one.
 3. Release: `git tag v0.12.0 && git push origin v0.12.0`. A PyPI version can never be re-uploaded, only
    yanked, so the tag must point at the commit that passed the dry run.
 
+`breakwater-pacer` (the research commands, `packages/breakwater-pacer`) is a separate distribution. **Owner:** to
+publish it, register it as its own trusted publisher on pypi.org. Until then it installs from the repository.
+
 HAL is not on PyPI, and PyPI refuses direct-URL dependencies, so the HAL-RISE adapter's dependency is installed
 by hand (see `examples/hal_rise/README.md`).
 

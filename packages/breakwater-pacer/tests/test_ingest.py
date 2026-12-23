@@ -1,8 +1,7 @@
 import json
 
 import pytest
-
-from breakwater_qec import ingest
+from breakwater_pacer import ingest
 
 
 def _tree(root):

@@ -8,5 +8,5 @@
 - [ ] `ruff check . && ruff format --check .` pass
 - [ ] `pytest` passes
 - [ ] Docs, examples and `CHANGELOG.md` updated if user-facing
-- [ ] No frozen protocol in `src/breakwater_qec/protocols/` edited (a change of plan is a new file or a
+- [ ] No frozen protocol in `packages/breakwater-pacer/src/breakwater_pacer/protocols/` edited (a change of plan is a new file or a
       recorded amendment)

@@ -3,8 +3,7 @@
 import math
 
 import pytest
-
-from breakwater_qec.regenerate import TaskComparison, binomial_two_sided_p, chi2_sf, compare
+from breakwater_pacer.regenerate import TaskComparison, binomial_two_sided_p, chi2_sf, compare
 
 
 def test_binomial_two_sided_matches_known_values():

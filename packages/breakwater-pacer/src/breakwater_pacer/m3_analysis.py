@@ -12,38 +12,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .bootstrap import StratifiedEventBootstrap, interval
-from .estimands import MODES, QuietBaseline, decoder_contrast, excess_risk
-from .events import EventBank
+from breakwater_qec.bootstrap import StratifiedEventBootstrap, interval
+from breakwater_qec.estimands import MODES, QuietBaseline, decoder_contrast, excess_risk
+from breakwater_qec.events import EventBank
+from breakwater_qec.records import load_table
+
 from .protocol_analysis import compare, decide
-from .records import TaskTable
-
-
-def load_table(block_dir: str | Path, n: int) -> tuple[TaskTable, list[str], dict]:
-    """TaskTable from block files, with integrity failures and per-arm seconds per task."""
-    table = TaskTable._empty(n)
-    failures: list[str] = []
-    seconds: dict[str, list[float]] = {}
-    files = sorted(Path(block_dir).glob("*.json"))
-    if not files:
-        failures.append(f"no block files in {block_dir}")
-    for f in files:
-        for r in json.loads(f.read_text())["rows"]:
-            seconds.setdefault(r["arm"], []).append(float(r["sec"]))
-            for dec, hist in r["hist"].items():
-                try:
-                    table._put(
-                        (r["arm"], dec, r["mode"]), int(r["e"]), [int(x) for x in hist], int(r["shots"])
-                    )
-                except Exception as exc:  # duplicate task or count mismatch: a defect, never silently merged
-                    failures.append(f"{f.name}: {exc}")
-            for pair, cells in r.get("joint", {}).items():
-                a, b = pair.split("|")
-                try:
-                    table._put_joint(r["arm"], a, b, r["mode"], int(r["e"]), cells)
-                except Exception as exc:
-                    failures.append(f"{f.name}: {exc}")
-    return table, failures, {a: float(np.mean(v)) for a, v in seconds.items()}
 
 
 def quiet_baseline(

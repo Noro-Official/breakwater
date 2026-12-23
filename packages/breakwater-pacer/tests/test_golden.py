@@ -9,9 +9,9 @@ import json
 import shutil
 
 import pytest
+from breakwater_pacer import golden
+from breakwater_pacer.archive import find_archive, find_population_export, load_cohort
 
-from breakwater_qec import golden
-from breakwater_qec.archive import find_archive, find_population_export, load_cohort
 from breakwater_qec.records import IntegrityError
 
 ARCHIVE = find_archive()

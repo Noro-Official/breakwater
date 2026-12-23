@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-from breakwater_qec import model_comparison as mc
+from breakwater_pacer import model_comparison as mc
 
-MAP = json.loads((Path(__file__).resolve().parents[1] / "docs/results/robustness_map.json").read_text())
+MAP = json.loads((Path(__file__).resolve().parents[3] / "docs/results/robustness_map.json").read_text())
 
 
 def test_verdicts():

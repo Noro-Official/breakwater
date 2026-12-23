@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from .bootstrap import StratifiedEventBootstrap, interval
-from .estimands import QuietBaseline, contrast
-from .records import TaskTable
+from breakwater_qec.bootstrap import StratifiedEventBootstrap, interval
+from breakwater_qec.estimands import QuietBaseline, contrast
+from breakwater_qec.records import TaskTable
 
 
 def compare(

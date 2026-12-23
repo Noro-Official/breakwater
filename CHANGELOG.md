@@ -19,6 +19,12 @@ All notable changes to Breakwater are recorded here. The format follows
 - docs/DECODERS.md and `benchmarks/baselines/`: comparisons with correlated PyMatching, BP+OSD and Tesseract.
 
 ### Changed
+- PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
+  `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,
+  `m4_analysis`, `model_comparison`, `protocol_analysis`, `protocols`, `regenerate`, `report`, `rerun` and
+  `robustness`. `breakwater research ...` works as before once it is installed, and says how to install it
+  otherwise. `breakwater_qec.campaigns` becomes `breakwater_pacer.campaigns`, and so on. No public name in
+  docs/API_STABILITY.md changes, and every archived PACER quantity recomputes exactly.
 - **Correlated matching is the default** in `burst_matching`, `BurstAwareMatching`, `failure_rates`,
   `burst_decode.compare` and the sinter decoder, because burst-blind correlated PyMatching matches or beats
   burst-aware plain matching. `correlated=False` restores the old numbers. Compare the sinter decoder with

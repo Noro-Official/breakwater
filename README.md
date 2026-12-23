@@ -152,8 +152,8 @@ Full documentation is at **[noro-official.github.io/breakwater](https://noro-off
 [getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [use with Stim, PyMatching and sinter](https://github.com/Noro-Official/breakwater/blob/main/docs/STIM.md), [decoders compared](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
 [API reference](https://github.com/Noro-Official/breakwater/blob/main/docs/API.md), [file formats](https://github.com/Noro-Official/breakwater/blob/main/docs/FORMATS.md) and
 [API stability](https://github.com/Noro-Official/breakwater/blob/main/docs/API_STABILITY.md). Changes are listed in [CHANGELOG.md](https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md).
-PACER's own research workflows (archive verification, frozen protocols, the decision report) are under
-`breakwater research` and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
+PACER's own research workflows (archive verification, frozen protocols, the decision report) are a separate
+package, [`breakwater-pacer`](https://github.com/Noro-Official/breakwater/tree/main/packages/breakwater-pacer), and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
 
 ## What the evidence does and does not show
 

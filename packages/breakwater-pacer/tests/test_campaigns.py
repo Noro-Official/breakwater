@@ -1,8 +1,7 @@
 import json
 
 import pytest
-
-from breakwater_qec import campaigns
+from breakwater_pacer import campaigns
 
 
 def test_status_counts_blocks_and_reports_the_unlocked_form(tmp_path):

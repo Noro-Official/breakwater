@@ -133,7 +133,8 @@ def test_within_event_resampling_keeps_points_and_widens_intervals():
 
 
 def test_coupling_detects_shared_and_independent_shots():
-    from breakwater_qec.coupling import measure
+    pytest.importorskip("breakwater_pacer")
+    from breakwater_pacer.coupling import measure
 
     rng = np.random.default_rng(0)
     indep = [(rng.random(4000) < 0.1, rng.random(4000) < 0.1) for _ in range(20)]
