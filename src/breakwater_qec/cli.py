@@ -140,6 +140,45 @@ def _fit_bursts(args) -> int:
     return 0
 
 
+def _trial(args) -> int:
+    import numpy as np
+    import stim
+
+    from . import trial
+    from .datasets import read_events
+
+    if args.synthetic:
+        c, det, obs = trial.synthetic_data()
+    else:
+        if not (args.circuit and args.events and args.observables):
+            print("give --circuit, --events and --observables, or --synthetic", file=sys.stderr)
+            return 2
+        c = stim.Circuit.from_file(args.circuit)
+        det = np.concatenate(list(read_events(args.events, c.num_detectors)))
+        obs = np.concatenate(list(read_events(args.observables, c.num_observables)))
+    kw: dict = {}
+    if args.preset:
+        kw["preset"] = args.preset
+        for name in ("p_depol", "p_phase", "p_meas", "mm_per_unit"):
+            if getattr(args, name) is not None:
+                kw[name] = getattr(args, name)
+        if args.cycle_time_us:
+            kw["cycle_time_s"] = args.cycle_time_us * 1e-6
+    elif args.synthetic:
+        kw["burst"] = trial.SYNTHETIC_BURST
+    if args.error_model:
+        kw["error_model"] = stim.DetectorErrorModel.from_file(args.error_model)
+    try:
+        t = trial.run(c, det, obs, calibration_fraction=args.calibration, synthetic=args.synthetic, **kw)
+    except ValueError as e:
+        print(f"trial: {e}", file=sys.stderr)
+        return 2
+    print(t.report())
+    if args.out:
+        t.save(args.out)
+    return 0
+
+
 def _monitor(args) -> int:
     import json as _json
 
@@ -700,6 +739,25 @@ def main(argv: list[str] | None = None) -> int:
     fb.add_argument("--unit-mm", type=float)
     fb.add_argument("--out", help="write the summary JSON here (default: print)")
     fb.set_defaults(func=_fit_bursts)
+    tr = sub.add_parser(
+        "trial", help="test burst-aware decoding on recorded shots with known logical outcomes"
+    )
+    tr.add_argument("--circuit", help="the circuit that was run (.stim), with qubit coordinates")
+    tr.add_argument("--events", help="recorded detection events (.b8, .01 or .dets)")
+    tr.add_argument("--observables", help="actual logical flips, one record per shot (.b8 or .01)")
+    tr.add_argument(
+        "--error-model", help="your calibrated detector error model (.dem), used by every decoder"
+    )
+    tr.add_argument("--preset", help="kind of burst to expect (breakwater presets); default: fit it")
+    tr.add_argument("--p-depol", type=float, help="burst strength, for presets that carry none")
+    tr.add_argument("--p-phase", type=float)
+    tr.add_argument("--p-meas", type=float)
+    tr.add_argument("--cycle-time-us", type=float, help="QEC round duration, to convert a preset")
+    tr.add_argument("--mm-per-unit", type=float, help="chip millimetres per coordinate unit")
+    tr.add_argument("--calibration", type=float, default=0.5, help="share of shots that set the model")
+    tr.add_argument("--synthetic", action="store_true", help="try it on made-up data")
+    tr.add_argument("--out", help="folder for trial.json and trial.md")
+    tr.set_defaults(func=_trial)
     mo = sub.add_parser(
         "monitor",
         help="find bursts in qubit-array monitoring data (per-qubit error traces, muon/sensor times)",

@@ -8,6 +8,8 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater trial` (`trial.run`): a paired test of burst-aware decoding against PyMatching on recorded shots
+  with known logical outcomes. The report holds counts and settings, never raw data. See docs/TRIAL.md.
 - `BurstAwareDecoder` and `burst_decoder`: burst-aware decoding with matching, BP+OSD (`decoder="bposd"`), Tesseract
   (`decoder="tesseract"`), a sinter-style decoder or your own factory. Color and qLDPC codes now work.
 - Detector error models as input to `add_bursts`, `burst_matching`, `burst_decoder` and the burst-aware

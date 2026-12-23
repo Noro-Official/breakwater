@@ -137,6 +137,20 @@ separate a PACER count replay from a synthetic four-way search.
 - **Reproducible results.** Each run can be saved with its experiment file, provenance and a certificate
   that `breakwater check` re-verifies.
 
+## Try it on your data
+
+If you have recorded shots with their actual logical outcomes, one command tests whether burst-aware decoding
+makes fewer errors on them. The report holds counts and settings, never your data:
+
+```bash
+breakwater trial --synthetic          # see a report on made-up data first
+breakwater trial --circuit run.stim --events events.b8 --observables flips.01 \
+    --preset willow_repetition_2024_fit --p-depol 0.05 --cycle-time-us 1.1 --out trial
+```
+
+We are looking for groups to run it, and want the result whatever it says: see
+[docs/TRIAL.md](https://github.com/Noro-Official/breakwater/blob/main/docs/TRIAL.md).
+
 ## Benchmarks
 
 - **Open layout and decoder benchmark.** Frozen tasks with reference layouts and decoders; submit your own

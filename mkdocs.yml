@@ -25,6 +25,7 @@ nav:
   - API reference: API.md
   - API stability: API_STABILITY.md
   - Guides:
+      - "Try it on your data": TRIAL.md
       - "Use with Stim, PyMatching and sinter": STIM.md
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - "Theory: how long a measurement must stay open": THEORY.md

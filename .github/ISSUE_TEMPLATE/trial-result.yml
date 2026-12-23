@@ -1,0 +1,37 @@
+name: Trial result
+description: Share what `breakwater trial` found on your data, whatever the verdict.
+title: "[trial] "
+labels: ["trial-result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. "No difference" and "it hurt" are as useful as "it helped". The report holds counts and
+        settings, not your detection events. Check that you may share it before posting.
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: Paste trial.md.
+    validations: {required: true}
+  - type: input
+    id: device
+    attributes:
+      label: Device and code
+      description: As much as you can say, for example "transmons, d = 5 surface code".
+  - type: dropdown
+    id: runs
+    attributes:
+      label: How many times did you run the trial on this data?
+      options: ["Once, with settings chosen beforehand", "Several times, with different settings"]
+    validations: {required: true}
+  - type: input
+    id: data
+    attributes:
+      label: Link to the data, if public
+  - type: checkboxes
+    id: cite
+    attributes:
+      label: Permission
+      options:
+        - label: You may list this result in Breakwater's documentation.
