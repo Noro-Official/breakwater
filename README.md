@@ -14,16 +14,16 @@ Cosmic rays and other particle impacts on superconducting chips cause bursts of 
 many qubits, lasting tens to thousands of error-correction rounds. Standard QEC tools assume errors are
 independent. Breakwater adds those bursts to the tools you already use: it injects physically sourced
 bursts into any [Stim](https://github.com/quantumlib/Stim) circuit, finds and fits them in detection-event
-data, decodes with burst-aware [PyMatching](https://github.com/oscarhiggott/PyMatching) models, and scores
-code layouts by how much chip area an impact can make uncorrectable.
+data, makes [PyMatching](https://github.com/oscarhiggott/PyMatching), BP+OSD and Tesseract burst-aware, and
+scores code layouts by how much chip area an impact can make uncorrectable.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Noro-Official/breakwater/main/docs/assets/burst_overview.png" alt="Detection-event fraction of a d = 7 surface code with and without a particle impact, and logical failure rate against code distance for a standard and a burst-informed decoder" width="88%">
 </p>
 
 <sub><b>a</b>, Detection events per round of a d = 7 surface-code memory after one simulated impact at round
-10, against the same circuit without it. <b>b</b>, Logical failure rate of that impact for d = 3 to 9 under a
-standard matching decoder and a reference decoder told the burst. Regenerate with
+10, against the same circuit without it. <b>b</b>, Logical failure rate of that impact for d = 3 to 9 under
+burst-blind correlated matching and a reference decoder told the burst. Regenerate with
 <code>python docs/assets/make_readme_figure.py</code>.</sub>
 
 **Contents:** [Install](#install) · [Quick start](#quick-start) · [Features](#features) ·
@@ -52,7 +52,7 @@ circuit = stim.Circuit.generated("surface_code:rotated_memory_x", distance=5, ro
 
 # An impact at the centre of the patch in round 5, decaying over 10 rounds and 2.5 coordinate units.
 burst = Burst(x=5, y=5, onset=5, length=2.5, tau=10, p_depol=0.08, p_phase=0.08)
-print(failure_rates(circuit, burst, shots=4000))   # D0: standard decoder, F: decoder told the burst
+print(failure_rates(circuit, burst, shots=4000))   # D0: burst-blind decoder, F: decoder told the burst
 ```
 
 ### Already using Stim and PyMatching?
@@ -73,6 +73,12 @@ predictions = decoder.decode_batch(shots)                            # same call
 ```
 
 Both also run inside `sinter.collect` (`breakwater_qec.sinter_decoders`).
+
+**How much it helps.** Against PyMatching's correlated matching, the strongest fast decoder that knows nothing
+about bursts, Breakwater had about half the logical failures under a strong simulated burst at d = 7 and 9, and 1.4
+times fewer at d = 5. For weak bursts there was no resolved difference. Color and qLDPC codes need another engine:
+`bw.BurstAwareDecoder(circuit, decoder="tesseract")` or `"bposd"`. All comparisons, including where Breakwater does
+not help: [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md).
 
 Or ask a whole question in one call, without Stim:
 
@@ -116,6 +122,8 @@ separate a PACER count replay from a synthetic four-way search.
 | Recorded detection events | Where the bursts are, their decay time, footprint and strength, and a calibrated burst model | [`examples/02`](https://github.com/Noro-Official/breakwater/blob/main/examples/02_fit_bursts.py) |
 | Qubit-array monitoring traces (bit flips or charge-parity jumps) and muon-detector times, no QEC needed | A burst catalogue: rate, recovery time, footprint, strength and sensor coincidence, as a preset for any circuit | [`examples/07`](https://github.com/Noro-Official/breakwater/blob/main/examples/07_bursts_in_monitoring_data.py), [docs/MONITORING.md](https://github.com/Noro-Official/breakwater/blob/main/docs/MONITORING.md) |
 | A matching decoder, or a sinter pipeline | The same decoder reweighted per candidate burst, 50 to 100 times faster than rebuilding Stim's error model, also as a sinter decoder (`sinter_decoders`) | [`examples/03`](https://github.com/Noro-Official/breakwater/blob/main/examples/03_burst_aware_decoding.py) |
+| A color or qLDPC code, or only a detector error model | Burst-aware BP+OSD, Tesseract or your own decoder, and an approximate burst model that needs no circuit | [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md) |
+| Rounds arriving one at a time | A compiled windowed decoder that finds the burst while it is happening (`windowed`) | [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md) |
 | A layout or a decoder of your own | A score on a frozen open benchmark against reference layouts and decoders | [`examples/04`](https://github.com/Noro-Official/breakwater/blob/main/examples/04_benchmark.py) |
 | A lattice-surgery CNOT and a burst flag (or detection counts) | When to hold the ZZ merge and for how long, a calibrated syndrome trigger, the cost, and whether the published evidence covers your case | [`examples/05`](https://github.com/Noro-Official/breakwater/blob/main/examples/05_hold_the_merge.py) |
 | A placed code layout (for example from HAL) | The chip area where an impact erases a logical operator, and which qubits to harden first | [HAL-RISE demo](https://github.com/Noro-Official/breakwater/tree/main/examples/hal_rise) |
@@ -129,6 +137,20 @@ separate a PACER count replay from a synthetic four-way search.
 - **Reproducible results.** Each run can be saved with its experiment file, provenance and a certificate
   that `breakwater check` re-verifies.
 
+## Try it on your data
+
+If you have recorded shots with their actual logical outcomes, one command tests whether burst-aware decoding
+makes fewer errors on them. The report holds counts and settings, never your data:
+
+```bash
+breakwater trial --synthetic          # see a report on made-up data first
+breakwater trial --circuit run.stim --events events.b8 --observables flips.01 \
+    --preset willow_repetition_2024_fit --p-depol 0.05 --cycle-time-us 1.1 --out trial
+```
+
+We are looking for groups to run it, and want the result whatever it says: see
+[docs/TRIAL.md](https://github.com/Noro-Official/breakwater/blob/main/docs/TRIAL.md).
+
 ## Benchmarks
 
 - **Open layout and decoder benchmark.** Frozen tasks with reference layouts and decoders; submit your own
@@ -141,11 +163,11 @@ separate a PACER count replay from a synthetic four-way search.
 ## Documentation
 
 Full documentation is at **[noro-official.github.io/breakwater](https://noro-official.github.io/breakwater/)**:
-[getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [use with Stim, PyMatching and sinter](https://github.com/Noro-Official/breakwater/blob/main/docs/STIM.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
+[getting started](https://github.com/Noro-Official/breakwater/blob/main/docs/GETTING_STARTED.md), [use with Stim, PyMatching and sinter](https://github.com/Noro-Official/breakwater/blob/main/docs/STIM.md), [decoders compared](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md), [bursts in Stim circuits](https://github.com/Noro-Official/breakwater/blob/main/docs/BURSTS.md),
 [API reference](https://github.com/Noro-Official/breakwater/blob/main/docs/API.md), [file formats](https://github.com/Noro-Official/breakwater/blob/main/docs/FORMATS.md) and
 [API stability](https://github.com/Noro-Official/breakwater/blob/main/docs/API_STABILITY.md). Changes are listed in [CHANGELOG.md](https://github.com/Noro-Official/breakwater/blob/main/CHANGELOG.md).
-PACER's own research workflows (archive verification, frozen protocols, the decision report) are under
-`breakwater research` and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
+PACER's own research workflows (archive verification, frozen protocols, the decision report) are a separate
+package, [`breakwater-pacer`](https://github.com/Noro-Official/breakwater/tree/main/packages/breakwater-pacer), and in [`research/`](https://github.com/Noro-Official/breakwater/tree/main/research).
 
 ## What the evidence does and does not show
 

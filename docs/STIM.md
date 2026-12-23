@@ -30,6 +30,7 @@ decoders = {
     "trigger":     bw.burst_matching(circuit, at=(3, 3), onset=0, **burst),   # 2. a pymatching.Matching
     "no trigger":  bw.BurstAwareMatching(circuit, **burst),                    # 3. same interface
 }
+decoders["burst-blind, correlated"] = bw.burst_matching(circuit)
 for name, m in decoders.items():
     print(name, (m.decode_batch(shots) != observed).any(axis=1).mean())
 ```
@@ -40,10 +41,13 @@ point, seed 1, 20,000 shots), this prints:
 | decoder | logical failure per shot |
 |---|---|
 | PyMatching, burst-blind | 0.0194 |
-| PyMatching, told where and when (`burst_matching`) | 0.0118 |
-| Breakwater, no trigger (`BurstAwareMatching`) | 0.0121 |
+| PyMatching correlated, burst-blind | 0.0125 |
+| PyMatching correlated, told where and when (`burst_matching`) | 0.0052 |
+| Breakwater, no trigger (`BurstAwareMatching`) | 0.0051 |
 
-Without being told anything, the burst-aware decoder recovers almost all of what a perfect trigger gives.
+The fair baseline is the second row: PyMatching's own correlated matching, which knows nothing about bursts.
+Without being told anything, the burst-aware decoder does as well as one with a perfect trigger.
+[DECODERS.md](DECODERS.md) has the comparison across distances, strengths and codes.
 The numbers depend on the burst strength you choose (see [Strength](#strength) below).
 
 ## 1. `add_bursts`: burst noise on any circuit
@@ -112,8 +116,9 @@ matcher rebuilt from `add_bursts(...).detector_error_model()` would (up to how S
 It takes milliseconds per burst once the circuit has been analysed, which happens once per circuit and is
 cached. `bw.burst_matching(circuit)` with no burst gives the plain matcher, so you can switch per shot.
 
-It needs the circuit, not only a `stim.DetectorErrorModel`, because a burst is placed by qubit position
-and round, and a detector error model does not record where its errors came from.
+Give it the circuit when you have it. A `stim.DetectorErrorModel` with detector coordinates also works, but
+only approximately, because it does not record which qubit each error came from
+([how close it is](DECODERS.md#without-the-circuit)).
 
 ## 3. `BurstAwareMatching`: no trigger
 
@@ -147,7 +152,7 @@ bursts = [bw.preset_burst(circuit, "willow_repetition_2024_fit", p_depol=0.05, c
                           at=xy, onset=0) for xy in [(3, 3), (7, 7), (11, 3)]]
 stats = sinter.collect(
     tasks=sinter_tasks(circuit, bursts, decoders=("D0", "E", "F")),
-    decoders=["pymatching"],
+    decoders=["pymatching-correlated"],
     custom_decoders=sinter_decoders.decoders(template, [circuit]),
     num_workers=4,
     max_shots=100_000,
@@ -162,15 +167,13 @@ sinter starts worker processes, so in a script put this under `if __name__ == "_
 Matching needs every error to split into pieces with one or two detectors. Color codes and most qLDPC codes
 do not satisfy this. `burst_matching`, `BurstAwareMatching` and every other matcher Breakwater builds raise
 `bw.UnmatchableModelError` for them and say how much error probability would have been ignored. Versions up
-to 0.13 returned a matcher that silently ignored those errors. `add_bursts` works on these circuits, so you
-can decode the noisy circuit with a decoder that accepts hyperedges. Pass `on_unmatchable="warn"` or
-`"ignore"` only if you want the approximate matcher anyway.
+to 0.13 returned a matcher that silently ignored those errors. `add_bursts` works on these circuits, and
+`bw.BurstAwareDecoder(circuit, decoder="tesseract")` or `decoder="bposd"` decodes them
+([DECODERS.md](DECODERS.md)). Pass `on_unmatchable="warn"` or `"ignore"` only if you want the approximate
+matcher anyway.
 
 ## What it does not do (yet)
 
-- Decoders other than matching. Burst-aware BP-OSD and qLDPC decoding are not built in. To bring your own
-  decoder, use the burst-noise circuits from `add_bursts` with it, or see
-  [Bring your own decoder](BYOD_BENCHMARK.md).
-- Bursts on a `stim.DetectorErrorModel` alone, without the circuit.
+- Protected qubits (`Burst.protected`) on a detector error model alone, which has no qubits.
 - Reweighted matchers for Pauli-product measurements (`MPP`) with readout flips (`p_meas`). `add_bursts`
   supports them; for `burst_matching` and `BurstAwareMatching` use `p_meas=0`.
