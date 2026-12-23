@@ -64,19 +64,22 @@ DEFAULT_SPACING = 1.5
 CACHE_MB = 1000.0  # memory for reweighted matchers, by default
 
 
-def alarm_threshold(best, rate: float) -> float:
+def alarm_threshold(best, rate: float, bound: float = math.inf) -> float:
     """The score that a share `rate` of burst-free shots exceeds, from their best scores.
 
     Rates too small to read off the sample are extrapolated: the largest 0.5% of scores are fitted with an
-    exponential tail."""
+    exponential tail. A score of -inf marks a shot that a screen already rejected. If too few passed to fit
+    (little noise), the result is `bound`."""
     best = np.sort(np.asarray(best, float))
     n = len(best)
     if not 0 < rate < 1:
         raise ValueError(f"quiet_switch_rate must be between 0 and 1, got {rate}")
     if rate * n >= 50 or n < 2000:
-        # -inf marks shots a screen already rejected; interpolating between two of them would give NaN
+        # interpolating between two -inf would give NaN
         return float(np.quantile(best, 1.0 - rate, method="linear" if np.isfinite(best).all() else "higher"))
     k = max(20, int(0.005 * n))
+    if not np.isfinite(best[-k - 1]):
+        return bound
     base = best[-k - 1]
     return float(base + (best[-k:] - base).mean() * math.log(k / n / rate))
 
@@ -242,7 +245,10 @@ class BurstAwareDecoder:
         self.threshold = alarm_threshold(self.best(sample(shots, seed))[1], screen)
         if self.evidence is not None:
             more = sample(max(shots, CONFIRM_SHOTS), seed + 1)
-            self.evidence_threshold = alarm_threshold(self.weigh(more)[1], rate)
+            # Under quiet noise a likelihood ratio exceeds e^t at most a share e^-t of the time, so this bound
+            # keeps the rate for the best of all candidates without needing samples.
+            bound = math.log(len(self.candidates) / rate)
+            self.evidence_threshold = max(0.0, alarm_threshold(self.weigh(more)[1], rate, bound))
 
     def _burst(self, c: Candidate) -> Burst:
         return replace(self.templates[c.kind], x=c.x, y=c.y, onset=c.onset)

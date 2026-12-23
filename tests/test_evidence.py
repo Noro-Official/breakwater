@@ -158,3 +158,23 @@ def test_small_cache_keeps_its_matchers_between_batches():
     model.decoder = lambda *a, **k: built.append(1) or make(*a, **k)
     assert np.array_equal(small.decode_batch(det), first)
     assert len(built) == needed - 6
+
+
+@pytest.mark.parametrize("p", [1e-6, 1e-5, 1e-4])
+def test_bursts_are_found_when_there_is_little_noise(p):
+    """Too few burst-free shots pass the screen to fit a threshold; detection must not switch itself off."""
+    c = stim.Circuit.generated(
+        "surface_code:rotated_memory_x",
+        distance=3,
+        rounds=9,
+        after_clifford_depolarization=p,
+        before_measure_flip_probability=p,
+    )
+    burst = bw.Burst(x=3, y=3, onset=0, length=2.5, tau=4.5, p_depol=0.1)
+    det = bw.add_bursts(c, burst=burst).compile_detector_sampler(seed=1).sample(5000)
+    dec = bw.BurstAwareDecoder(c)
+    assert np.isfinite(dec.decoder.evidence_threshold)
+    dec.decode_batch(det)
+    assert (dec.last_choice >= 0).mean() > 0.2
+    dec.decode_batch(c.compile_detector_sampler(seed=2).sample(100_000))
+    assert (dec.last_choice >= 0).mean() < 3e-4
