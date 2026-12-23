@@ -181,7 +181,7 @@ def test_core_rejects_inconsistent_graphs():
 
 def test_unmatchable_errors_that_only_later_candidates_raise_are_refused():
     # Noiseless color code: the quiet model and the first candidates (over before the shot) have no errors.
-    c = stim.Circuit.generated("color_code:memory_xyz", distance=3, rounds=6)
+    c = stim.Circuit.generated("color_code:memory_xyz", distance=5, rounds=6)
     brief = Burst(x=2, y=2, length=2, tau=4, p_depol=0.05, duration=3)
     with pytest.raises(bw.UnmatchableModelError):
         WindowedDecoder(c, burst=brief, threshold=0.0)
