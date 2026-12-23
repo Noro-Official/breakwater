@@ -4,7 +4,7 @@
 
 (a) Detection-event fraction per round of a d = 7 rotated surface-code memory with one particle impact at
 round 10 (Breakwater's burst injected into a standard Stim circuit), against the same circuit without it.
-(b) Logical failure rate of the same impact for d = 3 to 9 under a standard matching decoder (D0) and a
+(b) Logical failure rate of the same impact for d = 3 to 9 under burst-blind correlated matching (D0) and a
 reference decoder told the burst (F).
 """
 
@@ -68,8 +68,8 @@ for dd in ds:
     )
     d0.append(res["D0"])
     f.append(res["F"])
-b.plot(ds, d0, "o-", color=ORNG, lw=1.2, ms=5, label="standard decoder")
-b.plot(ds, f, "s-", color=BLUE, lw=1.2, ms=5, label="decoder told the burst")
+b.plot(ds, d0, "o-", color=ORNG, lw=1.2, ms=5, label="burst-blind (correlated matching)")
+b.plot(ds, f, "s-", color=BLUE, lw=1.2, ms=5, label="told the burst (reference)")
 b.set_yscale("log")
 b.set_xticks(ds)
 b.set_xlabel("Code distance d")

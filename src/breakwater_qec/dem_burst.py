@@ -50,11 +50,14 @@ class DemBurstModel(BurstModel):
             float,
         ).reshape(-1, 3)
         index: dict[tuple, int] = {}
-        full_, comps_, log_ = [], [], {}
+        full_: list[tuple] = []
+        comps_: list[tuple] = []
+        log_: dict[int, float] = {}
         for inst in dem.flattened():
             if inst.type != "error":
                 continue
-            parts, cur = [], []
+            parts: list[list] = []
+            cur: list = []
             for t in inst.targets_copy():
                 if t.is_separator():
                     parts.append(cur)

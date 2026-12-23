@@ -242,7 +242,12 @@ def _one(bursts: list[Burst], what: str) -> list[Burst]:
 def _dem_with_burst(dem, burst: Burst):
     import stim
 
-    out = burst_model(dem).detector_error_model(burst, graphlike_only=False)
+    # Drop the export's bare declaration of the last detector: it would hide that detector's coordinates.
+    model = burst_model(dem).detector_error_model(burst, graphlike_only=False)
+    out = stim.DetectorErrorModel()
+    for inst in model:
+        if inst.type != "detector":
+            out.append(inst)
     for d, c in dem.get_detector_coordinates().items():
         out.append("detector", c, [stim.target_relative_detector_id(d)])
     return out

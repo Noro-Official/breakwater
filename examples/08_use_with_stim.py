@@ -31,6 +31,7 @@ def main():
         "PyMatching, burst-blind": pymatching.Matching.from_detector_error_model(
             circuit.detector_error_model(decompose_errors=True)
         ),
+        "PyMatching correlated, burst-blind": bw.burst_matching(circuit),
         "PyMatching, told where and when (trigger)": bw.burst_matching(circuit, **burst),
         "Breakwater, no trigger (estimates the burst)": bw.BurstAwareMatching(
             circuit, preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6

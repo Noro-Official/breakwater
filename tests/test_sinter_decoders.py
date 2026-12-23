@@ -47,7 +47,7 @@ def test_compiled_matches_burst_aware_decoder():
     packed = np.packbits(det, axis=1, bitorder="little")
     out = comp.decode_shots_bit_packed(bit_packed_detection_event_data=packed)
     assert out.dtype == np.uint8 and out.shape == (500, 1)
-    ref = BurstAwareDecoder(c, TEMPLATE, seed=1).decode_batch(det.astype(np.uint8))
+    ref = BurstAwareDecoder(c, TEMPLATE, seed=1, correlated=True).decode_batch(det.astype(np.uint8))
     assert np.array_equal(np.unpackbits(out, axis=1, bitorder="little")[:, :1], ref)
 
 
