@@ -1,6 +1,6 @@
 import json
 
-from breakwater_qec.report import build
+from breakwater_pacer.report import build
 
 
 def _m3(tmp_path, present: bool, hi: float):

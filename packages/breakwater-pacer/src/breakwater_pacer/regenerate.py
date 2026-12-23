@@ -55,7 +55,7 @@ DEFAULT_EVENTS_FROM_STRATUM = 0
 DEFAULT_N_EVENTS = 8
 # Readout lookup tables frozen by the d = 13 decoder-validity study; rebuilding them adds Monte Carlo noise.
 FROZEN_TABLES_DIR = (
-    Path(__file__).resolve().parents[2] / "research" / "regeneration" / "frozen_readout_tables"
+    Path(__file__).resolve().parents[4] / "research" / "regeneration" / "frozen_readout_tables"
 )
 
 

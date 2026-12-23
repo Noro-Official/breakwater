@@ -12,7 +12,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-from breakwater_qec.archive import Cohort, load_cohort
+from breakwater_pacer.archive import Cohort, load_cohort
 from breakwater_qec.bootstrap import StratifiedEventBootstrap
 from breakwater_qec.estimands import Contrast, QuietBaseline, Status, contrast
 

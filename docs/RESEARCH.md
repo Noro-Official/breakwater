@@ -67,7 +67,7 @@ in [docs/FORMATS.md](FORMATS.md) and licences in [docs/LICENSES.md](LICENSES.md)
 
 ```bash
 git clone https://github.com/Noro-Official/lattice-surgery-burst-protection   # the archived data
-pip install -e ".[test]"
+pip install -e ".[test]" -e packages/breakwater-pacer
 export BREAKWATER_PACER_ARCHIVE=$PWD/lattice-surgery-burst-protection
 # optional: the d = 13 population study export (decoder_population_v1 on the research branch)
 # export BREAKWATER_POPULATION_EXPORT=/path/to/decoder_population_v1
@@ -118,7 +118,7 @@ What does not:
 
 - **The five-round reversal (Fig. 5c) did not replicate.** Archived: shallow/typed 0.60 (0.28-0.97),
   resolved only when shot noise inside each event is ignored (0.15-1.47 with it). A frozen confirmatory
-  study ([protocol](../src/breakwater_qec/protocols/dur5_confirmatory.json), committed before any new data existed) ran 4,800
+  study ([protocol](../packages/breakwater-pacer/src/breakwater_pacer/protocols/dur5_confirmatory.json), committed before any new data existed) ran 4,800
   fresh events from an independent pool at 4,096 shots: shallow/typed **1.06 (0.85-1.30)** under D0, and
   1.05 (0.77-1.43) under the oracle F. By the frozen rule the primary comparison is unresolved; the
   interval excludes 0.60, so at a five-round cap the two layouts are indistinguishable within about 30%,
@@ -189,14 +189,14 @@ M3 asks whether the typed rule keeps its advantage on a second lattice-surgery o
 three-patch chain (two sequential ZZ merges) at d = 9, through the same noise, burst, readout and decoder
 pipeline as the CNOT study (`chain_campaign.py`). Four layouts with identical budgets (typed, shallow,
 memory, universal) share every event, onset and trajectory seed. The protocol
-([protocols/m3_chain3_d9.json](../src/breakwater_qec/protocols/m3_chain3_d9.json)) was frozen before any trajectory: 2,400 fresh
+([protocols/m3_chain3_d9.json](../packages/breakwater-pacer/src/breakwater_pacer/protocols/m3_chain3_d9.json)) was frozen before any trajectory: 2,400 fresh
 events, 4,096 shots, D0 and F, and one decision rule on the shallow-minus-typed difference under D0.
 
 That decision selects M4's form. If the typed advantage holds, M4 is the fabricate-once study
-([protocols/m4_fabricate_once.json](../src/breakwater_qec/protocols/m4_fabricate_once.json)): one typed pattern fixed across four
+([protocols/m4_fabricate_once.json](../packages/breakwater-pacer/src/breakwater_pacer/protocols/m4_fabricate_once.json)): one typed pattern fixed across four
 programs on the same chip (the M3 program, reversed order, back-to-back merges, long merges), with a
 certificate that typed beats or stays within 10% of each budget-matched alternative in every program.
-Otherwise M4 is the sensing study ([protocols/m4_sensing.json](../src/breakwater_qec/protocols/m4_sensing.json)): how accurately
+Otherwise M4 is the sensing study ([protocols/m4_sensing.json](../packages/breakwater-pacer/src/breakwater_pacer/protocols/m4_sensing.json)): how accurately
 an impact must be localised for an event-informed decoder to keep half the oracle decoder's gain. Neither
 form has EQuS input, and both say so in their results.
 
@@ -326,7 +326,7 @@ src/breakwater_qec/
 research/regeneration/
   frozen_readout_tables/   Readout lookup tables frozen by the d = 13 validity study, with SHA-256 sums
   fixtures/                Stage-13 information diagnostic (d = 3 witness study), with provenance
-src/breakwater_qec/protocols/  Frozen confirmatory protocols, committed before their data exist
+packages/breakwater-pacer/src/breakwater_pacer/protocols/  Frozen confirmatory protocols, committed before their data exist
 ```
 
 ## Next steps

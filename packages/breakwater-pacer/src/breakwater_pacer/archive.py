@@ -24,7 +24,7 @@ def find_archive(path: str | Path | None = None) -> Path | None:
     """Locates `data/p1_archive`: an explicit path, then $BREAKWATER_PACER_ARCHIVE, then a sibling checkout."""
     candidates = [path, os.environ.get(ENV_VAR)]
     here = Path(__file__).resolve()
-    candidates += [p / "lattice-surgery-burst-protection" for p in here.parents[2:5]]
+    candidates += [p / "lattice-surgery-burst-protection" for p in here.parents[4:7]]
     for c in candidates:
         if not c:
             continue

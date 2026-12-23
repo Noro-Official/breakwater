@@ -1,11 +1,11 @@
 """Robustness verdicts: logic on synthetic cells, and the archived map's known features."""
 
 import pytest
+from breakwater_pacer.archive import find_archive
+from breakwater_pacer.robustness import Cell, judge
 
-from breakwater_qec.archive import find_archive
 from breakwater_qec.estimands import Contrast, Status
 from breakwater_qec.information import decoder
-from breakwater_qec.robustness import Cell, judge
 
 
 def _cell(value, status):
@@ -46,7 +46,8 @@ ARCHIVE = find_archive()
 @pytest.mark.skipif(ARCHIVE is None, reason="PACER archive checkout not found")
 def test_five_round_reversal_depends_on_ignoring_shot_noise():
     """Fig. 5c's 0.60 (0.28-0.97) is resolved only when per-event failure fractions are treated as exact."""
-    from breakwater_qec.archive import load_cohort
+    from breakwater_pacer.archive import load_cohort
+
     from breakwater_qec.bootstrap import StratifiedEventBootstrap
     from breakwater_qec.estimands import QuietBaseline, contrast
 
@@ -71,7 +72,7 @@ def test_five_round_reversal_depends_on_ignoring_shot_noise():
 
 @pytest.mark.skipif(ARCHIVE is None, reason="PACER archive checkout not found")
 def test_archived_map_headlines():
-    from breakwater_qec import robustness
+    from breakwater_pacer import robustness
 
     verdicts, crit = robustness.build(ARCHIVE)
     v = {(x.axis, x.comparator, x.decoder): x for x in verdicts}
@@ -85,7 +86,7 @@ def test_archived_map_headlines():
 
 @pytest.mark.skipif(ARCHIVE is None, reason="PACER archive checkout not found")
 def test_oracle_information_narrows_the_layout_gap_in_precision_cohorts():
-    from breakwater_qec import robustness
+    from breakwater_pacer import robustness
 
     rows = {(r.cohort, r.comparator, r.oracle): r for r in robustness.information_interactions(ARCHIVE)}
     for key in [

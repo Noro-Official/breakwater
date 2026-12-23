@@ -25,7 +25,7 @@ import statistics
 import time
 from pathlib import Path
 
-from . import certify
+from breakwater_qec import certify
 
 
 def _newest(root: Path, pattern: str, must: str) -> Path | None:
@@ -105,7 +105,7 @@ def _open_model(run: Path | None, out: Path, recompute: bool, m3_result: Path) -
 
 
 def _bench(runs: list[Path], out: Path) -> dict:
-    from .open_model import benchmark
+    from breakwater_qec.open_model import benchmark
 
     runs = [r for r in runs if (r / "bench.json").exists()]
     if not runs:
@@ -126,7 +126,7 @@ def _bench(runs: list[Path], out: Path) -> dict:
 def hal_refine_summary(tag_dirs: list[Path]) -> tuple[str, dict]:
     """Refinement after HAL re-routing: area and HAL's hardware cost before and after, and selection with and
     without refined layouts in the pool."""
-    from .hal_rise import selection
+    from breakwater_qec.hal_rise import selection
 
     lines = [
         "# HAL-RISE refinement after re-routing in HAL",

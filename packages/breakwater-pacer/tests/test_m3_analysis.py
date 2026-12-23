@@ -3,8 +3,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-
-from breakwater_qec import m3_analysis
+from breakwater_pacer import m3_analysis
 
 PROTO_DIR = Path(m3_analysis.__file__).parent / "protocols"
 
@@ -101,7 +100,7 @@ def test_pilot_cost_projection(tmp_path):
 
 
 def _m4(tmp_path, typed_mult, programs):
-    from breakwater_qec import m4_analysis  # noqa: F401
+    from breakwater_pacer import m4_analysis  # noqa: F401
 
     q = json.loads(open(PROTO_DIR / "m4_fabricate_once.json").read())
     q["analysis"]["bootstrap"]["n_boot"] = 400
@@ -138,7 +137,7 @@ def _m4(tmp_path, typed_mult, programs):
 
 
 def test_fabricate_once_certificate_passes_and_fails(tmp_path):
-    from breakwater_qec import m4_analysis
+    from breakwater_pacer import m4_analysis
 
     q, ev, quiet, blocks = _m4(tmp_path / "a", {"m3": 1.0, "reversed": 1.0}, ["m3", "reversed"])
     r = m4_analysis.certificate(q, ev, quiet, blocks)
@@ -151,7 +150,7 @@ def test_fabricate_once_certificate_passes_and_fails(tmp_path):
 
 
 def test_sensing_curve_and_requirement(tmp_path):
-    from breakwater_qec import m4_analysis
+    from breakwater_pacer import m4_analysis
 
     q = json.loads(open(PROTO_DIR / "m4_sensing.json").read())
     q["analysis"]["bootstrap"]["n_boot"] = 400
@@ -181,7 +180,7 @@ def test_sensing_curve_and_requirement(tmp_path):
 
 
 def test_program_phases():
-    from breakwater_qec.chain_campaign import PROGRAMS, merge_windows_of, program_phases
+    from breakwater_pacer.chain_campaign import PROGRAMS, merge_windows_of, program_phases
 
     s = PROT["schedule"]
     assert program_phases(9, s, "m3") == [None] * 12 + [0] * 9 + [None] * 9 + [1] * 9 + [None] * 12

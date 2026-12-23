@@ -22,9 +22,9 @@ from pathlib import Path
 
 from scipy.stats import binomtest
 
-from breakwater_qec.archive import ENV_VAR
 from breakwater_qec.hold.analysis import DISTANCES, data_bytes, load
 
+ENV_VAR = "BREAKWATER_PACER_ARCHIVE"  # a checkout of lattice-surgery-burst-protection
 SIMULATOR_DIR = "pacer_simulator"
 CELLS = ("Z_base", "Z_hold50", "X_base", "X_hold50")
 

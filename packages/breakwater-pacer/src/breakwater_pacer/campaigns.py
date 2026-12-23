@@ -73,8 +73,8 @@ def events_path(out: Path, kind: str, pilot: bool) -> Path:
 
 def setup(bundle: Path, out: Path, program: str):
     if ("chain", program) not in _W:
-        from breakwater_qec.chain_campaign import Chain
-        from breakwater_qec.regenerate import prepare_simulator
+        from breakwater_pacer.chain_campaign import Chain
+        from breakwater_pacer.regenerate import prepare_simulator
 
         if "env" not in _W:
             _W["env"] = prepare_simulator(
@@ -105,7 +105,7 @@ def m3_decision(out: Path) -> str | None:
 
 # ----------------------------------------------------------------------------------------------- steps
 def step_check(bundle, out, program):
-    from breakwater_qec.chain_campaign import describe_masks, impact_summary
+    from breakwater_pacer.chain_campaign import describe_masks, impact_summary
 
     chain = setup(bundle, out, program)
     f = out / f"check_{program}.json"
@@ -180,7 +180,7 @@ def step_quiet(bundle, out, kind, program):
 
 def _sensing_rows(chain, q, masks, events, items, basis):
     """M3 trajectories (same seeds) decoded by D0, F and F built from estimated impact positions."""
-    from breakwater_qec.chain_campaign import task_seed
+    from breakwater_pacer.chain_campaign import task_seed
 
     P, C, FT = chain.worker_setup(basis)
     rows = []
@@ -220,7 +220,7 @@ def _sensing_rows(chain, q, masks, events, items, basis):
 
 def _block(args):
     bundle, out, kind, program, pilot, name, items, basis = args
-    from breakwater_qec.chain_campaign import run_block
+    from breakwater_pacer.chain_campaign import run_block
 
     chain = setup(Path(bundle), Path(out), program)
     q = run_spec(kind, pilot)
@@ -268,7 +268,7 @@ def step_blocks(bundle, out, kind, program, pilot, workers, limit, shard=0, of=1
         flush=True,
     )
     t0, done = time.perf_counter(), 0
-    from .parallel import pool as _pool
+    from breakwater_qec.parallel import pool as _pool
 
     with _pool(workers, mp.get_context("spawn")) as pool:
         futs = [pool.submit(_block, j) for j in jobs]
@@ -289,7 +289,7 @@ def step_blocks(bundle, out, kind, program, pilot, workers, limit, shard=0, of=1
 
 
 def step_analyze(out, kind, program, pilot, workers):
-    from breakwater_qec import m3_analysis, m4_analysis
+    from breakwater_pacer import m3_analysis, m4_analysis
 
     if pilot:  # cost read-out only; the projection is per program for the fabricate-once form
         res = m3_analysis.pilot_cost(

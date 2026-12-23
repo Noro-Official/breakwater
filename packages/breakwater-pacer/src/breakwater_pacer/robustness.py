@@ -27,10 +27,10 @@ from pathlib import Path
 
 import numpy as np
 
-from breakwater_qec.archive import load_cohort
+from breakwater_pacer.archive import load_cohort
+from breakwater_pacer.golden import EQUIVALENCE_MARGIN, PRECISION_DECODERS
 from breakwater_qec.bootstrap import StratifiedEventBootstrap
 from breakwater_qec.estimands import Contrast, QuietBaseline, Status, contrast
-from breakwater_qec.golden import EQUIVALENCE_MARGIN, PRECISION_DECODERS
 
 TYPED = "typed_paper"
 OBSERVATIONS_NOT_ASSESSED = "not assessed: no observational constraint on these parameters is available yet"
@@ -263,8 +263,8 @@ def distance_map(archive: Path, within_event: str = "binomial") -> list[AxisVerd
 
 def count_map(count_sweep_dir: Path, within_event: str = "binomial") -> list[AxisVerdict]:
     """Typed with n protected ancillas against shallow with 168 (count sweep, d = 9, D0C)."""
+    from breakwater_pacer.golden import COUNT_SWEEP_REFERENCE, COUNT_SWEEP_SEED, count_sweep_result
     from breakwater_qec.events import EventBank
-    from breakwater_qec.golden import COUNT_SWEEP_REFERENCE, COUNT_SWEEP_SEED, count_sweep_result
     from breakwater_qec.records import TaskTable
 
     stored = json.loads((count_sweep_dir / "RESULTS.json").read_text())
@@ -307,8 +307,8 @@ def count_map(count_sweep_dir: Path, within_event: str = "binomial") -> list[Axi
 
 def population_map(export: Path, within_event: str = "binomial") -> list[AxisVerdict]:
     """Deep against typed_K7 at d = 13 (population study, 1,200 impacts), background and oracle decoding."""
+    from breakwater_pacer.golden import POPULATION_SEED
     from breakwater_qec.events import EventBank
-    from breakwater_qec.golden import POPULATION_SEED
     from breakwater_qec.records import TaskTable
 
     bank = EventBank.from_npz(export / "event_bank_98501_weights.npz")
@@ -434,8 +434,8 @@ def information_interactions(
     if population_export is not None:
         import json as _json
 
+        from breakwater_pacer.golden import POPULATION_SEED
         from breakwater_qec.events import EventBank
-        from breakwater_qec.golden import POPULATION_SEED
         from breakwater_qec.records import TaskTable
 
         bank = EventBank.from_npz(population_export / "event_bank_98501_weights.npz")

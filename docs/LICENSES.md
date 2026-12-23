@@ -24,7 +24,7 @@ These are Eric Kim's own material and were published with this repository in v0.
 - `research/regeneration/fixtures/cnot_layout/`: stabilizer tables and typed depths exported from the private
   simulator's `cnot_layout`, used to check Breakwater's own annotation.
 - `research/regeneration/frozen_readout_tables/`: readout lookup tables frozen by the d = 13 decoder-validity study.
-- `src/breakwater_qec/regenerate.py` records SHA-256 digests of private simulator inputs (no content).
+- `packages/breakwater-pacer/src/breakwater_pacer/regenerate.py` records SHA-256 digests of private simulator inputs (no content).
 
 Breakwater's `verify`, robustness map, report, exposure maps and HAL-RISE run without the private
 simulator. Regeneration and new campaigns do not.

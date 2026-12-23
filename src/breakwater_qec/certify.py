@@ -137,7 +137,10 @@ def chain(entries: list[dict]) -> str:
 
 
 def _protocol_hash(name: str) -> str:
-    return hashlib.sha256(resources.files("breakwater_qec.protocols").joinpath(name).read_bytes()).hexdigest()
+    """Hash of a frozen protocol. They ship with breakwater-pacer, which the "m3" kind needs."""
+    return hashlib.sha256(
+        resources.files("breakwater_pacer.protocols").joinpath(name).read_bytes()
+    ).hexdigest()
 
 
 def _commit() -> str | None:
@@ -172,7 +175,7 @@ def _open_model(folder: Path) -> dict:
 
 def _m3(folder: Path) -> dict:
     """The campaign state folder (campaigns/state/m3 on the results branch)."""
-    from . import campaigns, m3_analysis
+    from breakwater_pacer import campaigns, m3_analysis
 
     d = campaigns.folder(folder, "m3", "m3", False)
     return m3_analysis.analyze(
@@ -181,7 +184,7 @@ def _m3(folder: Path) -> dict:
 
 
 def _m3_scope(folder: Path) -> tuple[str, ...]:
-    from . import campaigns
+    from breakwater_pacer import campaigns
 
     ev = campaigns.events_path(folder, "m3", False).relative_to(folder).as_posix()
     return (ev, "m3/m3/")

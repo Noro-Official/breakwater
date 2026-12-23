@@ -73,10 +73,10 @@ test-command = "pytest -q {project}/tests/test_windowed.py"
 where = ["src"]
 
 [tool.setuptools.package-data]
-breakwater_qec = ["protocols/*.json", "data/*.json", "hold/data/*.json", "hold/protocols/*.json", "py.typed"]
+breakwater_qec = ["data/*.json", "hold/data/*.json", "hold/protocols/*.json", "py.typed"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "packages/breakwater-pacer/tests"]
 pythonpath = ["."]
 markers = ["slow: long statistical tests (deselect with -m 'not slow' for a quick run)"]
 

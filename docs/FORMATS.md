@@ -75,7 +75,7 @@ Rows of `hx` and `hz` list the data qubits each check touches. Positions are in 
 
 ## Protocols
 
-Frozen campaign protocols live in `src/breakwater_qec/protocols/`. A protocol is committed before any of
+Frozen campaign protocols live in `packages/breakwater-pacer/src/breakwater_pacer/protocols/`. A protocol is committed before any of
 its data exist; any later change is listed in its `amendments` with the date and whether data existed.
 
 ## Evidence certificate (`breakwater-certificate/1`)

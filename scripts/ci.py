@@ -57,7 +57,18 @@ def main() -> int:
     if a.archive:
         env["BREAKWATER_PACER_ARCHIVE"] = str(Path(a.archive).resolve())
     if shutil.which("mypy") or _has("mypy"):
-        run("type check", [py, "-m", "mypy", "src/breakwater_qec", "--ignore-missing-imports"], results)
+        run(
+            "type check",
+            [
+                py,
+                "-m",
+                "mypy",
+                "src/breakwater_qec",
+                "packages/breakwater-pacer/src/breakwater_pacer",
+                "--ignore-missing-imports",
+            ],
+            results,
+        )
     else:
         results.append(("type check", "skip (mypy not installed)", 0.0))
     run("nothing private in tracked files", [py, "scripts/check_public.py"], results)

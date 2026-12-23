@@ -12,7 +12,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[4]
 
 
 def _repo_path(rel: str) -> Path:
@@ -130,7 +130,7 @@ def headroom_finding(fixture: Path) -> Finding:
             "fixture missing",
             str(fixture),
         )
-    from breakwater_qec import headroom as hr
+    from breakwater_pacer import headroom as hr
 
     s = hr.load_stage13(fixture)
     r = hr.stage13_risks(s)

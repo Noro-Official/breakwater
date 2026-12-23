@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "breakwater-pacer"
+version = "0.15.0.dev0"
+description = "PACER research workflows for Breakwater: archive verification, frozen protocols, decision report"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Jaebum Kim" }]
+requires-python = ">=3.11"
+dependencies = ["breakwater-qec>=0.15.0.dev0"]
+
+[project.urls]
+Repository = "https://github.com/Noro-Official/breakwater/tree/main/packages/breakwater-pacer"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+breakwater_pacer = ["protocols/*.json"]

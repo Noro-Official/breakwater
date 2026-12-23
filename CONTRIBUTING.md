@@ -8,7 +8,7 @@ more general or easier to use are welcome.
 ```
 git clone https://github.com/Noro-Official/breakwater
 cd breakwater
-pip install -e ".[dev]"
+pip install -e ".[dev]" -e packages/breakwater-pacer   # the second is only needed for PACER research code
 pre-commit install          # runs ruff lint and format on every commit
 pytest
 ```
@@ -21,7 +21,7 @@ which is not public; their tests skip without it.
 
 - A test that fails without the change. For statistics or physics, a test against a known answer (a brute
   force, a closed form or an injected truth), not only against the code's own earlier output.
-- Frozen protocols (`src/breakwater_qec/protocols/*.json`) are never edited. A change of plan is a new
+- Frozen protocols (`packages/breakwater-pacer/src/breakwater_pacer/protocols/*.json`) are never edited. A change of plan is a new
   protocol file or an amendment recorded inside it, with the reason.
 - Results pages in `docs/results/` are generated (`breakwater research ingest`, `breakwater research anchor`, `breakwater
   report`). Change the generator, not the page; CI checks they are current.
