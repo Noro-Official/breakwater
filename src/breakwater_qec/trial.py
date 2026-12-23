@@ -41,7 +41,7 @@ class Trial:
     def save(self, folder: str | Path) -> Path:
         out = Path(folder)
         out.mkdir(parents=True, exist_ok=True)
-        (out / "trial.json").write_text(json.dumps(self.data, indent=1) + "\n")
+        (out / "trial.json").write_text(json.dumps(self.data, indent=1, allow_nan=False) + "\n")
         (out / "trial.md").write_text(self.report() + "\n")
         return out
 
@@ -82,6 +82,12 @@ class Trial:
                 2, "> **Synthetic data**, made to show what a report looks like. Not a measurement.\n"
             )
         return "\n".join(lines)
+
+
+def _template(burst: Burst) -> dict:
+    """The burst's settings without its position. An unlimited duration is null, since JSON has no infinity."""
+    d = {k: v for k, v in asdict(burst).items() if k not in ("x", "y", "onset", "protected")}
+    return {k: None if isinstance(v, float) and math.isinf(v) else v for k, v in d.items()}
 
 
 def _burst_line(b: dict) -> str:
@@ -142,7 +148,7 @@ def run(
     """
     from importlib.metadata import version
 
-    from .drop_in import BurstAwareMatching, burst_matching
+    from .drop_in import BurstAwareMatching, _as_bursts, burst_matching
 
     det = np.asarray(events, bool)
     obs = np.asarray(observables, bool)
@@ -158,13 +164,16 @@ def run(
     if min(cut, len(det) - cut) < 100:
         raise ValueError("too few shots: at least 100 are needed on each side of the split")
 
-    source = "named by the user"
     if preset is None and burst is None:
+        if preset_options:
+            raise TypeError(f"options {sorted(preset_options)} need preset=")
         burst, source = _fit(circuit, det[:cut]), "fitted to the calibration shots"
+    else:
+        source = "named by the user" if preset is None else f"preset {preset}"
+        # A preset is converted with the circuit's qubit spacing, which an error model does not carry.
+        (burst,) = _as_bursts(circuit, preset, burst, None, None, preset_options)
     model = circuit if error_model is None else error_model
-    aware = BurstAwareMatching(
-        model, preset, burst=burst, quiet_switch_rate=quiet_switch_rate, seed=seed, **preset_options
-    )
+    aware = BurstAwareMatching(model, burst=burst, quiet_switch_rate=quiet_switch_rate, seed=seed)
     aware.decoder.threshold, factor = _threshold(aware.decoder, det[:cut], quiet_switch_rate, seed)
 
     test, truth = det[cut:], obs[cut:]
@@ -205,8 +214,8 @@ def run(
                     "breakwater_failures": int((bw & switched).sum()),
                 },
             },
-            "template": {k: v for k, v in asdict(aware.template).items() if k not in ("x", "y", "onset", "protected")},
-            "template_source": source if burst is not None else f"preset {preset}",
+            "template": _template(aware.template),
+            "template_source": source,
             "quiet_switch_rate": quiet_switch_rate,
             "noise_factor": round(factor, 3),
             "error_model": "the circuit's noise model" if error_model is None else "a supplied error model",

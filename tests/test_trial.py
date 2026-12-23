@@ -38,7 +38,12 @@ def test_help_is_found_where_bursts_are_and_the_report_holds_only_counts(data, t
     assert s["baseline_failures"] - s["breakwater_failures"] == f["PyMatching, correlated"] - f["Breakwater"]
     t.save(tmp_path)
     text = (tmp_path / "trial.json").read_text()
-    assert json.loads(text) == t.data and len(text) < 4000
+
+    def not_json(x):
+        raise AssertionError(f"{x} is not valid JSON")
+
+    assert json.loads(text, parse_constant=not_json) == t.data and len(text) < 4000
+    assert t.data["template"]["duration"] is None  # unlimited
     assert "McNemar" in (tmp_path / "trial.md").read_text()
 
 
@@ -67,6 +72,9 @@ def test_an_error_model_and_a_noisier_device(data):
     dem = c.detector_error_model(decompose_errors=True)
     t = trial.run(c, det, obs, burst=TEMPLATE, error_model=dem)
     assert t.data["error_model"] == "a supplied error model"
+    named = dict(preset="willow_repetition_2024_fit", p_depol=0.05)
+    with_dem = trial.run(c, det[:2000], obs[:2000], error_model=dem, **named)
+    assert with_dem.data["template"] == trial.run(c, det[:2000], obs[:2000], **named).data["template"]
     assert 0.9 < t.data["noise_factor"] < 1.1
     for scale in ("0.0005", "0.00025"):  # the model understates the noise two and four times
         t = trial.run(stim.Circuit(str(c).replace("0.001", scale)), det, obs, burst=TEMPLATE)
