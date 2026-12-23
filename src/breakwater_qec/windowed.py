@@ -67,9 +67,8 @@ class WindowedDecoder:
     preset, burst
         The kind of burst to expect, as for `BurstAwareDecoder`. With neither, a plain windowed decoder.
     window, commit : int, optional
-        Rounds decoded together, and rounds committed each time. The defaults are the largest number of
-        rounds the code needs to tell errors apart in time (2 d for a distance-d surface code, estimated
-        from the number of detectors per round), and half of it.
+        Rounds decoded together, and rounds committed each time. By default about 2 d rounds for a
+        distance-d surface code (estimated from the number of detectors per round), and half of that.
     correlated : bool
         Use a second pass that exploits errors seen by both check types (on by default).
     quiet_switch_rate : float

@@ -81,6 +81,7 @@ def run_case(case: dict) -> dict:
         "tesseract": lambda: model.decoder(None, "tesseract"),
         "bposd": lambda: model.decoder(None, "bposd"),
         "bw_bposd": lambda: bw.BurstAwareDecoder(c, decoder="bposd", burst=template),
+        "bw_tesseract": lambda: bw.BurstAwareDecoder(c, decoder="tesseract", burst=template),
     }
     shared = {k: build[k]() for k in case["decoders"] if k in build}
     fails = {k: 0 for k in case["decoders"]}
@@ -129,7 +130,7 @@ def interval(k: int, n: int) -> tuple[float, float]:
     z, p = 1.96, k / n
     mid = (p + z * z / (2 * n)) / (1 + z * z / n)
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return max(0.0, mid - half), mid + half
+    return (mid - half if k else 0.0), mid + half
 
 
 LABELS = {
@@ -142,6 +143,7 @@ LABELS = {
     "bposd": "BP+OSD",
     "bw_bposd": "**Breakwater, BP+OSD**",
     "told_bposd": "BP+OSD, told (reference)",
+    "bw_tesseract": "**Breakwater, Tesseract**",
     "told_tesseract": "Tesseract, told (reference)",
 }
 

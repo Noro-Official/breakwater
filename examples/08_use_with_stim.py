@@ -61,7 +61,7 @@ def main():
     tasks = sinter_tasks(circuit, [bw.preset_burst(circuit, **burst)], decoders=("D0", "E", "F"))
     stats = sinter.collect(
         tasks=tasks,
-        decoders=["pymatching"],
+        decoders=["pymatching-correlated"],
         custom_decoders=sinter_decoders.decoders(template, [circuit]),
         num_workers=2,
         max_shots=5_000,

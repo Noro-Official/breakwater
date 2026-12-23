@@ -29,6 +29,7 @@ nav:
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - "Theory: how long a measurement must stay open": THEORY.md
       - Bursts in Stim circuits: BURSTS.md
+      - "Decoders: which to use, and how they compare": DECODERS.md
       - "Bursts in monitoring data (no QEC needed)": MONITORING.md
       - Reliability: RELIABILITY.md
       - Benchmark: BENCHMARK.md
