@@ -53,21 +53,24 @@ def _rounds(circuit) -> int:
 
 
 def candidate_grid(
-    circuit,
+    source,
     template: Burst,
     spacing: float | None = None,
     onset_step: float | None = None,
     reach: float = 2.0,
 ) -> list[Candidate]:
-    xy = np.array(
-        [c[:2] if len(c) > 1 else (c[0], 0.0) for c in circuit.get_final_qubit_coordinates().values()], float
-    )
+    """Candidate impacts for a circuit, or for a `BurstModel` or `DemBurstModel`."""
+    if hasattr(source, "positions"):
+        xy, R = source.positions(), source.rounds()
+    else:
+        coords = source.get_final_qubit_coordinates().values()
+        xy = np.array([c[:2] if len(c) > 1 else (c[0], 0.0) for c in coords], float)
+        R = _rounds(source)
     lo, hi = xy.min(0), xy.max(0)
     s = spacing or template.length
     xs = np.arange(lo[0], hi[0] + s / 2, s) if hi[0] > lo[0] else np.array([lo[0]])
     ys = np.arange(lo[1], hi[1] + s / 2, s) if hi[1] > lo[1] else np.array([lo[1]])
     step = onset_step or max(1.0, template.tau)
-    R = _rounds(circuit)
     onsets = np.arange(-reach * template.tau, R, step)
     return [Candidate(float(x), float(y), float(t)) for t in onsets for x in xs for y in ys]
 
@@ -86,15 +89,21 @@ class BurstAwareDecoder:
         model=None,
         cache_size: int | None = 256,
         correlated: bool = False,
+        decoder="matching",
         **grid_kw,
     ):
 
         self.circuit, self.template, self.method = circuit, template, method
         self.correlated = correlated
+        self.engine = decoder
+        if decoder != "matching" and method != "reweight":
+            raise ValueError("decoders other than matching need method='reweight'")
         if correlated and method != "reweight":
             raise ValueError("correlated matching needs method='reweight'")
         self.candidates = (
-            candidates if candidates is not None else candidate_grid(circuit, template, **grid_kw)
+            candidates
+            if candidates is not None
+            else candidate_grid(model if model is not None else circuit, template, **grid_kw)
         )
         from collections import OrderedDict
 
@@ -109,7 +118,7 @@ class BurstAwareDecoder:
             from .burst_reweight import BurstModel
 
             self.model = model or BurstModel(circuit)
-            self.quiet = self.model.matching(None, correlated=correlated)
+            self.quiet = self.model.decoder(None, decoder, correlated=correlated)
             q0 = self.model.detector_probabilities(None)
             for c in self.candidates:
                 q = self.model.detector_probabilities(self._burst(c))
@@ -132,7 +141,11 @@ class BurstAwareDecoder:
         self.W = np.array(W).T
         self.c0 = np.array(c0)
         if threshold is None:
-            det = circuit.compile_detector_sampler(seed=seed).sample(calibration_shots)
+            det = (
+                self.model.sample_quiet(calibration_shots, seed)
+                if method == "reweight"
+                else circuit.compile_detector_sampler(seed=seed).sample(calibration_shots)
+            )
             threshold = float(np.quantile(self.scores(det).max(1), 1.0 - quiet_switch_rate))
         self.threshold = threshold
         self.last_choice: np.ndarray | None = None
@@ -145,7 +158,7 @@ class BurstAwareDecoder:
         if k in self._matchers:
             self._matchers.move_to_end(k)
             return self._matchers[k]
-        m = self.model.matching(self._burst(self.candidates[k]), correlated=self.correlated)
+        m = self.model.decoder(self._burst(self.candidates[k]), self.engine, correlated=self.correlated)
         self._matchers[k] = m
         if self.cache_size is not None:
             while len(self._matchers) > self.cache_size:
@@ -163,7 +176,7 @@ class BurstAwareDecoder:
         s = self.scores(det)
         best = s.argmax(1)
         use = s[np.arange(len(det)), best] > self.threshold
-        pred = self.quiet.decode_batch(det).copy()
+        pred = np.array(self.quiet.decode_batch(det))
         for k in np.unique(best[use]):
             rows = np.nonzero(use & (best == k))[0]
             pred[rows] = self.matcher(int(k)).decode_batch(det[rows])
@@ -185,14 +198,19 @@ def compare(
     decoder: BurstAwareDecoder | None = None,
 ) -> dict:
     """Logical failures under quiet decoding (D0), burst-aware decoding (E) and the realised burst (F) for
-    each burst, plus E's failures on burst-free shots; and E's share of the D0-to-F gap."""
+    each burst, plus E's failures on burst-free shots; and E's share of the D0-to-F gap. All three use the
+    decoder's own engine (correlated matching by default)."""
 
-    dec = decoder or BurstAwareDecoder(circuit, template)
+    dec = decoder or BurstAwareDecoder(circuit, template, correlated=True)
     rows = []
     for i, b in enumerate(bursts):
         noisy = add_burst(circuit, b)
         det, obs = noisy.compile_detector_sampler(seed=seed + i).sample(shots, separate_observables=True)
-        f = matcher_for(noisy)
+        f = (
+            matcher_for(noisy, correlated=dec.correlated)
+            if dec.engine == "matching"
+            else dec.model.decoder(b, dec.engine)
+        )
         rows.append(
             {
                 k: float((np.asarray(m.decode_batch(det)) != obs).any(1).mean())

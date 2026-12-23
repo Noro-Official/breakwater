@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
@@ -193,7 +194,24 @@ class BurstModel:
                 sym_unit[full] = uid(full, (full,))
             loc_unit.append(sym_unit[full])
             keep.append(i)
+        self._assemble(unit_full, unit_comps, quiet_log)
         keep_a = np.array(keep, int)
+        qs = np.array(loc_q, int)[keep_a] if len(keep_a) else np.zeros(0, int)
+        self.loc_kind = np.array(loc_kind, int)[keep_a] if len(keep_a) else np.zeros(0, int)
+        self.loc_r = np.array(loc_r, float)[keep_a] if len(keep_a) else np.zeros(0)
+        self.loc_xy = np.array([xy[q] for q in qs], float).reshape(-1, 2)
+        self.loc_q = qs
+        self.loc_pauli = np.array(loc_pauli)[keep_a] if len(keep_a) else np.zeros(0, str)
+        self.L2U = sp.csr_matrix(
+            (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)),
+            shape=(len(loc_unit), self.n_units),
+        )
+        self.n_locations = len(loc_unit)
+
+    def _assemble(self, unit_full: list[tuple], unit_comps: list[tuple], quiet_log: dict[int, float]):
+        """The sparse maps between units, edges and detectors, shared by circuit and error-model inputs."""
+        import scipy.sparse as sp
+
         n_unit = len(unit_full)
         edge_index: dict[tuple, int] = {}
         rows, cols = [], []
@@ -227,18 +245,29 @@ class BurstModel:
         self.quiet_log = np.zeros(n_unit)
         for u, v in quiet_log.items():
             self.quiet_log[u] = v
-        qs = np.array(loc_q, int)[keep_a] if len(keep_a) else np.zeros(0, int)
-        self.loc_kind = np.array(loc_kind, int)[keep_a] if len(keep_a) else np.zeros(0, int)
-        self.loc_r = np.array(loc_r, float)[keep_a] if len(keep_a) else np.zeros(0)
-        self.loc_xy = np.array([xy[q] for q in qs], float).reshape(-1, 2)
-        self.loc_q = qs
-        self.loc_pauli = np.array(loc_pauli)[keep_a] if len(keep_a) else np.zeros(0, str)
-        self.L2U = sp.csr_matrix(
-            (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)), shape=(len(loc_unit), n_unit)
-        )
-        self.n_units, self.n_edges, self.n_locations = n_unit, n_edge, len(loc_unit)
-        self.unit_comps = unit_comps
+        self.n_units, self.n_edges = n_unit, n_edge
+        self.unit_full, self.unit_comps = unit_full, unit_comps
         self._dem_text: list[str] | None = None
+
+    # --- the quiet model as a source of shots and coordinates ----------------------------------------------
+
+    def sample_quiet(self, shots: int, seed: int) -> np.ndarray:
+        """Burst-free detection events, for calibrating a decision threshold."""
+        return self.circuit.compile_detector_sampler(seed=seed).sample(shots)
+
+    def positions(self) -> np.ndarray:
+        """Coordinates spanned by the model (its qubits), used to lay out candidate impact points."""
+        return np.array(
+            [
+                c[:2] if len(c) > 1 else (c[0], 0.0)
+                for c in self.circuit.get_final_qubit_coordinates().values()
+            ],
+            float,
+        )
+
+    def rounds(self) -> int:
+        t = [c[-1] for c in self.circuit.get_detector_coordinates().values() if len(c)]
+        return int(max(t) - min(t)) + 1 if t else 1
 
     # --- per burst -----------------------------------------------------------------------------------------
 
@@ -382,6 +411,35 @@ class BurstModel:
         lines += [f"logical_observable L{o}" for o in range(self.num_observables)]
         return stim.DetectorErrorModel("\n".join(x for x in lines if x))
 
+    def hyperedges(self, burst: Burst | None) -> tuple[list[tuple], np.ndarray]:
+        """Every distinct symptom (detectors, observables) with its probability, not split for matching."""
+        logs: dict[tuple, float] = {}
+        for full, v in zip(self.unit_full, self.symptom_log(burst), strict=True):
+            logs[full] = logs.get(full, 0.0) + float(v)
+        return list(logs), (1 - np.exp(np.array(list(logs.values())))) / 2
+
+    def hyperedge_model(self, burst: Burst | None, min_probability: float = 1e-15):
+        """The reweighted `stim.DetectorErrorModel` with whole errors, for decoders that accept hyperedges."""
+        import stim
+
+        lines = [
+            f"error({min(p, 0.5):.17g}) " + " ".join([*(f"D{d}" for d in dets), *(f"L{o}" for o in obs)])
+            for (dets, obs), p in zip(*self.hyperedges(burst), strict=True)
+            if p > min_probability and (dets or obs)
+        ]
+        if self.num_detectors:
+            lines.append(f"detector D{self.num_detectors - 1}")
+        lines += [f"logical_observable L{o}" for o in range(self.num_observables)]
+        return stim.DetectorErrorModel("\n".join(lines))
+
+    def decoder(self, burst: Burst | None, decoder="matching", correlated: bool = True):
+        """A decoder for this model with the burst added: matching, or any engine in `engines`."""
+        if decoder == "matching":
+            return self.matching(burst, correlated=correlated)
+        from .engines import build
+
+        return build(decoder, self.hyperedge_model(burst))
+
     def matching(self, burst: Burst | None, correlated: bool = False):
         """A matcher for the circuit with the burst added.
 
@@ -395,18 +453,14 @@ class BurstModel:
 
         Returns
         -------
-        pymatching.Matching or CorrelatedMatching
-            A plain matcher, or with ``correlated=True`` a `CorrelatedMatching` whose decode calls use the
-            correlations by default.
+        pymatching.Matching
+            With ``correlated=True``, one whose decode calls use the correlations by default.
         """
         import pymatching
 
         report(*self.unmatchable_probability(burst), self.on_unmatchable)
         if correlated:
-            m = pymatching.Matching.from_detector_error_model(
-                self.detector_error_model(burst), enable_correlations=True
-            )
-            return CorrelatedMatching(m)
+            return correlated_matching(self.detector_error_model(burst))
         p = self.edge_probabilities(burst)
         return pymatching.Matching.from_check_matrix(
             self.edges.H,
@@ -454,30 +508,31 @@ def graphlike(dem):
     return out, dropped
 
 
-class CorrelatedMatching:
-    """A `pymatching.Matching` built with correlations, whose decode calls use them unless told not to.
+@lru_cache(maxsize=1)
+def _correlated_class():
+    import pymatching
 
-    Every other attribute is forwarded to the wrapped matcher.
+    class CorrelatedMatching(pymatching.Matching):
+        """A `pymatching.Matching` whose `decode` and `decode_batch` use correlations unless told not to."""
 
-    Parameters
-    ----------
-    matching : pymatching.Matching
-        A matcher built with ``enable_correlations=True``.
-    """
+        def decode_batch(self, shots, **kw):
+            kw.setdefault("enable_correlations", True)
+            return super().decode_batch(shots, **kw)
 
-    def __init__(self, matching):
-        self.matching = matching
-        self.num_detectors = matching.num_detectors
+        def decode(self, syndrome, **kw):
+            kw.setdefault("enable_correlations", True)
+            return super().decode(syndrome, **kw)
 
-    def decode_batch(self, shots, **kw):
-        """`pymatching.Matching.decode_batch` with ``enable_correlations=True`` by default."""
-        kw.setdefault("enable_correlations", True)
-        return self.matching.decode_batch(shots, **kw)
+    return CorrelatedMatching
 
-    def decode(self, syndrome, **kw):
-        """`pymatching.Matching.decode` with ``enable_correlations=True`` by default."""
-        kw.setdefault("enable_correlations", True)
-        return self.matching.decode(syndrome, **kw)
 
-    def __getattr__(self, name):
-        return getattr(self.matching, name)
+def correlated_matching(dem):
+    """PyMatching's correlated matching for a decomposed error model, as a `pymatching.Matching` subclass."""
+    import pymatching
+
+    try:
+        m = pymatching.Matching.from_detector_error_model(dem, enable_correlations=True)
+    except TypeError as e:  # PyMatching < 2.3
+        raise ImportError("correlated matching needs pymatching >= 2.3; pass correlated=False") from e
+    m.__class__ = _correlated_class()
+    return m

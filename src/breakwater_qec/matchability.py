@@ -72,12 +72,17 @@ def dropped_probability(dem) -> tuple[float, float]:
     return dropped, total
 
 
-def matcher_for(source, on_unmatchable: str = "raise"):
-    """A `pymatching.Matching` for a circuit or a decomposed detector error model, checked first."""
+def matcher_for(source, on_unmatchable: str = "raise", correlated: bool = False):
+    """A `pymatching.Matching` for a circuit or a decomposed detector error model, checked first.
+    `correlated=True` gives PyMatching's correlated matching."""
     import pymatching
 
     dem = source
     if hasattr(source, "detector_error_model"):
         dem = source.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
     report(*dropped_probability(dem), on_unmatchable)
+    if correlated:
+        from .burst_reweight import correlated_matching
+
+        return correlated_matching(dem)
     return pymatching.Matching.from_detector_error_model(dem)

@@ -540,16 +540,19 @@ def sinter_tasks(
     return tasks
 
 
-def failure_rates(circuit, burst: Burst, shots: int, seed: int = 0) -> dict[str, float]:
-    """Logical failure rate of one burst under D0 and F, without sinter (pymatching only)."""
+def failure_rates(
+    circuit, burst: Burst, shots: int, seed: int = 0, correlated: bool = True
+) -> dict[str, float]:
+    """Logical failure rate of one burst under D0 (burst-blind) and F (told the burst), and D0's rate with no
+    burst ("quiet"). Both use PyMatching's correlated matching unless `correlated=False`."""
 
     noisy = add_burst(circuit, burst)
     det, obs = noisy.compile_detector_sampler(seed=seed).sample(shots, separate_observables=True)
     out = {}
     for name, c in (("D0", circuit), ("F", noisy)):
-        m = matcher_for(c)
+        m = matcher_for(c, correlated=correlated)
         out[name] = float((m.decode_batch(det) != obs).any(1).mean())
     q_det, q_obs = circuit.compile_detector_sampler(seed=seed + 1).sample(shots, separate_observables=True)
-    m0 = matcher_for(circuit)
+    m0 = matcher_for(circuit, correlated=correlated)
     out["quiet"] = float((m0.decode_batch(q_det) != q_obs).any(1).mean())
     return out
