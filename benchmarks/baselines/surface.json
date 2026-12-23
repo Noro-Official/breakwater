@@ -1,0 +1,420 @@
+{
+ "cases": [
+  {
+   "code": "surface",
+   "d": 5,
+   "rounds": 15,
+   "p_depol": 0.02,
+   "max_shots": 60000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 7.5,
+    "p_depol": 0.02
+   },
+   "results": {
+    "matching": {
+     "failures": 60,
+     "shots": 60000,
+     "us_per_shot": 1.9750042999930884
+    },
+    "matching_corr": {
+     "failures": 39,
+     "shots": 60000,
+     "us_per_shot": 5.673683000001499
+    },
+    "bw": {
+     "failures": 36,
+     "shots": 60000,
+     "us_per_shot": 33.44389473333346
+    },
+    "bw_named": {
+     "failures": 39,
+     "shots": 60000,
+     "us_per_shot": 15.619874016662532
+    },
+    "bw_eager": {
+     "failures": 39,
+     "shots": 60000,
+     "us_per_shot": 28.36029671666438
+    },
+    "told": {
+     "failures": 40,
+     "shots": 60000,
+     "us_per_shot": 5.322480900016065
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 5,
+   "rounds": 15,
+   "p_depol": 0.05,
+   "max_shots": 60000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 7.5,
+    "p_depol": 0.05
+   },
+   "results": {
+    "matching": {
+     "failures": 346,
+     "shots": 60000,
+     "us_per_shot": 3.2003509666689447
+    },
+    "matching_corr": {
+     "failures": 240,
+     "shots": 60000,
+     "us_per_shot": 8.622200633332492
+    },
+    "bw": {
+     "failures": 231,
+     "shots": 60000,
+     "us_per_shot": 48.004315599988935
+    },
+    "bw_named": {
+     "failures": 222,
+     "shots": 60000,
+     "us_per_shot": 22.696599416667596
+    },
+    "bw_eager": {
+     "failures": 188,
+     "shots": 60000,
+     "us_per_shot": 38.66863218333189
+    },
+    "told": {
+     "failures": 152,
+     "shots": 60000,
+     "us_per_shot": 8.360194283356273
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 5,
+   "rounds": 15,
+   "p_depol": 0.1,
+   "max_shots": 60000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 7.5,
+    "p_depol": 0.1
+   },
+   "results": {
+    "matching": {
+     "failures": 1575,
+     "shots": 60000,
+     "us_per_shot": 6.358465166673947
+    },
+    "matching_corr": {
+     "failures": 1169,
+     "shots": 60000,
+     "us_per_shot": 18.10293809999166
+    },
+    "bw": {
+     "failures": 963,
+     "shots": 60000,
+     "us_per_shot": 65.14530049998939
+    },
+    "bw_named": {
+     "failures": 916,
+     "shots": 60000,
+     "us_per_shot": 38.51181688332872
+    },
+    "bw_eager": {
+     "failures": 775,
+     "shots": 60000,
+     "us_per_shot": 59.36358771665861
+    },
+    "told": {
+     "failures": 730,
+     "shots": 60000,
+     "us_per_shot": 17.72927001666176
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 7,
+   "rounds": 21,
+   "p_depol": 0.02,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 10.5,
+    "p_depol": 0.02
+   },
+   "results": {
+    "matching": {
+     "failures": 28,
+     "shots": 240000,
+     "us_per_shot": 5.032400929174704
+    },
+    "matching_corr": {
+     "failures": 8,
+     "shots": 240000,
+     "us_per_shot": 16.175648875006726
+    },
+    "bw": {
+     "failures": 10,
+     "shots": 240000,
+     "us_per_shot": 93.3545770291668
+    },
+    "bw_named": {
+     "failures": 8,
+     "shots": 240000,
+     "us_per_shot": 45.405328141665294
+    },
+    "bw_eager": {
+     "failures": 5,
+     "shots": 240000,
+     "us_per_shot": 65.4633489458244
+    },
+    "told": {
+     "failures": 5,
+     "shots": 240000,
+     "us_per_shot": 17.05326547083435
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 7,
+   "rounds": 21,
+   "p_depol": 0.05,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 10.5,
+    "p_depol": 0.05
+   },
+   "results": {
+    "matching": {
+     "failures": 174,
+     "shots": 240000,
+     "us_per_shot": 7.808629724994868
+    },
+    "matching_corr": {
+     "failures": 99,
+     "shots": 240000,
+     "us_per_shot": 25.06449874166113
+    },
+    "bw": {
+     "failures": 94,
+     "shots": 240000,
+     "us_per_shot": 131.02496288333896
+    },
+    "bw_named": {
+     "failures": 84,
+     "shots": 240000,
+     "us_per_shot": 63.23544993332841
+    },
+    "bw_eager": {
+     "failures": 48,
+     "shots": 240000,
+     "us_per_shot": 87.9368020125033
+    },
+    "told": {
+     "failures": 48,
+     "shots": 240000,
+     "us_per_shot": 26.71228629583311
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 7,
+   "rounds": 21,
+   "p_depol": 0.1,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 10.5,
+    "p_depol": 0.1
+   },
+   "results": {
+    "matching": {
+     "failures": 982,
+     "shots": 180000,
+     "us_per_shot": 13.446168455564273
+    },
+    "matching_corr": {
+     "failures": 603,
+     "shots": 180000,
+     "us_per_shot": 41.163320922224656
+    },
+    "bw": {
+     "failures": 379,
+     "shots": 180000,
+     "us_per_shot": 192.19931391666657
+    },
+    "bw_named": {
+     "failures": 327,
+     "shots": 180000,
+     "us_per_shot": 117.46170055556225
+    },
+    "bw_eager": {
+     "failures": 269,
+     "shots": 180000,
+     "us_per_shot": 172.19716652777808
+    },
+    "told": {
+     "failures": 257,
+     "shots": 180000,
+     "us_per_shot": 43.57717652222972
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 9,
+   "rounds": 27,
+   "p_depol": 0.02,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 13.5,
+    "p_depol": 0.02
+   },
+   "results": {
+    "matching": {
+     "failures": 4,
+     "shots": 240000,
+     "us_per_shot": 13.905007087510057
+    },
+    "matching_corr": {
+     "failures": 0,
+     "shots": 240000,
+     "us_per_shot": 47.95844865833866
+    },
+    "bw": {
+     "failures": 0,
+     "shots": 240000,
+     "us_per_shot": 297.5168986541651
+    },
+    "bw_named": {
+     "failures": 0,
+     "shots": 240000,
+     "us_per_shot": 140.6637328208376
+    },
+    "bw_eager": {
+     "failures": 0,
+     "shots": 240000,
+     "us_per_shot": 225.36609610832556
+    },
+    "told": {
+     "failures": 0,
+     "shots": 240000,
+     "us_per_shot": 51.98770301250306
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 9,
+   "rounds": 27,
+   "p_depol": 0.05,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 13.5,
+    "p_depol": 0.05
+   },
+   "results": {
+    "matching": {
+     "failures": 15,
+     "shots": 240000,
+     "us_per_shot": 19.394739633336638
+    },
+    "matching_corr": {
+     "failures": 7,
+     "shots": 240000,
+     "us_per_shot": 65.2667891291723
+    },
+    "bw": {
+     "failures": 7,
+     "shots": 240000,
+     "us_per_shot": 680.444162541672
+    },
+    "bw_named": {
+     "failures": 7,
+     "shots": 240000,
+     "us_per_shot": 193.20550554583636
+    },
+    "bw_eager": {
+     "failures": 2,
+     "shots": 240000,
+     "us_per_shot": 360.6031017458349
+    },
+    "told": {
+     "failures": 1,
+     "shots": 240000,
+     "us_per_shot": 71.23882463749472
+    }
+   }
+  },
+  {
+   "code": "surface",
+   "d": 9,
+   "rounds": 27,
+   "p_depol": 0.1,
+   "max_shots": 200000,
+   "slow_shots": 300,
+   "burst": {
+    "length": 2.5455844122715714,
+    "tau": 13.5,
+    "p_depol": 0.1
+   },
+   "results": {
+    "matching": {
+     "failures": 193,
+     "shots": 240000,
+     "us_per_shot": 26.82098301665974
+    },
+    "matching_corr": {
+     "failures": 83,
+     "shots": 240000,
+     "us_per_shot": 88.58710578333178
+    },
+    "bw": {
+     "failures": 40,
+     "shots": 240000,
+     "us_per_shot": 907.4184432749954
+    },
+    "bw_named": {
+     "failures": 32,
+     "shots": 240000,
+     "us_per_shot": 296.4030938083245
+    },
+    "bw_eager": {
+     "failures": 26,
+     "shots": 240000,
+     "us_per_shot": 2557.9737463874912
+    },
+    "told": {
+     "failures": 27,
+     "shots": 240000,
+     "us_per_shot": 107.07325935416065
+    }
+   }
+  }
+ ],
+ "versions": {
+  "breakwater-qec": "0.15.0.dev0",
+  "stim": "1.16.0",
+  "pymatching": "2.4.0",
+  "ldpc": "2.4.1",
+  "tesseract-decoder": "0.1.1.dev20261214041958",
+  "numpy": "2.5.5"
+ },
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "python": "3.13.18",
+ "seconds": 1304
+}

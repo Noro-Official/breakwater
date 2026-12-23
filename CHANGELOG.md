@@ -8,6 +8,14 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- **No settings needed.** `bw.BurstAwareDecoder(circuit)` and `WindowedDecoder(circuit)` search small and large, short
+  and long bursts at once. `decoder="auto"` uses matching where the code allows it, otherwise Tesseract or BP+OSD.
+- `breakwater evaluate circuit.stim` and `bw.evaluate(circuit)`: would burst-aware decoding help this circuit?
+- `bw.sinter_decoders.decoders()` with no arguments works on any task, and from sinter's command line.
+- Circuits and error models can be given as `.stim` and `.dem` paths, or as Deltakit circuits.
+- Short preset names (`"willow"`, `"sycamore"`), `bw.presets()`, `bw.Burst`, readable `repr`s, and errors that say
+  what to do for a missing noise model, a wrong array shape or a misspelt preset.
+- docs/QUICKSTART.md, and a measurement of what false alarms cost (docs/DECODERS.md#false-alarms).
 - `breakwater trial` (`trial.run`): a paired test of burst-aware decoding against PyMatching on recorded shots
   with known logical outcomes. The report holds counts and settings, never raw data. See docs/TRIAL.md.
 - `BurstAwareDecoder` and `burst_decoder`: burst-aware decoding with matching, BP+OSD (`decoder="bposd"`), Tesseract
@@ -21,6 +29,12 @@ All notable changes to Breakwater are recorded here. The format follows
 - docs/DECODERS.md and `benchmarks/baselines/`: comparisons with correlated PyMatching, BP+OSD and Tesseract.
 
 ### Changed
+- **The false-alarm rate is 1 in 10,000 by default, not 1 in 50** (`quiet_switch_rate` in `BurstAwareDecoder`,
+  `BurstAwareMatching`, `WindowedDecoder`, `trial` and the sinter decoder). At 1 in 50, a d = 5 decoder failed 1.5 times
+  as often as PyMatching on burst-free shots (758 against 491 in 4 million), so it paid off only if over about 1.8% of
+  shots held a burst. Pass `quiet_switch_rate=0.02` for the old behaviour. The benchmark decoder `E` is unchanged.
+- Decoders keep reweighted matchers within a memory limit instead of a fixed count of 256.
+- `breakwater trial` searches a range of bursts when none is named; `--fit` fits one, as before.
 - PACER's research modules moved to a separate package, `breakwater-pacer` (`packages/breakwater-pacer`):
   `archive`, `campaigns`, `chain_campaign`, `coupling`, `golden`, `headroom`, `ingest`, `m3_analysis`,
   `m4_analysis`, `model_comparison`, `protocol_analysis`, `protocols`, `regenerate`, `report`, `rerun` and

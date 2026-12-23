@@ -21,7 +21,8 @@ markdown_extensions:
   - pymdownx.superfences
 nav:
   - Home: index.md
-  - Getting started: GETTING_STARTED.md
+  - Quickstart: QUICKSTART.md
+  - "Analysis tasks (layouts, reliability, planning)": GETTING_STARTED.md
   - API reference: API.md
   - API stability: API_STABILITY.md
   - Guides:

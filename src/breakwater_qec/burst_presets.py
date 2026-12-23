@@ -210,6 +210,38 @@ def phase_z_first_order(freq_shift_hz: float, idle_time_s: float, suppression: f
     return min(0.5, suppression * math.sin(math.pi * freq_shift_hz * idle_time_s) ** 2)
 
 
+ALIASES = {
+    "willow": "willow_repetition_2024_fit",
+    "sycamore": "sycamore_2022",
+    "gap_engineered": "gap_engineered_phase_2025",
+    "baqis": "baqis_tantalum_2025",
+    "tantalum": "baqis_tantalum_2025",
+}
+
+
+def resolve(preset: str | PhysicalBurst) -> PhysicalBurst:
+    """A preset by name or short name ("willow", "sycamore", ...), with a suggestion for a misspelt one."""
+    if isinstance(preset, PhysicalBurst):
+        return preset
+    from difflib import get_close_matches
+
+    key = str(preset).strip().lower().replace("-", "_").replace(" ", "_")
+    name = ALIASES.get(key, key)
+    if name in PRESETS:
+        return PRESETS[name]
+    near = get_close_matches(key, [*ALIASES, *PRESETS], 1, 0.6)
+    raise KeyError(
+        f"unknown preset {preset!r}."
+        + (f" Did you mean {near[0]!r}?" if near else "")
+        + f" Short names: {', '.join(ALIASES)}. All: {', '.join(sorted(PRESETS))}"
+    )
+
+
+def has_strength(p: PhysicalBurst) -> bool:
+    """Whether a preset says how strong its burst is, not only how long and how wide."""
+    return bool((p.t1_base_s and p.t1_burst_s) or p.freq_shift_hz)
+
+
 def to_burst(
     preset: PhysicalBurst | str,
     *,

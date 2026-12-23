@@ -1,8 +1,21 @@
 """Breakwater's burst-aware decoder as a sinter decoder.
 
+The short way, in Python or from sinter's command line:
+
+    sinter.collect(tasks=tasks, decoders=["breakwater-burst-aware"], num_workers=4, max_shots=10_000,
+                   custom_decoders=sinter_decoders.decoders())
+
+    sinter collect --custom_decoders_module_function "breakwater_qec.sinter_decoders:decoders" \\
+        --decoders breakwater-burst-aware ...
+
+A task's error model should be the burst-free one: `sinter.Task(circuit=noisy, detector_error_model=quiet)`.
+Left out, sinter passes the noisy circuit's own model, which tells every decoder about the burst.
+
 sinter runs a decoder by name over many tasks and worker processes. This module wraps
 `burst_decode.BurstAwareDecoder` (decoder E: it estimates the burst from each shot's syndrome, then matches
-with it) as a `sinter.Decoder`, so it can sit next to "pymatching" in `sinter.collect`:
+with it) as a `sinter.Decoder`, so it can sit next to "pymatching" in `sinter.collect`.
+
+The accurate way, given the circuits and the kind of burst:
 
     import sinter
     from breakwater_qec import sinter_decoders
@@ -75,21 +88,21 @@ class BurstAwareSinterDecoder:
     processes.
     """
 
-    def __init__(self, template: Burst, circuits: list, **options: Any):
-        if not circuits:
-            raise ValueError("give the burst-free circuit (or circuits) the decoder will see")
+    def __init__(self, template: Burst | None = None, circuits: list | None = None, **options: Any):
+        circuits = circuits or []
         self.template = template
         self.options = options
         self._texts = [str(c) for c in circuits]
         self._keys: dict[str, int] | None = None
         self._built: dict[int, Any] = {}
+        self._from_dem: dict[str, Any] = {}
 
     def __getstate__(self):
         return {"template": self.template, "options": self.options, "_texts": self._texts}
 
     def __setstate__(self, state):
         self.__dict__.update(state)
-        self._keys, self._built = None, {}
+        self._keys, self._built, self._from_dem = None, {}, {}
 
     def _circuit(self, i: int):
         import stim
@@ -113,14 +126,19 @@ class BurstAwareSinterDecoder:
     def build(self, i: int):
         """The BurstAwareDecoder for circuit i (built once per process)."""
         if i not in self._built:
-            from .burst_decode import BurstAwareDecoder
+            from .drop_in import BurstAwareDecoder as Easy
 
-            options = dict(self.options)
-            options.setdefault("correlated", options.get("decoder", "matching") == "matching")
-            self._built[i] = BurstAwareDecoder(self._circuit(i), self.template, **options)
+            self._built[i] = Easy(self._circuit(i), burst=self.template, **self.options)
         return self._built[i]
 
     def compile_decoder_for_dem(self, *, dem) -> CompiledBurstAware:
+        if not self._texts:  # no circuits given: work from the task's error model
+            key = _key(dem)
+            if key not in self._from_dem:
+                from .drop_in import BurstAwareDecoder
+
+                self._from_dem[key] = BurstAwareDecoder(dem, burst=self.template, **self.options)
+            return CompiledBurstAware(self._from_dem[key], dem.num_detectors, dem.num_observables)
         i = self._index(dem)
         return CompiledBurstAware(self.build(i), dem.num_detectors, dem.num_observables)
 
@@ -128,6 +146,11 @@ class BurstAwareSinterDecoder:
         raise NotImplementedError(f"{NAME} is used through compile_decoder_for_dem")
 
 
-def decoders(template: Burst, circuits: list, name: str = NAME, **options: Any) -> dict:
-    """`custom_decoders` for sinter.collect: {name: decoder E for these burst-free circuits}."""
+def decoders(
+    template: Burst | None = None, circuits: list | None = None, name: str = NAME, **options: Any
+) -> dict:
+    """`custom_decoders` for sinter.collect, under the name "breakwater-burst-aware".
+
+    With no arguments it needs no setup: it searches a range of bursts and works from each task's error
+    model. Giving the kind of burst (`template`) and the burst-free `circuits` is more accurate."""
     return {name: BurstAwareSinterDecoder(template, circuits, **options)}

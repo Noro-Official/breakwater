@@ -13,14 +13,14 @@ removal:
   `template`;
 - the Stim and PyMatching drop-ins (from 0.13): `add_bursts`, `burst_matching`, `BurstAwareMatching`,
   `preset_burst` and `with_line_coords`, and from 0.14 `UnmatchableModelError`, exported by `breakwater_qec` from `breakwater_qec.drop_in`;
-- `burst_decoder` and `BurstAwareDecoder` (from 0.15), and `breakwater_qec.engines`: the `decoder=` names,
+- `burst_decoder`, `BurstAwareDecoder`, `evaluate`, `Burst`, `presets` and `sinter_decoders.decoders` (from 0.15), and `breakwater_qec.engines`: the `decoder=` names,
   `build` and `configured`;
 - `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
   `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;
 - each task function's keyword options and the meaning of the columns in its `rows` and `summary`;
 - the experiment file format `breakwater.experiment/1` and the result bundle layout
   (docs/GETTING_STARTED.md);
-- the CLI commands `run`, `new`, `check`, `reliability`, `power`, `presets`, `fit-bursts` and `hold`
+- the CLI commands `evaluate`, `trial`, `run`, `new`, `check`, `reliability`, `power`, `presets`, `fit-bursts` and `hold`
   (`plan`, `reproduce`, `rerun`, `assess`, `decoders`, `confirm`), and their options.
 
 Everything else is internal: the modules under `breakwater_qec` (`burst_fit`, `stim_burst`, `hal_rise`,

@@ -92,7 +92,8 @@ def test_bad_input_is_explained(data):
         trial.run(c, det[:150], obs[:150], burst=TEMPLATE)
     q, qo = c.compile_detector_sampler(seed=1).sample(2000, separate_observables=True)
     with pytest.raises(ValueError, match="no bursts were found"):
-        trial.run(c, q, qo)
+        trial.run(c, q, qo, fit=True)
+    assert trial.run(c, q, qo).verdict == "No resolved difference."  # nothing named: search a range
 
 
 def test_command_line_reads_stim_files(data, tmp_path, capsys):
