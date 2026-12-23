@@ -25,6 +25,7 @@ from dataclasses import asdict, replace
 import numpy as np
 
 from .. import operations as ops
+from ..matchability import matcher_for
 from .compile import compile_operation
 from .noise import Burst, add_noise
 
@@ -90,13 +91,10 @@ class Experiment:
         self._d0: dict = {}
 
     def d0(self, basis: str):
-        import pymatching  # noqa: PLC0415
 
         if basis not in self._d0:
             c = add_noise(self.compiled[basis], self.p)
-            self._d0[basis] = pymatching.Matching.from_detector_error_model(
-                c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-            )
+            self._d0[basis] = matcher_for(c)
         return self._d0[basis]
 
     def estimator(self, arm: str, basis: str):
@@ -108,7 +106,6 @@ class Experiment:
         return self._est[(arm, basis)]
 
     def task(self, e: int, xy, onset: int, arm: str, basis: str) -> dict:
-        import pymatching  # noqa: PLC0415
 
         t0 = time.perf_counter()
         co = self.compiled[basis]
@@ -124,9 +121,7 @@ class Experiment:
         det, obs = c.compile_detector_sampler(seed=_seed(self.seed, e, basis)).sample(
             self.shots, separate_observables=True
         )
-        f_match = pymatching.Matching.from_detector_error_model(
-            c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-        )
+        f_match = matcher_for(c)
         hist, wrong = {}, {}
         decs = [("D0", self.d0(basis)), ("F", f_match)]
         if "E" in self.decoders:

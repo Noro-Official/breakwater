@@ -64,6 +64,7 @@ from breakwater_qec.estimands import (
 from breakwater_qec.events import EventBank
 from breakwater_qec.information import PACER_DECODERS, DecoderSpec, InformationSet, decoder
 from breakwater_qec.joint import optimize_joint
+from breakwater_qec.matchability import UnmatchableModelError
 from breakwater_qec.records import IntegrityError, TaskTable
 
 __version__ = "0.13.0"
@@ -73,6 +74,7 @@ __all__ = [
     "add_bursts",
     "burst_matching",
     "BurstAwareMatching",
+    "UnmatchableModelError",
     "preset_burst",
     "with_line_coords",
     "Device",

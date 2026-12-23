@@ -37,6 +37,8 @@ from breakwater_qec.hold.schedule import (
     regime,
 )
 
+from ..matchability import matcher_for
+
 # ---------------------------------------------------------------------------------------- loading
 
 
@@ -268,15 +270,12 @@ class _Replay:
         self.data_sites = frozenset(q for q in op.sites if op.role[q] == "data")
 
     def decoder(self, arm: str, basis: str):
-        import pymatching  # noqa: PLC0415
 
         from breakwater_qec.open_model.noise import add_noise  # noqa: PLC0415
 
         if (arm, basis) not in self._dec:
             c = add_noise(self.compiled[(arm, basis)], self.cfg.p)
-            self._dec[(arm, basis)] = pymatching.Matching.from_detector_error_model(
-                c.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-            )
+            self._dec[(arm, basis)] = matcher_for(c)
         return self._dec[(arm, basis)]
 
     def burst(self, tau: float, scale: float):

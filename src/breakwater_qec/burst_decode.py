@@ -35,6 +35,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from .matchability import matcher_for
 from .open_model.decoders import firing_probabilities
 from .stim_burst import Burst, add_burst
 
@@ -87,7 +88,6 @@ class BurstAwareDecoder:
         correlated: bool = False,
         **grid_kw,
     ):
-        import pymatching
 
         self.circuit, self.template, self.method = circuit, template, method
         self.correlated = correlated
@@ -119,14 +119,14 @@ class BurstAwareDecoder:
             quiet = circuit.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
             n = quiet.num_detectors
             q0 = firing_probabilities(quiet, n)
-            self.quiet = pymatching.Matching.from_detector_error_model(quiet)
+            self.quiet = matcher_for(quiet)
             for i, c in enumerate(self.candidates):
                 noisy = add_burst(circuit, self._burst(c))
                 dem = noisy.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
                 q = firing_probabilities(dem, n)
                 W.append(np.log(q / q0) - np.log((1 - q) / (1 - q0)))
                 c0.append(float(np.log((1 - q) / (1 - q0)).sum()))
-                self._matchers[i] = pymatching.Matching.from_detector_error_model(dem)
+                self._matchers[i] = matcher_for(dem)
         else:
             raise ValueError(f"unknown method {method!r}")
         self.W = np.array(W).T
@@ -186,16 +186,13 @@ def compare(
 ) -> dict:
     """Logical failures under quiet decoding (D0), burst-aware decoding (E) and the realised burst (F) for
     each burst, plus E's failures on burst-free shots; and E's share of the D0-to-F gap."""
-    import pymatching
 
     dec = decoder or BurstAwareDecoder(circuit, template)
     rows = []
     for i, b in enumerate(bursts):
         noisy = add_burst(circuit, b)
         det, obs = noisy.compile_detector_sampler(seed=seed + i).sample(shots, separate_observables=True)
-        f = pymatching.Matching.from_detector_error_model(
-            noisy.detector_error_model(decompose_errors=True, ignore_decomposition_failures=True)
-        )
+        f = matcher_for(noisy)
         rows.append(
             {
                 k: float((np.asarray(m.decode_batch(det)) != obs).any(1).mean())
