@@ -87,7 +87,7 @@ def test_color_code_bursts_decode_better_when_known(name, shots):
 def test_burst_aware_bposd_on_a_color_code_without_a_trigger():
     pytest.importorskip("ldpc")
     c, b = color(), Burst(x=3, y=2, onset=1, length=2, tau=6, p_depol=0.05)
-    dec = bw.BurstAwareDecoder(c, decoder="bposd", burst=b, calibration_shots=4000)
+    dec = bw.BurstAwareDecoder(c, decoder="bposd", burst=b, calibration_shots=4000, quiet_switch_rate=0.02)
     det, obs = sample(bw.add_bursts(c, burst=b), 3000)
     assert rate(dec, det, obs) < 0.8 * rate(dec.quiet, det, obs)
     switched = np.mean([x is not None for x in dec.locate(det)])
@@ -143,7 +143,7 @@ def test_correlated_matching_is_the_default_and_beats_plain_under_a_burst():
     m = bw.burst_matching(c, burst=b)
     assert isinstance(m, pymatching.Matching)
     corr, plain = rate(m, det, obs), rate(bw.burst_matching(c, burst=b, correlated=False), det, obs)
-    aware = rate(bw.BurstAwareMatching(c, burst=b), det, obs)
+    aware = rate(bw.BurstAwareMatching(c, burst=b, quiet_switch_rate=0.02), det, obs)
     blind = rate(bw.burst_matching(c), det, obs)
     assert corr < 0.85 * plain
     assert aware < 0.85 * blind  # the burst-blind baseline is correlated too
@@ -166,7 +166,7 @@ def test_error_model_input_is_close_to_the_circuit():
     det, obs = sample(bw.add_bursts(c, burst=b), 10_000)
     blind = rate(bw.burst_matching(dem), det, obs)
     assert rate(bw.burst_matching(dem, burst=b), det, obs) < 0.9 * blind
-    assert rate(bw.BurstAwareMatching(dem, burst=b), det, obs) < 0.95 * blind
+    assert rate(bw.BurstAwareMatching(dem, burst=b, quiet_switch_rate=0.02), det, obs) < 0.95 * blind
 
 
 def test_add_bursts_to_an_error_model():

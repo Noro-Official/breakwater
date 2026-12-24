@@ -41,7 +41,7 @@ def _sinter_collect_works() -> bool:
 
 def test_compiled_matches_burst_aware_decoder():
     c = _circuit()
-    dec = sd.BurstAwareSinterDecoder(TEMPLATE, [c], seed=1)
+    dec = sd.BurstAwareSinterDecoder(TEMPLATE, [c], seed=1, quiet_switch_rate=0.02)
     comp = dec.compile_decoder_for_dem(dem=sd.quiet_dem(c))
     det, _ = add_burst(c, BURST).compile_detector_sampler(seed=5).sample(500, separate_observables=True)
     packed = np.packbits(det, axis=1, bitorder="little")
@@ -66,8 +66,6 @@ def test_picks_circuit_by_quiet_model():
     assert dec._index(sd.quiet_dem(a)) == 0
     with pytest.raises(ValueError, match="burst-free model"):
         dec._index(add_burst(a, BURST).detector_error_model(decompose_errors=True))
-    with pytest.raises(ValueError):
-        sd.BurstAwareSinterDecoder(TEMPLATE, [])
 
 
 def test_sinter_collect_end_to_end():

@@ -22,12 +22,14 @@ installs and works, and this module raises an ImportError that says what is miss
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import NamedTuple
 
 import numpy as np
 
-from .burst_decode import Candidate, candidate_grid
-from .drop_in import _as_bursts, burst_model
+from .burst_decode import Candidate, alarm_threshold, candidate_grid, default_templates
+from .burst_presets import has_strength, resolve
+from .drop_in import DEFAULT_DECODER_STRENGTH, DEFAULT_SWITCH_RATE, _as_bursts, burst_model, load
 from .matchability import report
 
 SCALE = 100  # integer weight units per nat; growth from both ends needs even steps, so weights are doubled
@@ -65,7 +67,9 @@ class WindowedDecoder:
         The burst-free circuit (or model). Detectors need a time coordinate, and there can be at most 64
         logical observables.
     preset, burst
-        The kind of burst to expect, as for `BurstAwareDecoder`. With neither, a plain windowed decoder.
+        The kind of burst to expect, as for `BurstAwareDecoder`. With neither, it searches a range of bursts.
+    aware : bool
+        False gives a plain windowed decoder that knows nothing about bursts.
     window, commit : int, optional
         Rounds decoded together, and rounds committed each time. By default about 2 d rounds for a
         distance-d surface code (estimated from the number of detectors per round), and half of that.
@@ -81,10 +85,11 @@ class WindowedDecoder:
         preset=None,
         *,
         burst=None,
+        aware: bool = True,
         window: int | None = None,
         commit: int | None = None,
         correlated: bool = True,
-        quiet_switch_rate: float = 0.02,
+        quiet_switch_rate: float = DEFAULT_SWITCH_RATE,
         calibration_shots: int = 20_000,
         threshold: float | None = None,
         seed: int = 1,
@@ -95,6 +100,7 @@ class WindowedDecoder:
         **preset_options,
     ):
         core = _core()
+        source = load(source)
         model = burst_model(source, ticks_per_round, on_unmatchable)
         self.num_detectors, self.num_observables = model.num_detectors, model.num_observables
         if self.num_observables > 64:
@@ -103,13 +109,21 @@ class WindowedDecoder:
         bursts: list = [None]
         self.candidates: list[Candidate] = []
         if preset is not None or burst is not None:
+            if preset is not None and not {"p_depol", "p_phase", "p_meas"} & set(preset_options):
+                if not has_strength(resolve(preset)):
+                    preset_options["p_depol"] = DEFAULT_DECODER_STRENGTH
             (template,) = _as_bursts(source, preset, burst, None, None, preset_options)
-            from dataclasses import replace
-
-            self.candidates = candidates or candidate_grid(model, template, **(grid or {}))
-            bursts += [replace(template, x=c.x, y=c.y, onset=c.onset) for c in self.candidates]
-        elif preset_options:
-            raise TypeError(f"options {sorted(preset_options)} need preset= or burst=")
+            templates = [template]
+        else:
+            if preset_options:
+                raise TypeError(f"options {sorted(preset_options)} need preset= or burst=")
+            templates = default_templates(model) if aware else []
+        self.candidates = candidates or [
+            replace(c, kind=i)
+            for i, t in enumerate(templates)
+            for c in candidate_grid(model, t, **(grid or {}))
+        ]
+        bursts += [replace(templates[c.kind], x=c.x, y=c.y, onset=c.onset) for c in self.candidates]
         # every candidate: one that lies outside the shot raises no errors and would hide the others'
         dropped, total = max(model.unmatchable_probability(b) for b in bursts)
         report(dropped, total, on_unmatchable)
@@ -125,7 +139,7 @@ class WindowedDecoder:
         if not quiet_only and threshold is None:
             det = model.sample_quiet(calibration_shots, seed)
             best = self._decode(det)[2]
-            self.threshold = float(np.quantile(best, 1.0 - quiet_switch_rate))
+            self.threshold = alarm_threshold(best, quiet_switch_rate)
             self._graph = self._make(core)
         self.last_choice: np.ndarray | None = None
         self.reset()

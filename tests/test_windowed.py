@@ -49,7 +49,7 @@ def test_every_syndrome_of_a_line_is_decoded_optimally():
     for _ in range(20):
         n = 6
         p = rng.uniform(0.01, 0.3, n + 1)
-        dec = WindowedDecoder(line(n, p), correlated=False)
+        dec = WindowedDecoder(line(n, p), correlated=False, aware=False)
         best: dict[tuple, tuple] = {}
         for err in itertools.product((0, 1), repeat=n + 1):
             syn = tuple(err[i] ^ err[i + 1] for i in range(n))
@@ -71,7 +71,7 @@ def test_corrections_always_explain_the_syndrome():
     # A single error is always decoded to an equivalent one.
     c = memory(5, 7)
     dem = c.detector_error_model(decompose_errors=True)
-    dec = WindowedDecoder(c)
+    dec = WindowedDecoder(c, aware=False)
     det, obs = [], []
     for inst in dem.flattened():
         if inst.type == "error":
@@ -92,16 +92,16 @@ def test_accuracy_is_close_to_matching(task):
     det, obs = sample(c, 20_000)
     pm = rate(bw.burst_matching(c), det, obs)
     pm_plain = rate(bw.burst_matching(c, correlated=False), det, obs)
-    assert rate(WindowedDecoder(c), det, obs) < 1.4 * pm
-    assert rate(WindowedDecoder(c), det, obs) < pm_plain
+    assert rate(WindowedDecoder(c, aware=False), det, obs) < 1.4 * pm
+    assert rate(WindowedDecoder(c, aware=False), det, obs) < pm_plain
     assert rate(WindowedDecoder(c, correlated=False), det, obs) < 1.4 * pm_plain
 
 
 def test_a_burst_is_found_without_a_trigger_and_quiet_shots_keep_quiet_weights():
     c = memory(5, 15)
-    dec = WindowedDecoder(c, burst=BURST)
+    dec = WindowedDecoder(c, burst=BURST, quiet_switch_rate=0.02)
     det, obs = sample(bw.add_bursts(c, burst=BURST), 20_000)
-    assert rate(dec, det, obs) < 0.85 * rate(WindowedDecoder(c), det, obs)
+    assert rate(dec, det, obs) < 0.85 * rate(WindowedDecoder(c, aware=False), det, obs)
     qdet, _ = sample(c, 20_000, seed=9)
     dec.decode_batch(qdet)
     assert (dec.last_choice >= 0).mean() < 0.03
@@ -151,16 +151,18 @@ def test_error_model_input_and_refusals():
     c = memory(3, 8)
     det, obs = sample(bw.add_bursts(c, burst=BURST), 5000)
     dem = c.detector_error_model(decompose_errors=True)
-    assert rate(WindowedDecoder(dem, burst=BURST), det, obs) < 1.3 * rate(WindowedDecoder(c), det, obs)
+    assert rate(WindowedDecoder(dem, burst=BURST), det, obs) < 1.3 * rate(
+        WindowedDecoder(c, aware=False), det, obs
+    )
     with pytest.raises(bw.UnmatchableModelError):
         WindowedDecoder(memory(3, 6, task="color_code:memory_xyz"))
     with pytest.raises(ValueError, match="detection events"):
-        WindowedDecoder(c).decode_batch(det[:, 1:])
+        WindowedDecoder(c, aware=False).decode_batch(det[:, 1:])
     with pytest.raises(ValueError, match="commit"):
         WindowedDecoder(c, window=3, commit=4)
     with pytest.raises(TypeError, match="p_depol"):
         WindowedDecoder(c, p_depol=0.1)
-    dec = WindowedDecoder(c)
+    dec = WindowedDecoder(c, aware=False)
     with pytest.raises(ValueError, match="number of detectors"):
         dec.push(np.zeros(99, bool))
     for ids in dec.round_detectors:
@@ -185,3 +187,13 @@ def test_unmatchable_errors_that_only_later_candidates_raise_are_refused():
     brief = Burst(x=2, y=2, length=2, tau=4, p_depol=0.05, duration=3)
     with pytest.raises(bw.UnmatchableModelError):
         WindowedDecoder(c, burst=brief, threshold=0.0)
+
+
+def test_no_settings_searches_a_range_of_bursts():
+    c = memory(5, 15)
+    dec = WindowedDecoder(c)
+    det, obs = sample(bw.add_bursts(c, burst=Burst(x=5, y=5, length=4, tau=6, p_depol=0.12)), 20_000)
+    assert rate(dec, det, obs) < 0.9 * rate(WindowedDecoder(c, aware=False), det, obs)
+    qdet, _ = sample(c, 50_000, seed=9)
+    dec.decode_batch(qdet)
+    assert (dec.last_choice >= 0).mean() < 1e-3

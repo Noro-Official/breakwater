@@ -32,11 +32,11 @@ def measure(d: int, p_depol: float, shots: int, live_shots: int = 300) -> dict:
         bw.add_bursts(c, burst=b).compile_detector_sampler(seed=7).sample(shots, separate_observables=True)
     )
     quiet, _ = c.compile_detector_sampler(seed=8).sample(shots, separate_observables=True)
-    win = WindowedDecoder(c, burst=b)
+    win = WindowedDecoder(c)
     decoders = {
         "PyMatching, correlated": bw.burst_matching(c),
-        "BurstAwareMatching": bw.BurstAwareMatching(c, burst=b),
-        "WindowedDecoder, no burst model": WindowedDecoder(c),
+        "BurstAwareMatching": bw.BurstAwareMatching(c),
+        "WindowedDecoder, no burst model": WindowedDecoder(c, aware=False),
         "WindowedDecoder": win,
     }
     out = {}

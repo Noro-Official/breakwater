@@ -1,8 +1,8 @@
 """Does burst-aware decoding help on recorded data? One paired test, with a report that is safe to share.
 
 Give it the circuit you ran, the detection events you recorded, and the logical flips that actually happened.
-The first part of the shots (in time order) sets everything that needs setting: the kind of burst, if you do
-not name one, and the evidence threshold. The rest is scored once, by three decoders on the same shots:
+The first part of the shots (in time order) sets the evidence threshold, and the kind of burst if you ask for it
+to be fitted. The rest is scored once, by three decoders on the same shots:
 
 * PyMatching;
 * PyMatching with correlations, the baseline to beat, because it knows nothing about bursts;
@@ -69,7 +69,8 @@ class Trial:
             f"- Breakwater used a burst model on {s['shots']:,} scored shots ({100 * s['shots'] / n:.2g}%), where "
             f"correlated PyMatching failed {s['baseline_failures']} times and Breakwater "
             f"{s['breakwater_failures']}. On all other shots the two are the same decoder.",
-            f"- Burst model: {d['template_source']}: {_burst_line(d['template'])}.",
+            f"- Burst model: {d['template_source']}"
+            + (f": {_burst_line(d['template'])}." if d["template"] else "."),
             f"- The recorded background noise is {d['noise_factor']:.2f} times the model's (1 is a perfect match).",
             f"- Settings were fixed on the first {d['shots']['calibration']:,} shots and not on the scored ones.",
             f"- Circuit: {d['circuit']['detectors']} detectors, {d['circuit']['rounds']} rounds, "
@@ -121,7 +122,8 @@ def run(
     burst=None,
     error_model=None,
     calibration_fraction: float = 0.5,
-    quiet_switch_rate: float = 0.02,
+    fit: bool = False,
+    quiet_switch_rate: float | None = None,
     seed: int = 1,
     synthetic: bool = False,
     **preset_options,
@@ -136,20 +138,23 @@ def run(
         Recorded detection events (shots x detectors) and actual logical flips (shots x observables), in the
         order they were taken.
     preset, burst, **preset_options
-        The kind of burst to expect, as for `BurstAwareMatching`. With neither, it is fitted to the
-        calibration shots, which needs bursts strong enough to find there.
+        The kind of burst to expect, as for `BurstAwareMatching`. With neither, a range of bursts is
+        searched for at once.
+    fit : bool
+        Fit the burst to the calibration shots instead, which needs bursts strong enough to find there.
     error_model : stim.DetectorErrorModel, optional
         Your own calibrated error model with detector coordinates, used by every decoder in place of the
         circuit's noise.
     calibration_fraction : float
         Share of the shots, taken first, that sets the burst model and threshold. They are never scored.
     quiet_switch_rate : float
-        Target share of burst-free shots that may use a burst model.
+        Target share of burst-free shots that may use a burst model (default 1 in 10,000).
     """
     from importlib.metadata import version
 
-    from .drop_in import BurstAwareMatching, _as_bursts, burst_matching
+    from .drop_in import DEFAULT_SWITCH_RATE, BurstAwareMatching, _as_bursts, burst_matching, load
 
+    circuit = load(circuit)
     det = np.asarray(events, bool)
     obs = np.asarray(observables, bool)
     if obs.ndim == 1:
@@ -164,10 +169,16 @@ def run(
     if min(cut, len(det) - cut) < 100:
         raise ValueError("too few shots: at least 100 are needed on each side of the split")
 
+    if quiet_switch_rate is None:
+        quiet_switch_rate = DEFAULT_SWITCH_RATE
     if preset is None and burst is None:
         if preset_options:
             raise TypeError(f"options {sorted(preset_options)} need preset=")
-        burst, source = _fit(circuit, det[:cut]), "fitted to the calibration shots"
+        source = "none named, so a range of bursts was searched"
+        if fit:
+            burst, source = _fit(circuit, det[:cut]), "fitted to the calibration shots"
+    elif fit:
+        raise TypeError("fit=True finds the burst itself: leave out preset= and burst=")
     else:
         source = "named by the user" if preset is None else f"preset {preset}"
         # A preset is converted with the circuit's qubit spacing, which an error model does not carry.
@@ -214,7 +225,7 @@ def run(
                     "breakwater_failures": int((bw & switched).sum()),
                 },
             },
-            "template": _template(aware.template),
+            "template": None if burst is None else _template(aware.template),
             "template_source": source,
             "quiet_switch_rate": quiet_switch_rate,
             "noise_factor": round(factor, 3),
@@ -242,6 +253,8 @@ def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tup
     the 80% of shots with the fewest events, which keeps occasional bursts from inflating the factor."""
     import stim
 
+    from .burst_decode import alarm_threshold
+
     H = decoder.model.hyperedge_model(None).flattened()
 
     def sample(g: float, shots: int):
@@ -263,8 +276,8 @@ def _threshold(decoder, calibration, quiet_switch_rate: float, seed: int) -> tup
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if typical(sample(2**mid, 5000)) < target else (lo, mid)
     factor = 2 ** ((lo + hi) / 2)
-    best = decoder.scores(sample(factor, 20_000).astype(np.uint8)).max(1)
-    return float(np.quantile(best, 1 - quiet_switch_rate)), factor
+    best = decoder.best(sample(factor, 20_000).astype(np.uint8))[1]
+    return alarm_threshold(best, quiet_switch_rate), factor
 
 
 def _wrong(decoder, det, obs) -> np.ndarray:

@@ -1,4 +1,7 @@
-# Getting started
+# Analysis tasks
+
+New here, or only want to decode? Start with the [quickstart](QUICKSTART.md). This page covers the wider toolbox:
+layouts, reliability, planning and recorded data.
 
     pip install breakwater-qec            # exposure, reliability, plan
     pip install "breakwater-qec[open]"    # adds Stim and PyMatching for burst_failure and diagnose

@@ -1,0 +1,125 @@
+{
+ "cases": [
+  {
+   "code": "color",
+   "d": 5,
+   "rounds": 10,
+   "p_depol": 0.02,
+   "max_shots": 6000,
+   "slow_shots": 200,
+   "burst": {
+    "length": 1.8,
+    "tau": 5.0,
+    "p_depol": 0.02
+   },
+   "results": {
+    "bposd": {
+     "failures": 145,
+     "shots": 6000,
+     "us_per_shot": 750.0339201666673
+    },
+    "bw_bposd": {
+     "failures": 129,
+     "shots": 6000,
+     "us_per_shot": 989.4701423334028
+    },
+    "told_bposd": {
+     "failures": 111,
+     "shots": 6000,
+     "us_per_shot": 721.5417716666554
+    },
+    "tesseract": {
+     "failures": 1,
+     "shots": 600,
+     "us_per_shot": 10591.381653333277
+    },
+    "told_tesseract": {
+     "failures": 1,
+     "shots": 600,
+     "us_per_shot": 9225.048370000573
+    }
+   }
+  },
+  {
+   "code": "color",
+   "d": 5,
+   "rounds": 10,
+   "p_depol": 0.05,
+   "max_shots": 6000,
+   "slow_shots": 200,
+   "burst": {
+    "length": 1.8,
+    "tau": 5.0,
+    "p_depol": 0.05
+   },
+   "results": {
+    "bposd": {
+     "failures": 375,
+     "shots": 6000,
+     "us_per_shot": 1512.7418313332632
+    },
+    "bw_bposd": {
+     "failures": 262,
+     "shots": 6000,
+     "us_per_shot": 2702.210222333406
+    },
+    "told_bposd": {
+     "failures": 228,
+     "shots": 6000,
+     "us_per_shot": 1750.585780500008
+    },
+    "tesseract": {
+     "failures": 4,
+     "shots": 600,
+     "us_per_shot": 46037.62393333379
+    },
+    "told_tesseract": {
+     "failures": 1,
+     "shots": 600,
+     "us_per_shot": 36839.4866850008
+    }
+   }
+  },
+  {
+   "code": "bb72",
+   "d": 6,
+   "rounds": 6,
+   "p_depol": 0.1,
+   "max_shots": 6000,
+   "slow_shots": 0,
+   "burst": {
+    "length": 0.9,
+    "tau": 3.0,
+    "p_depol": 0.1
+   },
+   "results": {
+    "bposd": {
+     "failures": 30,
+     "shots": 6000,
+     "us_per_shot": 39570.089865166665
+    },
+    "bw_bposd": {
+     "failures": 26,
+     "shots": 6000,
+     "us_per_shot": 48320.903249499985
+    },
+    "told_bposd": {
+     "failures": 27,
+     "shots": 6000,
+     "us_per_shot": 31530.82683550004
+    }
+   }
+  }
+ ],
+ "versions": {
+  "breakwater-qec": "0.15.0.dev0",
+  "stim": "1.16.0",
+  "pymatching": "2.4.0",
+  "ldpc": "2.4.1",
+  "tesseract-decoder": "0.1.1.dev20261214041958",
+  "numpy": "2.5.5"
+ },
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "python": "3.13.18",
+ "seconds": 1306
+}

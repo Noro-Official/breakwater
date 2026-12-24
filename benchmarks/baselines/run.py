@@ -23,7 +23,8 @@ from pathlib import Path
 import numpy as np
 
 NOISE = dict(after_clifford_depolarization=1e-3, before_measure_flip_probability=1e-3)
-SURFACE = ["matching", "matching_corr", "bw_plain", "bw", "told", "tesseract"]
+SURFACE = ["matching", "matching_corr", "bw", "bw_named", "bw_eager", "told"]
+EAGER = 0.02  # the false-alarm rate before 0.15
 HYPER = ["bposd", "bw_bposd", "told_bposd"]
 
 
@@ -76,19 +77,22 @@ def run_case(case: dict) -> dict:
     build = {
         "matching": lambda: model.matching(None),
         "matching_corr": lambda: model.matching(None, correlated=True),
-        "bw_plain": lambda: bw.BurstAwareMatching(c, burst=template, correlated=False),
-        "bw": lambda: bw.BurstAwareMatching(c, burst=template),
+        "bw": lambda: bw.BurstAwareMatching(c),
+        "bw_named": lambda: bw.BurstAwareMatching(c, burst=template),
+        "bw_eager": lambda: bw.BurstAwareMatching(c, burst=template, quiet_switch_rate=EAGER),
         "tesseract": lambda: model.decoder(None, "tesseract"),
         "bposd": lambda: model.decoder(None, "bposd"),
-        "bw_bposd": lambda: bw.BurstAwareDecoder(c, decoder="bposd", burst=template),
-        "bw_tesseract": lambda: bw.BurstAwareDecoder(c, decoder="tesseract", burst=template),
+        "bw_bposd": lambda: bw.BurstAwareDecoder(c, decoder="bposd", burst=template, quiet_switch_rate=EAGER),
+        "bw_tesseract": lambda: bw.BurstAwareDecoder(
+            c, decoder="tesseract", burst=template, quiet_switch_rate=EAGER
+        ),
     }
     shared = {k: build[k]() for k in case["decoders"] if k in build}
     fails = {k: 0 for k in case["decoders"]}
     shots = dict(fails)
     secs = {k: 0.0 for k in fails}
     points = [mid, (lo + 3 * mid) / 4, lo]
-    batch = min(case["max_shots"] // 3, 5000)
+    batch = min(case["max_shots"] // 3, 20_000)
     done = 0
     while done < case["max_shots"]:
         for i, pt in enumerate(points):
@@ -136,8 +140,9 @@ def interval(k: int, n: int) -> tuple[float, float]:
 LABELS = {
     "matching": "PyMatching",
     "matching_corr": "PyMatching, correlated",
-    "bw_plain": "Breakwater, plain",
-    "bw": "**Breakwater**",
+    "bw": "**Breakwater, no settings**",
+    "bw_named": "Breakwater, told the kind of burst",
+    "bw_eager": "same, 2% false alarms",
     "told": "told the burst (reference)",
     "tesseract": "Tesseract",
     "bposd": "BP+OSD",
@@ -174,6 +179,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out")
     ap.add_argument("--table")
+    ap.add_argument("--code", help="only surface, color or bb72")
     ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
     if a.table:
@@ -181,7 +187,7 @@ def main():
         return
     t = time.time()
     with ProcessPoolExecutor(a.workers) as ex:
-        rows = list(ex.map(run_case, cases()))
+        rows = list(ex.map(run_case, [c for c in cases() if a.code in (None, c["code"])]))
     pk = ("breakwater-qec", "stim", "pymatching", "ldpc", "tesseract-decoder", "numpy")
     res = {
         "cases": rows,

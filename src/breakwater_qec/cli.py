@@ -140,6 +140,20 @@ def _fit_bursts(args) -> int:
     return 0
 
 
+def _evaluate(args) -> int:
+    from .evaluate import evaluate
+
+    kw = {k: getattr(args, k) for k in ("p_depol", "mm_per_unit") if getattr(args, k) is not None}
+    if args.cycle_time_us:
+        kw["cycle_time_s"] = args.cycle_time_us * 1e-6
+    try:
+        print(evaluate(args.circuit, args.preset, decoder=args.decoder, shots=args.shots, **kw))
+    except (ValueError, TypeError, KeyError, OSError, ImportError) as e:
+        print(f"evaluate: {e.args[0] if e.args else e}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def _trial(args) -> int:
     import numpy as np
     import stim
@@ -164,8 +178,8 @@ def _trial(args) -> int:
                 kw[name] = getattr(args, name)
         if args.cycle_time_us:
             kw["cycle_time_s"] = args.cycle_time_us * 1e-6
-    elif args.synthetic:
-        kw["burst"] = trial.SYNTHETIC_BURST
+    if args.fit:
+        kw["fit"] = True
     if args.error_model:
         kw["error_model"] = stim.DetectorErrorModel.from_file(args.error_model)
     try:
@@ -659,6 +673,15 @@ def _no_pacer(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="breakwater", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
+    ev = sub.add_parser("evaluate", help="would burst-aware decoding help this circuit? (start here)")
+    ev.add_argument("circuit", help="a .stim file")
+    ev.add_argument("--preset", help="simulate this published burst (willow, sycamore, ...)")
+    ev.add_argument("--p-depol", type=float, help="burst strength, for presets that carry none")
+    ev.add_argument("--cycle-time-us", type=float, help="QEC round duration, to convert a preset")
+    ev.add_argument("--mm-per-unit", type=float, help="chip millimetres per coordinate unit")
+    ev.add_argument("--decoder", default="auto", help="auto, matching, tesseract or bposd")
+    ev.add_argument("--shots", type=int, default=20_000, help="shots per row (default 20000)")
+    ev.set_defaults(func=_evaluate)
     research = sub.add_parser(
         "research",
         help="PACER research workflows: archive verification, frozen protocols and the decision report",
@@ -748,7 +771,8 @@ def main(argv: list[str] | None = None) -> int:
     tr.add_argument(
         "--error-model", help="your calibrated detector error model (.dem), used by every decoder"
     )
-    tr.add_argument("--preset", help="kind of burst to expect (breakwater presets); default: fit it")
+    tr.add_argument("--preset", help="kind of burst to expect (breakwater presets); default: search a range")
+    tr.add_argument("--fit", action="store_true", help="fit the burst to the calibration shots")
     tr.add_argument("--p-depol", type=float, help="burst strength, for presets that carry none")
     tr.add_argument("--p-phase", type=float)
     tr.add_argument("--p-meas", type=float)

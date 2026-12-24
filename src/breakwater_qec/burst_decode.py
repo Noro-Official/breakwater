@@ -45,11 +45,48 @@ class Candidate:
     x: float
     y: float
     onset: float
+    kind: int = 0  # which template, when the decoder searches over several
 
 
 def _rounds(circuit) -> int:
     t = [c[-1] for c in circuit.get_detector_coordinates().values() if len(c)]
     return int(max(t) - min(t)) + 1 if t else 1
+
+
+CACHE_MB = 500.0  # memory for reweighted matchers, by default
+
+
+def alarm_threshold(best, rate: float) -> float:
+    """The score that a share `rate` of burst-free shots exceeds, from their best scores.
+
+    Rates too small to read off the sample are extrapolated: the largest 0.5% of scores are fitted with an
+    exponential tail."""
+    best = np.sort(np.asarray(best, float))
+    n = len(best)
+    if not 0 < rate < 1:
+        raise ValueError(f"quiet_switch_rate must be between 0 and 1, got {rate}")
+    if rate * n >= 50 or n < 2000:
+        return float(np.quantile(best, 1.0 - rate))
+    k = max(20, int(0.005 * n))
+    base = best[-k - 1]
+    return float(base + (best[-k:] - base).mean() * math.log(k / n / rate))
+
+
+def default_templates(model) -> list[Burst]:
+    """The bursts searched for when the user names none: small and large, short and long, scaled to the code.
+
+    Sizes are in units of the spacing between neighbouring positions of `model` (a `BurstModel` or
+    `DemBurstModel`), and times in units of the shot's length. docs/QUICKSTART.md has measured results."""
+    from scipy.spatial import cKDTree
+
+    xy = np.unique(model.positions(), axis=0)
+    near = cKDTree(xy).query(xy, k=2)[0][:, 1] if len(xy) > 1 else np.ones(1)
+    unit, rounds = float(np.median(near)), model.rounds()
+    return [
+        Burst(x=0, y=0, length=size * unit, tau=tau, p_depol=0.05, p_phase=0.03, p_meas=0.05)
+        for size in (1.5, 4.0)
+        for tau in (max(2.0, rounds / 4), 3.0 * rounds)
+    ]
 
 
 def candidate_grid(
@@ -79,7 +116,7 @@ class BurstAwareDecoder:
     def __init__(
         self,
         circuit,
-        template: Burst,
+        template: Burst | list[Burst],
         candidates: list[Candidate] | None = None,
         threshold: float | None = None,
         quiet_switch_rate: float = 0.02,
@@ -87,13 +124,14 @@ class BurstAwareDecoder:
         seed: int = 1,
         method: str = "reweight",
         model=None,
-        cache_size: int | None = 256,
+        cache_size: int | str | None = "auto",
         correlated: bool = False,
         decoder="matching",
         **grid_kw,
     ):
 
-        self.circuit, self.template, self.method = circuit, template, method
+        self.templates = [template] if isinstance(template, Burst) else list(template)
+        self.circuit, self.template, self.method = circuit, self.templates[0], method
         self.correlated = correlated
         self.engine = decoder
         if decoder != "matching" and method != "reweight":
@@ -103,14 +141,25 @@ class BurstAwareDecoder:
         self.candidates = (
             candidates
             if candidates is not None
-            else candidate_grid(model if model is not None else circuit, template, **grid_kw)
+            else [
+                replace(c, kind=i)
+                for i, t in enumerate(self.templates)
+                for c in candidate_grid(model if model is not None else circuit, t, **grid_kw)
+            ]
         )
         from collections import OrderedDict
 
         # Reweighted matchers are built lazily and kept in a bounded LRU cache (cache_size=None: unbounded).
         # Rebuilt matchers are all made at construction and never evicted.
         self._matchers: OrderedDict[int, object] = OrderedDict()
-        self.cache_size = cache_size if method == "reweight" else None
+        # "auto" keeps as many as fit in about CACHE_MB: a matcher takes about 1 MB at d = 5 and 12 MB at d = 11.
+        self.cache_size: int | None = None
+        if method == "reweight" and cache_size == "auto":
+            units = (model.n_units if model is not None else 0) or 5000
+            self.cache_size = int(min(1024, max(32, CACHE_MB / (2e-4 * units))))
+        elif method == "reweight":
+            assert cache_size is None or isinstance(cache_size, int)
+            self.cache_size = cache_size
         if self.cache_size is not None and self.cache_size < 1:
             raise ValueError("cache_size must be at least 1, or None")
         W, c0 = [], []
@@ -146,12 +195,12 @@ class BurstAwareDecoder:
                 if method == "reweight"
                 else circuit.compile_detector_sampler(seed=seed).sample(calibration_shots)
             )
-            threshold = float(np.quantile(self.scores(det).max(1), 1.0 - quiet_switch_rate))
+            threshold = alarm_threshold(self.best(det)[1], quiet_switch_rate)
         self.threshold = threshold
         self.last_choice: np.ndarray | None = None
 
     def _burst(self, c: Candidate) -> Burst:
-        return replace(self.template, x=c.x, y=c.y, onset=c.onset)
+        return replace(self.templates[c.kind], x=c.x, y=c.y, onset=c.onset)
 
     def matcher(self, k: int):
         """Candidate k's matcher, built on first use (reweight) or at construction (rebuild)."""
@@ -172,10 +221,18 @@ class BurstAwareDecoder:
     def scores(self, det: np.ndarray) -> np.ndarray:
         return det.astype(np.float64) @ self.W + self.c0
 
+    def best(self, det: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Each shot's best candidate and its score, worked out in blocks to keep memory small."""
+        arg, top = np.zeros(len(det), int), np.zeros(len(det))
+        for i in range(0, len(det), 4096):
+            s = self.scores(det[i : i + 4096])
+            arg[i : i + 4096] = s.argmax(1)
+            top[i : i + 4096] = s.max(1)
+        return arg, top
+
     def decode_batch(self, det: np.ndarray) -> np.ndarray:
-        s = self.scores(det)
-        best = s.argmax(1)
-        use = s[np.arange(len(det)), best] > self.threshold
+        best, top = self.best(det)
+        use = top > self.threshold
         pred = np.array(self.quiet.decode_batch(det))
         for k in np.unique(best[use]):
             rows = np.nonzero(use & (best == k))[0]
@@ -184,9 +241,8 @@ class BurstAwareDecoder:
         return pred
 
     def locate(self, det: np.ndarray) -> list[Candidate | None]:
-        s = self.scores(det)
-        best = s.argmax(1)
-        return [self.candidates[k] if s[i, k] > self.threshold else None for i, k in enumerate(best)]
+        best, top = self.best(det)
+        return [self.candidates[k] if t > self.threshold else None for k, t in zip(best, top, strict=True)]
 
 
 def compare(

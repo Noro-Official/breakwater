@@ -26,71 +26,59 @@ scores code layouts by how much chip area an impact can make uncorrectable.
 burst-blind correlated matching and a reference decoder told the burst. Regenerate with
 <code>python docs/assets/make_readme_figure.py</code>.</sub>
 
-**Contents:** [Install](#install) · [Quick start](#quick-start) · [Features](#features) ·
-[Hold the merge](#hold-the-merge) · [Benchmarks](#benchmarks) · [Documentation](#documentation) · [Evidence and limits](#what-the-evidence-does-and-does-not-show) ·
-[Citing](#citing) · [Contributing](#contributing)
-
-## Install
+## Try it in a minute
 
 ```bash
-pip install "breakwater-qec[open]"     # with Stim and PyMatching (recommended)
-pip install breakwater-qec              # exposure, reliability and planning only (numpy + scipy)
+pip install "breakwater-qec[open]"
+breakwater evaluate my_circuit.stim      # would burst-aware decoding help this circuit?
 ```
+
+```text
+simulated burst              PyMatching (correlated)   Breakwater                difference
+---------------------------------------------------------------------------------------------------------
+strong, fades within a shot  1.85% (1.67%-2.05%)       0.98% (0.85%-1.12%)       1.9 times fewer failures
+weaker, outlasts a shot      11.38% (10.95%-11.83%)    6.98% (6.64%-7.34%)       1.6 times fewer failures
+no burst                     0.01% (0.00%-0.03%)       0.01% (0.00%-0.03%)       not resolved
+```
+
+<sub>Distance-7 surface code, 21 rounds, logical failures per shot, simulated bursts. No settings, and the decoder is
+not told that, where or when a burst hit.</sub>
+
+**Using PyMatching? Change one line:**
+
+```python
+import breakwater_qec as bw
+
+matcher = bw.BurstAwareDecoder(circuit)          # instead of pymatching.Matching.from_detector_error_model(dem)
+predictions = matcher.decode_batch(shots)        # the same
+```
+
+It takes a `stim.Circuit`, a `.stim` file, a detector error model or a Deltakit circuit, runs inside
+[sinter](https://github.com/quantumlib/Stim/tree/main/glue/sample) by name, and picks Tesseract or BP+OSD for
+color and qLDPC codes. **[Quickstart](https://github.com/Noro-Official/breakwater/blob/main/docs/QUICKSTART.md)** ·
+[Colab](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_use_with_stim.ipynb)
+· [Full documentation](https://noro-official.github.io/breakwater/)
 
 Python 3.11 or newer on Linux, macOS or Windows. No account, hardware or private data is needed.
 
-## Quick start
+**Contents:** [How much it helps](#how-much-it-helps) · [Features](#features) · [Hold the merge](#hold-the-merge) ·
+[Try it on your data](#try-it-on-your-data) · [Benchmarks](#benchmarks) · [Documentation](#documentation) ·
+[Evidence and limits](#what-the-evidence-does-and-does-not-show) · [Citing](#citing) · [Contributing](#contributing)
 
-Add a burst to a standard Stim surface-code memory circuit and compare logical failure rates:
+## How much it helps
 
-```python
-import stim
-from breakwater_qec.stim_burst import Burst, failure_rates
+Against PyMatching's correlated matching, the strongest fast decoder that knows nothing about bursts, on surface codes
+hit by a strong simulated burst:
 
-circuit = stim.Circuit.generated("surface_code:rotated_memory_x", distance=5, rounds=20,
-                                 after_clifford_depolarization=1e-3, before_measure_flip_probability=1e-3)
+| distance | PyMatching, correlated | Breakwater, no settings | |
+|---|---|---|---|
+| 5 | 1.95% | 1.60% | 1.2 times fewer failures |
+| 7 | 0.335% | 0.211% | 1.6 times |
+| 9 | 0.0346% | 0.0167% | 2.1 times |
 
-# An impact at the centre of the patch in round 5, decaying over 10 rounds and 2.5 coordinate units.
-burst = Burst(x=5, y=5, onset=5, length=2.5, tau=10, p_depol=0.08, p_phase=0.08)
-print(failure_rates(circuit, burst, shots=4000))   # D0: burst-blind decoder, F: decoder told the burst
-```
-
-### Already using Stim and PyMatching?
-
-Keep your circuit and your decoding loop. Breakwater layers a published burst on top and hands back an
-ordinary `pymatching.Matching` that knows about it
-([guide](https://noro-official.github.io/breakwater/STIM/),
-[Colab](https://colab.research.google.com/github/Noro-Official/breakwater/blob/main/examples/colab_use_with_stim.ipynb)):
-
-```python
-import breakwater_qec as bw
-
-burst = dict(preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
-noisy = bw.add_bursts(circuit, at=(3, 3), onset=0, **burst)          # your circuit + a burst
-matcher = bw.burst_matching(circuit, at=(3, 3), onset=0, **burst)    # a trigger said where and when
-decoder = bw.BurstAwareMatching(circuit, **burst)                    # no trigger: estimated per shot
-predictions = decoder.decode_batch(shots)                            # same call as PyMatching
-```
-
-Both also run inside `sinter.collect` (`breakwater_qec.sinter_decoders`).
-
-**How much it helps.** Against PyMatching's correlated matching, the strongest fast decoder that knows nothing
-about bursts, Breakwater had about half the logical failures under a strong simulated burst at d = 7 and 9, and 1.4
-times fewer at d = 5. For weak bursts there was no resolved difference. Color and qLDPC codes need another engine:
-`bw.BurstAwareDecoder(circuit, decoder="tesseract")` or `"bposd"`. All comparisons, including where Breakwater does
-not help: [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md).
-
-Or ask a whole question in one call, without Stim:
-
-```python
-import breakwater_qec as bw
-
-result = bw.exposure(bw.Device.surface_code(5), radius_mm=[2.0, 4.0, 6.0], protect=3)
-print(result.report())     # the table, the assumptions it rests on, and the code that reproduces it
-result.save("run1")        # experiment file, CSV, report, provenance and a checkable certificate
-```
-
-The same tasks are available from the command line: `breakwater --help`.
+For weak bursts there is no measurable gain, and color and qLDPC codes gain little or nothing so far. On ordinary shots
+it does as well as PyMatching to within what 4 million shots can show. All of this is simulation. The full comparison,
+including Tesseract, BP+OSD and what false alarms cost: [docs/DECODERS.md](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md).
 
 ### Hold the merge
 

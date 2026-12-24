@@ -37,8 +37,8 @@ breakwater trial --circuit run.stim --events events.b8 --observables flips.01 \
     --preset willow_repetition_2024_fit --p-depol 0.05 --cycle-time-us 1.1 --out trial
 ```
 
-Leave out `--preset` to fit the burst to the first half of your shots. That works only if bursts there are
-strong and long enough to find. `breakwater presets` lists the published ones.
+Leave out `--preset` and it searches a range of bursts at once. `--fit` fits the burst to the first half of your
+shots instead, which works only if bursts there are strong and long enough to find. `breakwater presets` lists the published ones.
 
 ## What it does
 
@@ -53,8 +53,8 @@ strong and long enough to find. `breakwater presets` lists the published ones.
 ## Read the result with care
 
 - **Bursts are rare.** Google saw about one every ten seconds on its 2022 device and well under one a minute on
-  Willow in 2024, so a short run may hold none. The report says how many scored shots used a burst model. If that is close to 2% of them, it is the false-alarm
-  rate and you have probably seen no bursts.
+  Willow in 2024, so a short run may hold none. The report says how many scored shots used a burst model. About 1 in 10,000 are false alarms, so if there are no
+  more than that you have probably seen no bursts.
 - **It takes many disagreements.** In our simulations Breakwater fixes about 1.5 to 2 shots for each one it breaks.
   Resolving that takes roughly 100 shots on which the two decoders disagree. With fewer, expect "no resolved
   difference" even if there is a real gain.

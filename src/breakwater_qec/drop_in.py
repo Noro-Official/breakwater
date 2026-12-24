@@ -44,11 +44,52 @@ from functools import lru_cache
 
 import numpy as np
 
-from .burst_presets import PRESETS, PhysicalBurst, to_burst
+from .burst_presets import PRESETS, PhysicalBurst, has_strength, resolve, to_burst
 from .stim_burst import Burst, _coords, add_burst, used_qubits
 
 DEFAULT_CYCLE_TIME_S = 1e-6
 DEFAULT_PITCH_MM = 1.0
+# Decoders need a rough strength for presets that carry none. Being wrong by 4 times hardly matters
+# (docs/BURSTS.md); a simulation does need the right one, so `add_bursts` still asks for it.
+DEFAULT_DECODER_STRENGTH = 0.05
+# Share of burst-free shots allowed to use a burst model. Each such false alarm slightly raises the failure rate
+# of ordinary shots, and on real devices nearly all shots are ordinary (docs/DECODERS.md#false-alarms).
+DEFAULT_SWITCH_RATE = 1e-4
+
+
+def load(source):
+    """A `stim.Circuit` or `stim.DetectorErrorModel`, from one of those or a path to a .stim or .dem file.
+    Other objects that convert to a Stim circuit (`as_stim_circuit()`, as Deltakit's do) are converted."""
+    import os
+    from pathlib import Path
+
+    try:
+        import stim
+    except ImportError as e:
+        raise ImportError('this needs Stim and PyMatching: pip install "breakwater-qec[open]"') from e
+    if isinstance(source, (stim.Circuit, stim.DetectorErrorModel)):
+        return source
+    if isinstance(source, (str, os.PathLike)):
+        path = Path(source)
+        if not path.is_file():
+            raise FileNotFoundError(f"no such file: {path}")
+        kind = stim.DetectorErrorModel if path.suffix == ".dem" else stim.Circuit
+        return kind.from_file(path)
+    if hasattr(source, "as_stim_circuit"):
+        source = source.as_stim_circuit()
+        if isinstance(source, stim.Circuit):
+            return source
+    # Another build of Stim, such as the fork Deltakit uses, has its own classes for the same text format.
+    kind = {"Circuit": stim.Circuit, "DetectorErrorModel": stim.DetectorErrorModel}.get(type(source).__name__)
+    if kind is not None and "stim" in type(source).__module__:
+        try:
+            return kind(str(source))
+        except ValueError as e:
+            raise ValueError(f"this circuit uses instructions that Stim does not have: {e}") from e
+    raise TypeError(
+        "expected a stim.Circuit, a stim.DetectorErrorModel or a path to a .stim or .dem file, "
+        f"got {type(source).__name__}"
+    )
 
 
 def _is_dem(source) -> bool:
@@ -125,9 +166,7 @@ def preset_burst(
     strength: p_depol, p_phase, p_meas, idle_time_s, phase_suppression, protected, protection_factor,
         passed to `burst_presets.to_burst`.
     """
-    p = PRESETS.get(preset) if isinstance(preset, str) else preset
-    if p is None:
-        raise KeyError(f"unknown preset {preset!r}; choose from {', '.join(sorted(PRESETS))}")
+    circuit, p = load(circuit), resolve(preset)
     if pitch_mm is None:
         pitch_mm = p.pitch_mm or DEFAULT_PITCH_MM
     if mm_per_unit is None and _is_dem(circuit):
@@ -154,9 +193,7 @@ def preset_burst(
             raise ValueError(
                 f"{e}. Example: bw.add_bursts(circuit, preset={p.name!r}, p_depol=0.1). "
                 "Presets that carry a strength: "
-                + ", ".join(
-                    n for n, q in PRESETS.items() if (q.t1_base_s and q.t1_burst_s) or q.freq_shift_hz
-                )
+                + ", ".join(n for n, q in PRESETS.items() if has_strength(q))
             ) from None
         raise
 
@@ -222,6 +259,7 @@ def add_bursts(
 
     Given a `stim.DetectorErrorModel` instead of a circuit, returns an error model with the burst added
     approximately (see `dem_burst`); it takes one burst."""
+    circuit = load(circuit)
     if _is_dem(circuit):
         if ticks_per_round is not None or allow_missing_coords:
             raise TypeError("ticks_per_round and allow_missing_coords apply to circuits, not error models")
@@ -313,6 +351,7 @@ def burst_matching(
 
     A circuit matching cannot represent (a color code, for example) raises `UnmatchableModelError`;
     `on_unmatchable="warn"` or `"ignore"` returns the approximate matcher instead."""
+    circuit = load(circuit)
     model = burst_model(circuit, ticks_per_round, on_unmatchable)
     if preset is None and burst is None:
         return model.matching(None, correlated=correlated)
@@ -320,11 +359,28 @@ def burst_matching(
     return model.matching(b, correlated=correlated)
 
 
+def choose_decoder(model, decoder="auto"):
+    """Resolve "auto": matching where the code allows it, otherwise Tesseract or BP+OSD if installed."""
+    if decoder != "auto":
+        return decoder
+    if model.on_unmatchable != "raise" or not model.unmatchable_probability(None)[0]:
+        return "matching"
+    from importlib.util import find_spec
+
+    for name, module in (("tesseract", "tesseract_decoder"), ("bposd", "ldpc")):
+        if find_spec(module):
+            return name
+    raise ImportError(
+        "this code (a color or qLDPC code, for example) cannot be decoded by matching and needs another "
+        'decoder: pip install "breakwater-qec[tesseract]", or "breakwater-qec[bposd]" for large qLDPC codes'
+    )
+
+
 def burst_decoder(
     source,
     preset: str | PhysicalBurst | None = None,
     *,
-    decoder="matching",
+    decoder="auto",
     burst: Burst | None = None,
     at=None,
     onset=None,
@@ -337,10 +393,12 @@ def burst_decoder(
         burst_decoder(color_code, decoder="tesseract", preset="sycamore_2022", at=(3, 5), onset=4)
 
     source: a `stim.Circuit`, or a `stim.DetectorErrorModel` (approximate, see `dem_burst`).
-    decoder: "matching" (correlated), "bposd", "tesseract", a sinter-style decoder, a factory taking an error
+    decoder: "auto" (matching where possible, else Tesseract or BP+OSD), "matching" (correlated), "bposd", "tesseract", a sinter-style decoder, a factory taking an error
         model, or `engines.configured("bposd", osd_order=10)`. All but matching accept color and qLDPC codes.
     Returns an object with `decode_batch(detection_events)`."""
+    source = load(source)
     model = burst_model(source, ticks_per_round, on_unmatchable)
+    decoder = choose_decoder(model, decoder)
     if preset is None and burst is None:
         return model.decoder(None, decoder)
     (b,) = _one(_as_bursts(source, preset, burst, at, onset, preset_options), "burst_decoder")
@@ -352,17 +410,23 @@ class BurstAwareDecoder:
 
     It scores every candidate burst (the template moved over the chip and through the rounds) against the
     quiet model from each shot's detection events, and decodes with the best candidate's reweighted model
-    when the evidence clears a threshold calibrated so that at most `quiet_switch_rate` of burst-free shots
+    when the evidence clears a threshold calibrated so that about `quiet_switch_rate` of burst-free shots
     leave quiet decoding. `.quiet` is the burst-blind decoder and `.last_choice` / `.locate` say which burst
     was assumed.
 
-        BurstAwareDecoder(surface_code, preset="sycamore_2022")                          # matching
+        BurstAwareDecoder(circuit)                              # no settings: searches a range of bursts
+        BurstAwareDecoder(circuit, preset="willow")             # a kind of burst you expect
         BurstAwareDecoder(color_code, decoder="tesseract", burst=template)
         BurstAwareDecoder(qldpc_circuit, decoder="bposd", burst=template)
         BurstAwareDecoder(error_model, burst=template)                                    # no circuit
 
-    `decoder` takes what `burst_decoder` takes. The template's position and onset do not matter: candidates
-    cover every position and round. Options for the search (quiet_switch_rate, calibration_shots, seed,
+    The first argument is a circuit, an error model, or a path to a .stim or .dem file. With no preset or
+    burst it searches small and large, short and long bursts at once; naming the right kind does better.
+    `decoder` takes what `burst_decoder` takes; "auto" picks matching where the code allows it. The template's position and onset do not matter: candidates
+    cover every position and round.
+
+    `quiet_switch_rate` (default 1 in 10,000) is the share of burst-free shots that may use a burst model. Raise
+    it, to 0.02 say, only when a good part of your shots contain a burst, as in a simulation of bursts. Options for the search (quiet_switch_rate, calibration_shots, seed,
     spacing, onset_step, reach, threshold, candidates, cache_size, correlated) go to
     `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
     """
@@ -388,26 +452,64 @@ class BurstAwareDecoder:
         burst: Burst | None = None,
         ticks_per_round: int | None = None,
         on_unmatchable: str = "raise",
-        decoder="matching",
+        decoder="auto",
         **options,
     ):
         from .burst_decode import BurstAwareDecoder as Search
+        from .burst_decode import default_templates
+
+        circuit = load(circuit)
+        model = burst_model(circuit, ticks_per_round, on_unmatchable)
+        if not model.unmatchable_probability(None)[1]:
+            raise ValueError(
+                "this circuit has no noise. Add your background noise first (for example with "
+                "after_clifford_depolarization in stim.Circuit.generated); bursts come on top of it"
+            )
+        decoder = choose_decoder(model, decoder)
 
         dec_kw = {k: options.pop(k) for k in list(options) if k in self._DECODER_OPTIONS}
         dec_kw.setdefault("correlated", decoder == "matching")
-        (template,) = _as_bursts(circuit, preset, burst, None, None, options)
-        self.template = template
+        dec_kw.setdefault("quiet_switch_rate", DEFAULT_SWITCH_RATE)
+        templates: Burst | list[Burst]
+        if preset is None and burst is None:
+            if options:
+                raise TypeError(f"options {sorted(options)} describe a burst: give preset= or burst= too")
+            templates, self.looking_for = default_templates(model), "any burst (no kind named)"
+        else:
+            if preset is not None and not {"p_depol", "p_phase", "p_meas"} & set(options):
+                p = resolve(preset)
+                if not has_strength(p):
+                    options["p_depol"] = DEFAULT_DECODER_STRENGTH
+            (templates,) = _as_bursts(circuit, preset, burst, None, None, options)
+            name = resolve(preset).name if preset is not None else "the burst given"
+            self.looking_for = f"{name}: {describe(templates)}".replace("burst at (0, 0) from round 0: ", "")
+        self.template = templates if isinstance(templates, Burst) else templates[0]
+        self.engine = decoder if isinstance(decoder, str) else "custom decoder"
         self.circuit = circuit
         self.decoder = Search(
             circuit,
-            template,
-            model=burst_model(circuit, ticks_per_round, on_unmatchable),
+            templates,
+            model=model,
             decoder=decoder,
             **dec_kw,
         )
         self.quiet = self.decoder.quiet
         self.num_detectors = circuit.num_detectors
         self.num_observables = circuit.num_observables
+
+    def __repr__(self) -> str:
+        return (
+            f"{type(self).__name__}({self.num_detectors} detectors, {self.num_observables} observables, "
+            f"decoder={self.engine!r}, {len(self.candidates)} candidate bursts, looking for {self.looking_for})"
+        )
+
+    def _check(self, det):
+        if det.ndim != 2 or det.shape[1] != self.num_detectors:
+            raise ValueError(
+                f"expected shots x {self.num_detectors} detection events, got an array of shape {det.shape}. "
+                "For bit-packed data pass bit_packed_shots=True; for one shot use decode()"
+            )
+        return det
 
     @property
     def last_choice(self):
@@ -422,7 +524,7 @@ class BurstAwareDecoder:
         det = np.asarray(shots)
         if bit_packed_shots:
             det = np.unpackbits(det, axis=1, bitorder="little")[:, : self.num_detectors]
-        pred = np.asarray(self.decoder.decode_batch(det.astype(np.uint8)), dtype=np.uint8)
+        pred = np.asarray(self.decoder.decode_batch(self._check(det).astype(np.uint8)), dtype=np.uint8)
         pred = pred.reshape(len(det), self.num_observables)
         return np.packbits(pred, axis=1, bitorder="little") if bit_packed_predictions else pred
 
@@ -448,7 +550,7 @@ class BurstAwareMatching(BurstAwareDecoder):
     def __init__(self, circuit, preset: str | PhysicalBurst | None = None, **options):
         if "decoder" in options:
             raise TypeError("BurstAwareMatching always matches; use BurstAwareDecoder(..., decoder=...)")
-        super().__init__(circuit, preset, **options)
+        super().__init__(circuit, preset, decoder="matching", **options)
 
 
 def describe(burst: Burst, cycle_time_s: float | None = None) -> str:
