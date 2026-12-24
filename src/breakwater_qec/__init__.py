@@ -72,7 +72,7 @@ from breakwater_qec.matchability import UnmatchableModelError
 from breakwater_qec.records import IntegrityError, TaskTable
 from breakwater_qec.stim_burst import Burst
 
-__version__ = "0.15.0.dev0"
+__version__ = "0.15.0"
 
 __all__ = [
     "hold",

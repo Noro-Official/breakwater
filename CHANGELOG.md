@@ -7,6 +7,13 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - no settings needed
+
+**Upgrading changes two defaults.** The false-alarm rate is now 1 in 10,000 (it was 1 in 50), and
+`burst_matching`, `BurstAwareMatching`, `failure_rates`, `burst_decode.compare` and the sinter decoder use
+correlated matching, so their numbers differ from 0.14. PACER's research modules moved to `breakwater-pacer`,
+which is not on PyPI and installs from the repository. See "Changed" below for how to keep the old behaviour.
+
 ### Added
 - **No settings needed.** `bw.BurstAwareDecoder(circuit)` and `WindowedDecoder(circuit)` search small and large, short
   and long bursts at once. `decoder="auto"` uses matching where the code allows it, otherwise Tesseract or BP+OSD.
