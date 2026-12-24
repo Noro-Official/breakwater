@@ -1,0 +1,49 @@
+{
+ "distance": 9,
+ "rows": [
+  {
+   "added": 20,
+   "merge_again": 9,
+   "shots": 32768,
+   "alone": 144,
+   "linked": 100,
+   "ratio_95": [
+    0.5083333333333333,
+    0.9
+   ]
+  },
+  {
+   "added": 50,
+   "merge_again": 9,
+   "shots": 32768,
+   "alone": 23,
+   "linked": 23,
+   "ratio_95": [
+    0.7,
+    1.7142857142857142
+   ]
+  },
+  {
+   "added": 20,
+   "merge_again": 4,
+   "shots": 32768,
+   "alone": 601,
+   "linked": 320,
+   "ratio_95": [
+    0.39701363032991227,
+    0.6339385574694872
+   ]
+  },
+  {
+   "added": 50,
+   "merge_again": 4,
+   "shots": 32768,
+   "alone": 202,
+   "linked": 142,
+   "ratio_95": [
+    0.5,
+    0.8558139534883721
+   ]
+  }
+ ]
+}

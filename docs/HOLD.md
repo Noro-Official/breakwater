@@ -179,8 +179,9 @@ evidence:
 | Burst decay time | τ = 21 to 36 rounds with a 50-round hold | a burst that lasts the whole gate (untested) |
 | Burst dephasing q_φ per round | up to 0.02 at p = 1e-3 | 0.05: no resolved benefit |
 
-A simple detection-count trigger, calibrated to fire on 1% of burst-free gates, kept only 27% of the
-benefit at d = 9 because it caught only the strongest bursts. A better trigger is the main open problem.
+A simple detection-count trigger, calibrated to fire on 1% of burst-free gates, kept only about a quarter of the
+benefit at d = 9 (23.9% [11.8%, 43.6%] on a held-out bank, PACER V48). The [controller](#pause-confirm-then-hold-or-merge-again)
+below keeps far more.
 
 ### What it costs
 
@@ -189,6 +190,76 @@ benefit at d = 9 because it caught only the strongest bursts. A better trigger i
 runtime, and each false trigger costs one more hold. On burst-free gates the hold added no measurable
 failures at d = 15 (0 against 0 in 10⁶ shots); at d = 9 it pays for itself up to about 117 false triggers per
 real burst.
+
+## Merge again
+
+A burst that spoils the ZZ reports destroys the record of the parity, not the parity. It can be measured again at any
+time before the XX merge starts, and never after that. Waiting does not bring it back, at any code distance
+(PACER V48, Theorems 2 and 4). So if the patches have already separated when a burst is noticed, a second ZZ merge
+still saves the gate:
+
+```python
+from breakwater_qec import operations as ops
+
+op = ops.cnot(9, pre=10, gap=41, merge_again=9, post=9)   # merge, separate for 41 rounds, merge again for 9, then XX
+```
+
+The logical frame uses the second outcome. The compiled circuit also gets one detector that compares the two merges,
+so a decoder uses both. That matters when the second merge is short or early: with 20 added rounds it cut failures
+from 144 to 100 for a second merge of 9 rounds, and from 601 to 320 for one of 4 rounds. With 50 added rounds and a
+full second merge it changed nothing. `compile_operation(..., link_merges=False)` leaves it out.
+
+See it for yourself: erase every report of the first merge, then try to get the parity back.
+
+```bash
+breakwater hold recover -d 5
+```
+
+## Pause, confirm, then hold or merge again
+
+`hold.Controller` decides in two steps. Near the end of the ZZ merge a loose test asks for a pause of 4 rounds. After
+the pause a strict test either lets the gate go on or puts XX off for the full delay. An outside alert, such as a
+particle detector, can ask for the pause but never for the full delay, so a false alert costs 4 rounds, not 50.
+
+```python
+from breakwater_qec import hold
+
+c = hold.Controller(hold.Plan(distance=9), rate=1e-3)   # delay at most 1 in 1,000 burst-free gates
+c.first_detectors                        # (x, y, round) of the detection events the first decision reads
+c.first(events)                          # "go" or "pause", per shot
+c.second(later_events)                   # "go" or "wait", per paused shot
+c.recalibrate(quiet_first, quiet_second) # set the thresholds on your own burst-free gates
+```
+
+The decisions weigh each detection event by how much likelier a burst makes it, for bursts at many places and start
+rounds along both seams. They use only events already measured, and only the checks that phase errors do not flip.
+
+Share of the fixed 50-round hold's benefit kept at d = 9, in simulation ([all results](results/hold_policy.md)):
+
+| | false delays | PACER's simulator | open model |
+|---|---:|---:|---:|
+| detection-count trigger | 1% | 20% [11%, 32%] | 39% [21%, 56%] |
+| evidence, one decision | 1% | 70% [42%, 95%] | 63% [41%, 87%] |
+| evidence with a pause | 1% | not possible there | 70% [49%, 92%] |
+| evidence with a pause | 0.1% | not possible there | 69% [47%, 91%] |
+| the same with an outside alert for every burst | 1% | not possible there | 96% [92%, 99%] |
+
+What is left is mostly bursts that arrive in the last rounds of the merge, too late for any evidence.
+
+**When holding does harm, the controller does not follow.** With 13% phase error per round, always holding raised
+failures by 16% in the open model (not resolved), while the controller lowered them by 19% [2%, 33%].
+
+```bash
+breakwater hold control -d 5             # score the controller and its rivals on simulated bursts
+```
+
+**The false-delay rate a real machine needs is lower still.** At d = 9 one caught burst pays for about 100 false delays
+of 50 rounds. With a burst every 100 seconds, that allows roughly one false delay in 30,000 gates. The rates tested here
+are 1 in 100 and 1 in 1,000. Going from the first to the second cost almost nothing, but rarer still is untested.
+
+**Limits.** Everything here is simulated. The open model's burst strength was set so that it fails as often as PACER's
+standard gate, so the two columns are not fully independent. The pause has only run on the open model. Weak bursts caused
+too few failures to say anything about them.
 
 ## Limits
 
