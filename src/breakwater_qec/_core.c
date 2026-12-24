@@ -27,7 +27,7 @@ typedef struct {
     float *llr, *base; /* nd x nk, (nr + 1) x nk */
     /* scratch: every array is left clean between windows */
     int32_t *parent, *size, *next, *tail, *grown, *override, *order, *forest, *fnext, *fhead, *roots, *merge;
-    int32_t *stack, *up, *corr, *ovlist, *gtouched, *rootedge;
+    int32_t *stack, *up, *corr, *ovlist, *gtouched, *rootedge, *frontier;
     uint8_t *parity, *bound, *seen, *synd;
     float *score;
 } G;
@@ -37,7 +37,7 @@ static void freeg(G *g) {
     void *all[] = {g->start, g->inc, g->ea, g->eb, g->w, g->pstart, g->partner, g->pw, g->rfirst, g->obs,
                    g->llr, g->base, g->parent, g->size, g->next, g->tail, g->grown, g->override, g->order,
                    g->forest, g->fnext, g->fhead, g->roots, g->merge, g->stack, g->up, g->corr, g->ovlist,
-                   g->gtouched, g->rootedge, g->parity, g->bound, g->seen, g->synd, g->score};
+                   g->gtouched, g->rootedge, g->frontier, g->parity, g->bound, g->seen, g->synd, g->score};
     for (size_t i = 0; i < sizeof(all) / sizeof(all[0]); i++) free(all[i]);
     free(g);
 }
@@ -81,35 +81,42 @@ static int32_t unionfind(G *g, const int32_t *w, int32_t lo, int32_t hi) {
             if (g->parent[v] == v && g->parity[v] && !g->bound[v]) g->roots[na++] = v;
         }
         if (!na) break;
-        for (int pass = 0; pass < 2; pass++) {
-            for (int32_t a = 0; a < na; a++) {
-                int32_t r = g->roots[a];
-                for (int32_t v = r; v >= 0; v = g->next[v]) {
-                    for (int32_t j = g->start[v]; j < g->start[v + 1]; j++) {
-                        int32_t e = g->inc[j];
-                        if (g->ea[e] < lo) continue; /* decided by an earlier window */
-                        int32_t u = g->ea[e] == v ? g->eb[e] : g->ea[e], both = 0;
-                        if (u >= 0 && u < hi && g->seen[u]) {
-                            int32_t ru = find(g, u);
-                            if (ru == r) continue;
-                            both = g->parity[ru] && !g->bound[ru];
-                        }
-                        int32_t we = g->override[e] >= 0 ? g->override[e] : w[e];
-                        int32_t slack = we - g->grown[e];
-                        if (!pass) {
-                            if (slack < 0) slack = 0;
-                            if (both) slack = (slack + 1) / 2;
-                            if (slack < step) step = slack;
-                        } else {
-                            if (!g->grown[e] && step) g->gtouched[ng++] = e;
-                            int was = slack > 0;
-                            g->grown[e] += step;
-                            if (we - g->grown[e] <= 0 && (was || !step)) g->merge[nm++] = e;
-                        }
+        int32_t nx = 0;
+        for (int32_t a = 0; a < na; a++) {
+            int32_t r = g->roots[a], before = -1;
+            for (int32_t v = r; v >= 0; v = g->next[v]) {
+                int open = 0;
+                for (int32_t j = g->start[v]; j < g->start[v + 1]; j++) {
+                    int32_t e = g->inc[j];
+                    if (g->ea[e] < lo) continue; /* decided by an earlier window */
+                    int32_t u = g->ea[e] == v ? g->eb[e] : g->ea[e], both = 0;
+                    if (u >= 0 && u < hi && g->seen[u]) {
+                        int32_t ru = find(g, u);
+                        if (ru == r) continue;
+                        both = g->parity[ru] && !g->bound[ru];
                     }
+                    int32_t slack = (g->override[e] >= 0 ? g->override[e] : w[e]) - g->grown[e];
+                    if (slack < 0) slack = 0;
+                    if (both) slack = (slack + 1) / 2;
+                    if (slack < step) step = slack;
+                    g->frontier[nx++] = e;
+                    open = 1;
+                }
+                /* a vertex with no way out never gets one: leave it out of later sweeps */
+                if (open || before < 0) before = v;
+                else {
+                    g->next[before] = g->next[v];
+                    if (g->tail[r] == v) g->tail[r] = before;
                 }
             }
-            if (step == INT32_MAX) goto peel; /* an isolated detector: nothing can explain it */
+        }
+        if (step == INT32_MAX) goto peel; /* an isolated detector: nothing can explain it */
+        for (int32_t i = 0; i < nx; i++) {
+            int32_t e = g->frontier[i], we = g->override[e] >= 0 ? g->override[e] : w[e];
+            int was = g->grown[e] < we;
+            if (!g->grown[e] && step) g->gtouched[ng++] = e;
+            g->grown[e] += step;
+            if (g->grown[e] >= we && (was || !step)) g->merge[nm++] = e;
         }
         for (int32_t i = 0; i < nm; i++) {
             int32_t e = g->merge[i], a = g->ea[e], b = g->eb[e];
@@ -294,7 +301,7 @@ static PyObject *make(PyObject *self, PyObject *args) {
         NEW(parent, v, 4), NEW(size, v, 4), NEW(next, v, 4), NEW(tail, v, 4), NEW(order, v, 4);
         NEW(fhead, v, 4), NEW(roots, v, 4), NEW(stack, v, 4), NEW(up, v, 4), NEW(rootedge, v, 4);
         NEW(parity, v, 1), NEW(bound, v, 1), NEW(seen, v, 1), NEW(synd, v, 1);
-        NEW(grown, e, 4), NEW(override, e, 4), NEW(gtouched, 2 * e, 4), NEW(merge, 2 * e, 4);
+        NEW(grown, e, 4), NEW(override, e, 4), NEW(gtouched, 2 * e, 4), NEW(frontier, 2 * e, 4), NEW(merge, 2 * e, 4);
         NEW(corr, e + v, 4), NEW(ovlist, e, 4), NEW(forest, 2 * v, 4), NEW(fnext, 2 * v, 4);
         NEW(score, (size_t)nk + 1, 4);
         if (ok)
@@ -404,7 +411,124 @@ static PyObject *push(PyObject *self, PyObject *args) {
     return out;
 }
 
-static PyMethodDef methods[] = {{"make", make, METH_VARARGS, "Build a decoding graph."},
+/* score(events, llr, base, arg, top): for each shot (row of 0/1 bytes), the candidate k with the largest
+ * base[k] + sum of llr[d][k] over the detectors d that fired, and that largest value. */
+static PyObject *score(PyObject *self, PyObject *args) {
+    Py_buffer ev, l, b, a, t;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "y*y*y*w*w*", &ev, &l, &b, &a, &t)) return NULL;
+    Py_ssize_t n = a.len / 4, nk = b.len / 4, nd = nk ? l.len / (4 * nk) : 0;
+    PyObject *out = NULL;
+    float *acc = NULL;
+    if (a.len != 4 * n || t.len != 4 * n || nk < 1 || l.len != 4 * nk * nd || ev.len != n * nd)
+        PyErr_SetString(PyExc_ValueError, "buffer sizes do not match");
+    else if (!(acc = malloc(4 * nk)))
+        PyErr_NoMemory();
+    else {
+        const float *llr = l.buf;
+        Py_BEGIN_ALLOW_THREADS;
+        for (Py_ssize_t i = 0; i < n; i++) {
+            const uint8_t *x = (const uint8_t *)ev.buf + i * nd;
+            memcpy(acc, b.buf, 4 * nk);
+            for (Py_ssize_t d = 0; d < nd; d++) {
+                uint64_t w;
+                if (d + 8 <= nd && (memcpy(&w, x + d, 8), w == 0)) {
+                    d += 7;
+                    continue;
+                }
+                if (!x[d]) continue;
+                const float *row = llr + d * nk;
+                float *restrict s = acc;
+                for (Py_ssize_t k = 0; k < nk; k++) s[k] += row[k];
+            }
+            float best = acc[0];
+            for (Py_ssize_t k = 1; k < nk; k++) best = acc[k] > best ? acc[k] : best;
+            int32_t arg = 0;
+            while (acc[arg] != best && arg + 1 < nk) arg++;
+            ((int32_t *)a.buf)[i] = arg;
+            ((float *)t.buf)[i] = best;
+        }
+        Py_END_ALLOW_THREADS;
+        out = Py_NewRef(Py_None);
+    }
+    free(acc);
+    PyBuffer_Release(&ev), PyBuffer_Release(&l), PyBuffer_Release(&b), PyBuffer_Release(&a), PyBuffer_Release(&t);
+    return out;
+}
+
+/* Sum of quiet weights of the errors last matched, and add their gains to acc. */
+static int64_t weigh(G *g, int32_t nc, const int16_t *gain, Py_ssize_t nk, int32_t *restrict acc) {
+    int64_t w = 0;
+    for (int32_t j = 0; j < nc; j++) {
+        int32_t e = g->corr[j];
+        const int16_t *row = gain + (size_t)e * nk;
+        w += g->w[e];
+        for (Py_ssize_t k = 0; k < nk; k++) acc[k] += row[k];
+    }
+    return w;
+}
+
+static int32_t argmax(const int32_t *x, Py_ssize_t n) {
+    int32_t a = 0;
+    for (int32_t k = 1; k < n; k++) a = x[k] > x[a] ? k : a;
+    return a;
+}
+
+/* explain(graph, events, gain, base, arg, top): how much better a burst explains each shot than noise does.
+ *
+ * 1. Match under the quiet weights; find the candidate that makes those errors likeliest.
+ * 2. Match again under that candidate's weights, and once more pick the best candidate for those errors.
+ * The evidence is the best log-likelihood found for a burst minus the best found for the quiet model. Units
+ * are those of the weights (graph and gain use the same scale). */
+static PyObject *explain(PyObject *self, PyObject *args) {
+    PyObject *c;
+    Py_buffer ev, gn, b, a, t;
+    int passes;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "Oy*y*y*w*w*i", &c, &ev, &gn, &b, &a, &t, &passes)) return NULL;
+    G *g = (G *)PyCapsule_GetPointer(c, NAME);
+    PyObject *out = NULL;
+    int32_t *acc = NULL, *w = NULL;
+    Py_ssize_t n = a.len / 4, nk = b.len / 4;
+    if (!g) {
+    } else if (a.len != 4 * n || t.len != 4 * n || nk < 1 || b.len != 4 * nk || ev.len != n * g->nd ||
+               gn.len != 2 * nk * (Py_ssize_t)g->ne)
+        PyErr_SetString(PyExc_ValueError, "buffer sizes do not match the graph");
+    else if (!(acc = malloc(4 * nk)) || !(w = malloc(4 * ((size_t)g->ne + 1))))
+        PyErr_NoMemory();
+    else {
+        const int16_t *gain = gn.buf;
+        for (Py_ssize_t i = 0; i < n; i++) {
+            memcpy(g->synd, (const char *)ev.buf + i * g->nd, g->nd);
+            memcpy(acc, b.buf, 4 * nk);
+            int64_t quiet = weigh(g, unionfind(g, g->w, 0, g->nd), gain, nk, acc);
+            int32_t arg = argmax(acc, nk);
+            int64_t burst = acc[arg] - quiet; /* log-likelihoods, up to the same constant */
+            for (int p = 0; p < passes; p++) {
+                for (int32_t e = 0; e < g->ne; e++) {
+                    int32_t v = g->w[e] - gain[(size_t)e * nk + arg];
+                    w[e] = v < 1 ? 1 : v;
+                }
+                memcpy(acc, b.buf, 4 * nk);
+                int64_t q = weigh(g, unionfind(g, w, 0, g->nd), gain, nk, acc);
+                int32_t k = argmax(acc, nk), same = k == arg;
+                if (q < quiet) quiet = q;
+                if (acc[k] - q > burst) burst = acc[k] - q, arg = k;
+                if (same) break;
+            }
+            ((int32_t *)a.buf)[i] = arg;
+            ((int32_t *)t.buf)[i] = (int32_t)(burst + quiet);
+        }
+        out = Py_NewRef(Py_None);
+    }
+    free(acc), free(w);
+    PyBuffer_Release(&ev), PyBuffer_Release(&gn), PyBuffer_Release(&b), PyBuffer_Release(&a), PyBuffer_Release(&t);
+    return out;
+}
+
+static PyMethodDef methods[] = {{"explain", explain, METH_VARARGS, "Best candidate, from the errors matched."},
+                                {"score", score, METH_VARARGS, "Best candidate of each shot."},
+                                {"make", make, METH_VARARGS, "Build a decoding graph."},
                                 {"decode", decode, METH_VARARGS, "Decode whole shots."},
                                 {"reset", reset, METH_O, "Start a new shot."},
                                 {"push", push, METH_VARARGS, "Feed one round of the current shot."},

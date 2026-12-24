@@ -27,12 +27,11 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .burst_decode import Candidate, alarm_threshold, candidate_grid, default_templates
+from .burst_decode import Candidate, alarm_threshold, candidate_grid, default_candidates, default_templates
 from .burst_presets import has_strength, resolve
 from .drop_in import DEFAULT_DECODER_STRENGTH, DEFAULT_SWITCH_RATE, _as_bursts, burst_model, load
+from .evidence import SCALE
 from .matchability import report
-
-SCALE = 100  # integer weight units per nat; growth from both ends needs even steps, so weights are doubled
 
 
 class Commit(NamedTuple):
@@ -53,9 +52,28 @@ def _core():
     return _core
 
 
-def _weights(p: np.ndarray) -> np.ndarray:
+def quantised(p: np.ndarray) -> np.ndarray:
+    """Matching weights log((1 - p) / p) as positive integers."""
     p = np.clip(p, 1e-15, 0.5)
     return np.maximum(1, np.rint(2 * SCALE * np.log((1 - p) / p))).astype(np.int32)
+
+
+def edge_arrays(model, rank) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The matching graph as the compiled core reads it, with detector d renumbered to rank[d]: each edge's two
+    ends (-1 for the boundary), and for each detector the edges that touch it (offsets, then edge numbers)."""
+    H = model.edges.H.tocsc()
+    ne, nd = model.n_edges, model.num_detectors
+    count = np.diff(H.indptr)
+    ends = np.asarray(rank, np.int32)[H.indices]
+    first = ends[H.indptr[:-1]]
+    second = np.where(count > 1, ends[np.minimum(H.indptr[:-1] + 1, max(len(ends) - 1, 0))], first)
+    ea = np.minimum(first, second).astype(np.int32)
+    eb = np.where(count > 1, np.maximum(first, second), -1).astype(np.int32)
+    both = np.concatenate([ea, eb[eb >= 0]])
+    ids = np.concatenate([np.arange(ne), np.nonzero(eb >= 0)[0]])
+    inc = ids[np.argsort(both, kind="stable")].astype(np.int32)
+    start = np.concatenate([[0], np.cumsum(np.bincount(both, minlength=nd))]).astype(np.int32)
+    return ea, eb, start, inc
 
 
 class WindowedDecoder:
@@ -118,11 +136,16 @@ class WindowedDecoder:
             if preset_options:
                 raise TypeError(f"options {sorted(preset_options)} need preset= or burst=")
             templates = default_templates(model) if aware else []
-        self.candidates = candidates or [
-            replace(c, kind=i)
-            for i, t in enumerate(templates)
-            for c in candidate_grid(model, t, **(grid or {}))
-        ]
+        if candidates is not None:
+            self.candidates = candidates
+        elif aware and preset is None and burst is None and not grid:
+            self.candidates = default_candidates(model, templates)
+        else:
+            self.candidates = [
+                replace(c, kind=i)
+                for i, t in enumerate(templates)
+                for c in candidate_grid(model, t, **(grid or {}))
+            ]
         bursts += [replace(templates[c.kind], x=c.x, y=c.y, onset=c.onset) for c in self.candidates]
         # every candidate: one that lies outside the shot raises no errors and would hide the others'
         dropped, total = max(model.unmatchable_probability(b) for b in bursts)
@@ -165,22 +188,13 @@ class WindowedDecoder:
     def _arrays(self, model, bursts, correlated: bool) -> tuple:
         import scipy.sparse as sp
 
-        H, O = model.edges.H.tocsc(), model.edges.O.tocsc()
+        O = model.edges.O.tocsc()
         ne, nd = model.n_edges, self.num_detectors
-        ea, eb = np.full(ne, -1, np.int32), np.full(ne, -1, np.int32)
-        for e in range(ne):
-            d = np.sort(self._rank[H.indices[H.indptr[e] : H.indptr[e + 1]]])
-            ea[e] = d[0]
-            if len(d) > 1:
-                eb[e] = d[1]
+        ea, eb, start, inc = edge_arrays(model, self._rank)
         obs = np.zeros(ne, np.uint64)
         for e in range(ne):
             for o in O.indices[O.indptr[e] : O.indptr[e + 1]]:
                 obs[e] |= np.uint64(1) << np.uint64(o)
-        ends = np.concatenate([ea, eb[eb >= 0]])
-        ids = np.concatenate([np.arange(ne), np.nonzero(eb >= 0)[0]])
-        inc = ids[np.argsort(ends, kind="stable")].astype(np.int32)
-        start = np.concatenate([[0], np.cumsum(np.bincount(ends, minlength=nd))]).astype(np.int32)
 
         # edges that share an error mechanism, and that mechanism's probability under each burst
         U2E = model.U2E.tocsr()
@@ -211,9 +225,9 @@ class WindowedDecoder:
         for i, b in enumerate(bursts):
             logs = model.symptom_log(b)
             p = np.clip((1 - np.exp(model.U2E.T @ logs)) / 2, 1e-15, 0.5)
-            w[i] = _weights(p)
+            w[i] = quantised(p)
             joint = (1 - np.exp(P2U @ logs)) / 2
-            pw[i] = _weights(np.minimum(0.5, joint / p[first] + p[partner]) if np_ else joint)
+            pw[i] = quantised(np.minimum(0.5, joint / p[first] + p[partner]) if np_ else joint)
             if i:
                 q = model.detector_probabilities(b)[self._perm]
                 quiet_term = np.log((1 - q) / (1 - q0))

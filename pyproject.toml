@@ -59,6 +59,7 @@ name = "breakwater_qec._core"
 sources = ["src/breakwater_qec/_core.c"]
 py-limited-api = true
 optional = true
+extra-compile-args = ["-O3"]
 
 [tool.distutils.bdist_wheel]
 py-limited-api = "cp311"

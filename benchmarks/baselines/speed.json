@@ -1,0 +1,45 @@
+{
+ "rows": [
+  {
+   "d": 3,
+   "setup_s": 0.5136927379990084,
+   "candidates": 117,
+   "pymatching_quiet_us": 0.716625649965863,
+   "quiet_us": 1.200809349938936,
+   "pymatching_burst_us": 6.214323800031707,
+   "burst_first_us": 14.934809199985466,
+   "burst_again_us": 9.154535699963162
+  },
+  {
+   "d": 5,
+   "setup_s": 1.2649427129999822,
+   "candidates": 180,
+   "pymatching_quiet_us": 3.551334100029635,
+   "quiet_us": 4.8834187000466045,
+   "pymatching_burst_us": 20.99536875002741,
+   "burst_first_us": 119.14444485000786,
+   "burst_again_us": 49.475708000045415
+  },
+  {
+   "d": 7,
+   "setup_s": 3.2519186609988537,
+   "candidates": 306,
+   "pymatching_quiet_us": 11.43777785000566,
+   "quiet_us": 15.557662850005727,
+   "pymatching_burst_us": 48.37769784999182,
+   "burst_first_us": 553.4650603000046,
+   "burst_again_us": 149.2770081999879
+  },
+  {
+   "d": 9,
+   "setup_s": 7.875422271999923,
+   "candidates": 522,
+   "pymatching_quiet_us": 31.76056639995295,
+   "quiet_us": 38.801123849953,
+   "pymatching_burst_us": 91.03802429999632,
+   "burst_first_us": 1536.8554360500639,
+   "burst_again_us": 1225.582648100044
+  }
+ ],
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39"
+}

@@ -41,7 +41,7 @@ def _sinter_collect_works() -> bool:
 
 def test_compiled_matches_burst_aware_decoder():
     c = _circuit()
-    dec = sd.BurstAwareSinterDecoder(TEMPLATE, [c], seed=1, quiet_switch_rate=0.02)
+    dec = sd.BurstAwareSinterDecoder(TEMPLATE, [c], seed=1, quiet_switch_rate=0.02, confirm=False)
     comp = dec.compile_decoder_for_dem(dem=sd.quiet_dem(c))
     det, _ = add_burst(c, BURST).compile_detector_sampler(seed=5).sample(500, separate_observables=True)
     packed = np.packbits(det, axis=1, bitorder="little")
