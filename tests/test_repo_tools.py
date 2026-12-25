@@ -97,3 +97,11 @@ def test_missing_core_is_reported(monkeypatch):
     )
     with pytest.warns(RuntimeWarning, match="compiled core is missing"):
         bw.BurstAwareDecoder(c)
+
+
+def test_leaderboard_loads_a_decoder_with_dataclasses(board, tmp_path):
+    (tmp_path / "mine.py").write_text(
+        "from __future__ import annotations\nfrom dataclasses import dataclass\n\n\n"
+        "@dataclass\nclass Mine:\n    circuit: object\n\n\ndef make_decoder(circuit):\n    return Mine(circuit)\n"
+    )
+    assert board.factory(tmp_path / "mine.py")("c").circuit == "c"

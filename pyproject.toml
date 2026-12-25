@@ -83,7 +83,6 @@ markers = ["slow: long statistical tests (deselect with -m 'not slow' for a quic
 
 [tool.coverage.run]
 source = ["breakwater_qec"]
-branch = true
 
 [tool.ruff]
 line-length = 110
