@@ -498,6 +498,36 @@ def _hold_sweep(args: argparse.Namespace) -> int:
     return 0
 
 
+def _hold_recover(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import recover
+
+    rounds = [int(x) for x in args.rounds.split(",") if x.strip()]
+    r = recover.erasure_test(
+        args.distance, rounds, wait=args.wait, p=args.p, shots=args.shots, seed=args.seed
+    )
+    print(recover.table(r))
+    if args.out:
+        Path(args.out).write_text(json.dumps(recover.to_dicts(r), indent=1) + "\n")
+    return 0
+
+
+def _hold_control(args: argparse.Namespace) -> int:
+    from breakwater_qec.hold import policy
+
+    r = policy.study(
+        policy.Plan(args.distance, delay=args.delay, pause=args.pause),
+        policy.Population(size=args.size, tau=args.tau, phase=args.phase),
+        impacts=args.impacts,
+        shots=args.shots,
+        seed=args.seed,
+        progress=lambda i, n: print(f"impact {i} of {n}", file=sys.stderr),
+    )
+    print(policy.table(r))
+    if args.out:
+        Path(args.out).write_text(json.dumps(r) + "\n")
+    return 0
+
+
 def _sweep_provenance(args: argparse.Namespace) -> dict:
     """What a `hold sweep` result needs to be rerun: command, seeds, versions and where it ran."""
     import platform
@@ -1021,6 +1051,32 @@ def main(argv: list[str] | None = None) -> int:
     hs.add_argument("--seed", type=int, default=2026121501)
     hs.add_argument("--out", help="write the result as JSON")
     hs.set_defaults(func=_hold_sweep)
+    hv = hsub.add_parser(
+        "recover",
+        help="erase the ZZ merge's reports: does waiting, holding or merging again bring them back?",
+    )
+    hv.add_argument("--distance", "-d", type=int, default=5)
+    hv.add_argument("--rounds", default="1,2,3,4,6", help="new joint rounds to try (default 1,2,3,4,6)")
+    hv.add_argument("--wait", type=int, default=10, help="separate rounds before merging again (default 10)")
+    hv.add_argument("--p", type=float, default=1e-3, help="background error strength (default 1e-3)")
+    hv.add_argument("--shots", type=int, default=20000)
+    hv.add_argument("--seed", type=int, default=2026122401)
+    hv.add_argument("--out", help="write the result as JSON")
+    hv.set_defaults(func=_hold_recover)
+    hc2 = hsub.add_parser(
+        "control", help="pause, confirm, then hold or merge again: score the controller on simulated bursts"
+    )
+    hc2.add_argument("--distance", "-d", type=int, default=5)
+    hc2.add_argument("--delay", type=int, default=50, help="rounds XX is put off after a confirmed burst")
+    hc2.add_argument("--pause", type=int, default=4, help="rounds XX is put off while checking (default 4)")
+    hc2.add_argument("--size", type=float, default=2.07, help="relaxation errors of a median burst (2.07)")
+    hc2.add_argument("--tau", type=float, default=30.0, help="burst decay time in rounds (default 30)")
+    hc2.add_argument("--phase", type=float, default=0.013, help="peak phase error per round (default 0.013)")
+    hc2.add_argument("--impacts", type=int, default=16)
+    hc2.add_argument("--shots", type=int, default=256, help="shots per impact, circuit and preparation")
+    hc2.add_argument("--seed", type=int, default=2026122430)
+    hc2.add_argument("--out", help="write the result as JSON")
+    hc2.set_defaults(func=_hold_control)
     hn = hsub.add_parser(
         "need", help="how many merge reports a recovering seam needs (isolated-track theory)"
     )

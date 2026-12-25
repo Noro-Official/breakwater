@@ -58,6 +58,7 @@ class Merge:
     table: str
     measured_type: str  # "Z" for a Z-parity merge, "X" for an X-parity merge
     rounds: tuple[int, int]  # [start, stop)
+    in_frame: bool = True  # False for a merge whose outcome a later merge of the same parity replaces
 
 
 @dataclass
@@ -140,7 +141,10 @@ class Operation:
                 for n, tab in j["tables"].items()
             },
             list(j["rounds"]),
-            [Merge(m["name"], m["table"], m["measured_type"], tuple(m["rounds"])) for m in j["merges"]],
+            [
+                Merge(m["name"], m["table"], m["measured_type"], tuple(m["rounds"]), m.get("in_frame", True))
+                for m in j["merges"]
+            ],
             list(j.get("approximations", [])),
         )
         op.validate()
@@ -212,11 +216,15 @@ def cnot(
     gap: int | None = None,
     post: int = PACER_SCHEDULE["post"],
     hold: int = 0,
+    merge_again: int = 0,
 ) -> Operation:
     """PACER's lattice-surgery CNOT (control C, helper A, target T): ZZ merge of A and C, then XX merge of A and T.
 
     Defaults follow PACER's p1 schedule: 12 separate rounds, t_merge = d, a gap of t_merge, then 12 post rounds.
     hold: extra rounds the ZZ merge stays open before the split (hold the merge, `breakwater_qec.hold`).
+    merge_again: rounds of a second ZZ merge, after `gap` separate rounds and right before the XX merge. It
+    measures the same parity again, which works at any time before XX starts (PACER V48, Theorem 4), and its
+    outcome replaces the first one in the logical frame. The gate is delayed by gap + merge_again rounds.
     """
     f = lambda v: d if v is None else int(v)  # noqa: E731
     gap = f(t_merge) if gap is None else int(gap)
@@ -237,14 +245,19 @@ def cnot(
     pre_, tm, post_ = f(pre), f(t_merge), f(post)
     if hold < 0:
         raise ValueError("hold must be >= 0")
+    again = int(merge_again)
+    if again < 0 or (again and gap < 1):
+        raise ValueError("merge_again must be >= 0 and needs at least one separate round (gap) before it")
     tz = tm + int(hold)
-    rounds = ["sep"] * pre_ + ["zz"] * tz + ["sep"] * gap + ["xx"] * tm + ["post"] * post_
-    merges = [
-        Merge("zz", "zz", "Z", (pre_, pre_ + tz)),
-        Merge("xx", "xx", "X", (pre_ + tz + gap, pre_ + tz + tm + gap)),
-    ]
+    rounds = ["sep"] * pre_ + ["zz"] * tz + ["sep"] * gap + ["zz"] * again + ["xx"] * tm + ["post"] * post_
+    xx = pre_ + tz + gap + again
+    merges = [Merge("zz", "zz", "Z", (pre_, pre_ + tz), in_frame=not again)]
+    if again:
+        merges.append(Merge("zz_again", "zz", "Z", (xx - again, xx)))
+    merges.append(Merge("xx", "xx", "X", (xx, xx + tm)))
     groups = [("A", A), ("C", C), ("T", T), ("seam_zz", seam_row), ("seam_xx", seam_col)]
-    return _assemble(f"cnot_d{d}" + (f"_hold{hold}" if hold else ""), d, groups, tabs, rounds, merges)
+    name = f"cnot_d{d}" + (f"_hold{hold}" if hold else "") + (f"_again{again}" if again else "")
+    return _assemble(name, d, groups, tabs, rounds, merges)
 
 
 def parity_measurement(

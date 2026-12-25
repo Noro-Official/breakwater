@@ -15,6 +15,13 @@ correlated matching, so their numbers differ from 0.14. PACER's research modules
 which is not on PyPI and installs from the repository. See "Changed" below for how to keep the old behaviour.
 
 ### Added
+- **Merge again.** `operations.cnot(..., gap=, merge_again=)` measures a lost ZZ parity a second time, right up to the
+  start of the XX merge. The compiled circuit links the two merges, so a decoder uses both.
+- **A controller for bursts during a gate.** `hold.Controller` pauses on a hint, confirms, and only then delays XX. In
+  simulation it keeps about 70% of the fixed hold's benefit at d = 9, against 20 to 39% for the detection-count
+  trigger, both at 1% false delays. See docs/HOLD.md and docs/results/hold_policy.md.
+- `breakwater hold recover` and `breakwater hold control`, `hold.erasure_test`, and `Burst.tau_phase` for phase errors
+  that outlast the relaxation.
 - **No settings needed.** `bw.BurstAwareDecoder(circuit)` and `WindowedDecoder(circuit)` search small and large, short
   and long bursts at once. `decoder="auto"` uses matching where the code allows it, otherwise Tesseract or BP+OSD.
 - `breakwater evaluate circuit.stim` and `bw.evaluate(circuit)`: would burst-aware decoding help this circuit?
@@ -36,6 +43,7 @@ which is not on PyPI and installs from the repository. See "Changed" below for h
 - docs/DECODERS.md and `benchmarks/baselines/`: comparisons with correlated PyMatching, BP+OSD and Tesseract.
 
 ### Changed
+- Open-model circuits get their noise about 14 times faster. The circuits are identical.
 - **The false-alarm rate is 1 in 10,000 by default, not 1 in 50** (`quiet_switch_rate` in `BurstAwareDecoder`,
   `BurstAwareMatching`, `WindowedDecoder`, `trial` and the sinter decoder). At 1 in 50, the 0.14 way of
   finding bursts failed 1.5 times as often as PyMatching on burst-free d = 5 shots (758 against 491 in 4 million), so

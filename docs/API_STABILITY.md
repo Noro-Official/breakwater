@@ -16,12 +16,13 @@ removal:
 - `burst_decoder`, `BurstAwareDecoder`, `evaluate`, `Burst`, `presets` and `sinter_decoders.decoders` (from 0.15), and `breakwater_qec.engines`: the `decoder=` names,
   `build` and `configured`;
 - `breakwater_qec.hold` (from 0.13): `CnotSchedule`, `HoldScheduler`, `DetectionCountTrigger`,
-  `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`;
+  `BurstConditions`, `regime`, `cost`, `triggered_failures`, `flagship` and `rerun`, and from 0.15
+  `Controller`, `Plan` and `erasure_test`;
 - each task function's keyword options and the meaning of the columns in its `rows` and `summary`;
 - the experiment file format `breakwater.experiment/1` and the result bundle layout
   (docs/GETTING_STARTED.md);
 - the CLI commands `evaluate`, `trial`, `run`, `new`, `check`, `reliability`, `power`, `presets`, `fit-bursts` and `hold`
-  (`plan`, `reproduce`, `rerun`, `assess`, `decoders`, `confirm`), and their options.
+  (`plan`, `reproduce`, `rerun`, `assess`, `decoders`, `confirm`, `recover`, `control`), and their options.
 
 Everything else is internal: the modules under `breakwater_qec` (`burst_fit`, `stim_burst`, `hal_rise`,
 `burst_reliability`, `power` and the rest) and any name starting with an underscore. Internal code is

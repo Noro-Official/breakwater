@@ -1,0 +1,28 @@
+{
+ "summary": [
+  "**The question, fixed before the first run:** at d = 9, for strong bursts, does the evidence controller with a pause keep",
+  "at least half of the fixed hold's benefit at a false-delay rate of 1%, with fewer failures than the detection-count",
+  "trigger at the same rate? **Yes:** it keeps 70%, against 39% for the count trigger, on 256 impacts that played no part",
+  "in its design.",
+  "",
+  "What did not work or was not settled:",
+  "",
+  "- Weak bursts and very wide ones caused too few failures, or gained too little from any hold, to separate the policies.",
+  "- The pause adds less than the better evidence does. At d = 11 its own gain is not resolved.",
+  "- Merging again and holding are equally good after the pause. Neither beats the other.",
+  "- At d = 13 the study was started but not finished, so there is no result."
+ ],
+ "after": [
+  "## How this was run",
+  "",
+  "- `python benchmarks/hold_policy.py run`, seeds as in the script. A pilot on 64 other impacts showed that the evidence",
+  "  must watch the XX seam as well as the ZZ seam. The pilot is not included here.",
+  "- `python benchmarks/hold_evidence_pacer.py` with the released PACER simulator. Its readout tables were rebuilt on this",
+  "  machine, so they are not byte-identical to the published ones.",
+  "- `python benchmarks/hold_merge_link.py` and `breakwater hold recover -d 9`.",
+  "- The open model's burst strength is calibrated: impacts of 5 keV or more fail the standard gate about as often as",
+  "  PACER V48 reports (3.6% in Z preparation). Its footprint and the split between check and data qubits come from the",
+  "  PACER simulator's own channels.",
+  "- Stim 1.16, PyMatching 2.4, two CPU cores, about two and a half hours."
+ ]
+}

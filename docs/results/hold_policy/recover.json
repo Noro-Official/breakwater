@@ -1,0 +1,114 @@
+[
+ {
+  "way": "wait",
+  "rounds": 10,
+  "shots": 20000,
+  "failures": 10016,
+  "rate": 0.5008
+ },
+ {
+  "way": "hold",
+  "rounds": 1,
+  "shots": 20000,
+  "failures": 2006,
+  "rate": 0.1003
+ },
+ {
+  "way": "again",
+  "rounds": 1,
+  "shots": 20000,
+  "failures": 2051,
+  "rate": 0.10255
+ },
+ {
+  "way": "again, linked",
+  "rounds": 1,
+  "shots": 20000,
+  "failures": 1969,
+  "rate": 0.09845
+ },
+ {
+  "way": "hold",
+  "rounds": 2,
+  "shots": 20000,
+  "failures": 1541,
+  "rate": 0.07705
+ },
+ {
+  "way": "again",
+  "rounds": 2,
+  "shots": 20000,
+  "failures": 1838,
+  "rate": 0.0919
+ },
+ {
+  "way": "again, linked",
+  "rounds": 2,
+  "shots": 20000,
+  "failures": 1558,
+  "rate": 0.0779
+ },
+ {
+  "way": "hold",
+  "rounds": 3,
+  "shots": 20000,
+  "failures": 113,
+  "rate": 0.00565
+ },
+ {
+  "way": "again",
+  "rounds": 3,
+  "shots": 20000,
+  "failures": 120,
+  "rate": 0.006
+ },
+ {
+  "way": "again, linked",
+  "rounds": 3,
+  "shots": 20000,
+  "failures": 110,
+  "rate": 0.0055
+ },
+ {
+  "way": "hold",
+  "rounds": 4,
+  "shots": 20000,
+  "failures": 55,
+  "rate": 0.00275
+ },
+ {
+  "way": "again",
+  "rounds": 4,
+  "shots": 20000,
+  "failures": 56,
+  "rate": 0.0028
+ },
+ {
+  "way": "again, linked",
+  "rounds": 4,
+  "shots": 20000,
+  "failures": 68,
+  "rate": 0.0034
+ },
+ {
+  "way": "hold",
+  "rounds": 6,
+  "shots": 20000,
+  "failures": 4,
+  "rate": 0.0002
+ },
+ {
+  "way": "again",
+  "rounds": 6,
+  "shots": 20000,
+  "failures": 2,
+  "rate": 0.0001
+ },
+ {
+  "way": "again, linked",
+  "rounds": 6,
+  "shots": 20000,
+  "failures": 0,
+  "rate": 0.0
+ }
+]
