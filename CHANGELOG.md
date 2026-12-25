@@ -8,6 +8,11 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- **Memory across shots.** `bw.StreamDecoder(circuit)` carries evidence of a burst from one shot to the next, for bursts that
+  outlast a shot. In simulation it fails 1.2 to 1.9 times less often than `BurstAwareDecoder` on such bursts, at d = 5 and 7,
+  with no measurable loss on ordinary shots. `offline=True` also uses later shots, and `calibrate` learns
+  a device's own background noise from its ordinary shots. See docs/DECODERS.md and `examples/10_memory_across_shots.py`.
+- `research/experiments/burst_fit/extract_bursts.py` copies the shots around the ten Willow bursts into one small file.
 - **Merge again.** `operations.cnot(..., gap=, merge_again=)` measures a lost ZZ parity a second time, right up to the
   start of the XX merge. The compiled circuit links the two merges, so a decoder uses both.
 - **A controller for bursts during a gate.** `hold.Controller` pauses on a hint, confirms, and only then delays XX. In
