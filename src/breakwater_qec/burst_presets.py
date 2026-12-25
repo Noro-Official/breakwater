@@ -69,6 +69,7 @@ KURILOVICH_2025 = Source("Kurilovich et al., arXiv:2506.18228 (2025)", ARXIV + "
 ACHARYA_2024 = Source("Acharya et al., arXiv:2408.13687 (2024)", ARXIV + "2408.13687")
 HARRINGTON_2025 = Source("Harrington et al., Nature Communications 16 (2025)", ARXIV + "2402.03208")
 LI_2025 = Source("Li et al., Nature Communications 16, 4677 (2025)", ARXIV + "2402.04245")
+CARDANI_2021 = Source("Cardani et al., Nature Communications 12, 2733 (2021)", ARXIV + "2005.02286")
 WILLOW_2024_DATA = Source(
     "Google Quantum AI data, Zenodo 10.5281/zenodo.13273331 (2024)",
     "https://doi.org/10.5281/zenodo.13273331",
@@ -195,6 +196,20 @@ PRESETS: dict[str, PhysicalBurst] = {
                 "breakwater_qec.monitoring.",
             ),
         ),
+         PhysicalBurst(
+            "gran_sasso_above_ground_2021",
+            "Radioactivity-induced quasiparticle bursts in superconducting resonators above ground (Gran Sasso)",
+            (CARDANI_2021,),
+            rate_per_s=0.076,
+            notes=(
+                "Burst rate ~76 mHz (1 every 10-13 s) measured above ground; "
+                "drops to 2.6 mHz (~30x lower) deep underground with lead shielding.",
+                "Time-correlated quasiparticle bursts observed across at least 10 mm^2 "
+                "on sapphire substrates (Fig. 1). Decay time and per-qubit T1 not "
+                "reported in circuit units: use another preset or a fit.",
+            ),
+        ),
+
     )
 }
 
@@ -216,6 +231,8 @@ ALIASES = {
     "gap_engineered": "gap_engineered_phase_2025",
     "baqis": "baqis_tantalum_2025",
     "tantalum": "baqis_tantalum_2025",
+      "gran_sasso": "gran_sasso_above_ground_2021",
+
 }
 
 
