@@ -26,6 +26,9 @@ Breakwater reweights it for each candidate burst.
 noisy = bw.add_bursts(circuit, preset="sycamore_2022")
 ```
 
+**Does your decoder use the measurement history?** [Long bursts on a repetition code](../CHAINS.md) has labelled shots in a
+few lines.
+
 **Compare in public.** The [leaderboard](https://github.com/Noro-Official/breakwater/blob/main/leaderboard/README.md) has
 fixed shots with sealed answers. You send predictions, not code.
 
