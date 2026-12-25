@@ -8,6 +8,10 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- Stim's generated repetition codes work without adding coordinates first.
+- `Burst(checks_only=True)`: a burst that makes check measurements unreliable and leaves the final data readout alone.
+- `ImpactBatch.save` writes labelled shots to one .npz file for another decoder. See docs/CHAINS.md and
+  `examples/10_bursts_on_a_chain.py`.
 - **A burst-decoding leaderboard** (`leaderboard/`): fixed shots, sealed answers, and entries made of predictions only.
 - `scripts/reproduce.py` checks the README's headline numbers with one command. CI runs it on every release.
 - `benchmarks/google_2022.py`, burst-aware decoding on Google's public 2022 surface-code shots. Not run yet.

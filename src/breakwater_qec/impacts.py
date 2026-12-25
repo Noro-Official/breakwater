@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -38,6 +39,7 @@ from .stim_burst import (
     PRODUCT_MEASUREMENTS,
     Burst,
     check_circuit,
+    check_qubits,
     round_plan,
 )
 
@@ -157,6 +159,59 @@ class ImpactBatch:
         """
         return (np.asarray(predictions, bool) != self.observables).any(axis=1)
 
+    def save(
+        self, path, *, circuit=None, burst: Burst | None = None, predictions: dict | None = None, **notes
+    ):
+        """Write the shots for someone else's decoder: one .npz file that needs only NumPy to read.
+
+        It holds ``detectors`` (in Stim order), ``observables``, ``shot`` and the labels ``x``, ``y``, ``onset``,
+        ``scale`` and ``hit``, one row per shot. Keep the labels away from a decoder that is meant to find the burst.
+
+        Parameters
+        ----------
+        path : str or path
+            Where to write; ``.npz`` is added if missing.
+        circuit : stim.Circuit, optional
+            The burst-free circuit, stored as text under ``circuit``.
+        burst : stim_burst.Burst, optional
+            The template, stored as JSON under ``burst``: footprint, decay time in rounds and peak strengths.
+        predictions : dict, optional
+            Decoder name to predicted flips, each stored as ``predictions_<name>``.
+        **notes
+            Anything else worth recording, such as ``cycle_time_us=1.1``; stored as JSON under ``notes``.
+
+        Returns
+        -------
+        pathlib.Path
+        """
+        import json
+        from dataclasses import asdict
+        from pathlib import Path
+
+        out: dict[str, Any] = {
+            "detectors": self.detectors,
+            "observables": self.observables,
+            "shot": np.arange(len(self.detectors)),
+        }
+        out |= self.impacts
+        for name, flips in (predictions or {}).items():
+            flips = np.asarray(flips, bool)
+            if flips.shape != self.observables.shape:
+                raise ValueError(
+                    f"predictions[{name!r}] has shape {flips.shape}, expected {self.observables.shape}"
+                )
+            out[f"predictions_{name}"] = flips
+        if circuit is not None:
+            out["circuit"] = np.array(str(circuit))
+        if burst is not None:
+            out["burst"] = np.array(json.dumps(asdict(burst), default=sorted).replace("Infinity", "1e999"))
+        if notes:
+            out["notes"] = np.array(json.dumps(notes))
+        path = Path(path)
+        path = path if path.suffix == ".npz" else path.with_name(path.name + ".npz")
+        np.savez_compressed(path, **out)
+        return path
+
 
 def _strength(template: Burst, qxy: np.ndarray, x, y, onset, r: float, kind: str) -> np.ndarray:
     """(qubits, shots) burst strength at round r for per-shot impacts."""
@@ -243,12 +298,13 @@ def sample_impacts(
     imp: dict[str, list[np.ndarray]] = {"x": [], "y": [], "onset": [], "scale": [], "hit": []}
     done = 0
     idx = {int(q): i for i, q in enumerate(qubits)}
+    checks = check_qubits(circuit)
     while done < shots:
         n = min(batch_size, shots - done)
         pos, on, sc, hit = dist.draw(rng, n, lo, hi, template.length, rounds)
         on_eff = np.where(hit, on, np.inf)  # shots without a burst never reach their onset
         sim = stim.FlipSimulator(batch_size=n, num_qubits=nq, seed=int(rng.integers(2**63)))
-        shot = _Shots(sim, rng, template, qubits, qxy, f, pos, on_eff, sc, nq, n, idx)
+        shot = _Shots(sim, rng, template, qubits, qxy, f, pos, on_eff, sc, nq, n, idx, checks)
         for i, inst in enumerate(flat):
             if i in starts:
                 shot.round_noise(starts[i])
@@ -285,6 +341,7 @@ class _Shots:
     nq: int
     n: int
     index: dict
+    checks: frozenset = frozenset()
 
     def _apply(self, pauli: str, qs: np.ndarray, hit: np.ndarray) -> None:
         if not hit.any():
@@ -344,6 +401,8 @@ class _Shots:
             [self.index[t.value] for t in inst.targets_copy() if t.is_qubit_target and t.value in self.index],
             int,
         )
+        if self.template.checks_only:
+            rows = rows[np.isin(self.qubits[rows], list(self.checks))]
         if not len(rows):
             return
         s = self._strength(rows, r, "meas")
