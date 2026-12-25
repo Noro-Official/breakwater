@@ -12,6 +12,9 @@ showed no resolved decrease without it, reaching 230 times fewer failures at d =
     r = hold.flagship()                               # recompute the paper's result from published counts
     print(r.report())
 
+A lost ZZ parity can also be recovered by merging again, up to the moment the XX merge starts. `Controller` decides when
+to pause, when a burst is confirmed and when to carry on; `erasure_test` shows what brings a lost parity back.
+
 `assess` runs the hold on your own detection-event data; `compare_decoders` runs any decoder under it; `rerun` re-simulates published impacts with the released PACER simulator (a separate checkout).
 """
 
@@ -27,6 +30,8 @@ from breakwater_qec.hold.analysis import (
 from breakwater_qec.hold.decoders import DecoderComparison
 from breakwater_qec.hold.decoders import compare as compare_decoders
 from breakwater_qec.hold.own_data import Assessment, ReplayConfig, assess
+from breakwater_qec.hold.policy import Controller, Plan
+from breakwater_qec.hold.recover import erasure_test
 from breakwater_qec.hold.schedule import (
     DEFAULT_HOLD,
     BurstConditions,
@@ -51,14 +56,17 @@ __all__ = [
     "DISTANCES",
     "BurstConditions",
     "CnotSchedule",
+    "Controller",
     "DataIntegrityError",
     "DetectionCountTrigger",
     "FlagshipResult",
     "HoldCost",
     "HoldScheduler",
+    "Plan",
     "RegimeCheck",
     "RerunResult",
     "cost",
+    "erasure_test",
     "find_simulator",
     "flagship",
     "paired_ratio_interval",

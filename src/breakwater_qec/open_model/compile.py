@@ -53,11 +53,16 @@ def compile_operation(
     check_shots: int = 96,
     prep: dict | None = None,
     measure: dict | None = None,
+    link_merges: bool = True,
 ) -> CompiledOperation:
     """`prep` / `measure` override the basis per region for patch data (e.g. a helper patch prepared in X
     and measured in Z, as in a lattice-surgery CNOT). Seam data of a merge measuring P are prepared and
     measured in the opposite basis, so the merge measures the P-type logical product and the split
-    restores the patches."""
+    restores the patches.
+
+    link_merges: when an operation measures the same parity in two merges, add one detector that compares the
+    last reports of the first with the first reports of the second, so a decoder uses both. False leaves the
+    merges unconnected: only the later outcome counts, as in the matcher of PACER V48."""
     prep, measure = dict(prep or {}), dict(measure or {})
     import stim  # noqa: PLC0415  (optional dependency: breakwater-qec[open])
 
@@ -191,6 +196,9 @@ def compile_operation(
         if outs and all(d["basis"] == t for d in outs) and len(outs) == len(sup):
             cands.append(([last["rec"]] + [d["rec"] for d in outs], (x, y, last["round"] + 1)))
 
+    links = _merge_links(op, by_anc) if link_merges else []
+    cands += links
+
     ref = c.compile_sampler(seed=1).sample(check_shots)
 
     def det(recs: list[int]) -> bool:
@@ -201,6 +209,7 @@ def compile_operation(
     seen: set[tuple[int, ...]] = set()
     echelon: dict[int, int] = {}  # highest record -> reduced record set (GF(2)), to drop redundant detectors
     redundant = 0
+    detectors: list[str] = []  # as text: Stim parses it far faster than it appends from Python
     for recs, coord in cands:
         key = tuple(sorted(recs))
         if key in seen or not det(recs):
@@ -222,7 +231,9 @@ def compile_operation(
         kept.append(recs)
         # Stim reports detectors and observables relative to the noiseless reference, so a deterministic -1
         # parity is as good as +1
-        c.append("DETECTOR", [stim.target_rec(r_ - n_meas) for r_ in recs], list(coord))
+        rec_text = " ".join(f"rec[{r_ - n_meas}]" for r_ in recs)
+        detectors.append(f"DETECTOR({', '.join(repr(float(v_)) for v_ in coord)}) {rec_text}")
+    c += stim.Circuit("\n".join(detectors))
 
     # ---------------------------------------------------------------- observables
     # Candidate terms: every row and column of every patch's data measured in one basis, the seam data on
@@ -269,12 +280,31 @@ def compile_operation(
         "observables": obs_names,
         "observable_terms": len(terms),
         "redundant_detectors_dropped": redundant,
+        "merge_links": sum(tuple(sorted(recs)) in seen for recs, _ in links),
         "rounds": R,
         "qubits": len(sites),
     }
     return CompiledOperation(
         c, basis, qi, {qi[s]: op.coordinates[s] for s in sites}, anc_recs, data_recs, R, obs_names, report
     )
+
+
+def _merge_links(op: Operation, by_anc: dict[int, list[dict]]) -> list[tuple[list[int], tuple]]:
+    """One candidate detector per pair of consecutive merges on the same table: their outcomes agree.
+
+    Each new check gives a fresh random report when a merge is made again, but the product over the new checks
+    is the joint parity itself, which separate rounds leave alone."""
+    out = []
+    for m in op.merges:
+        earlier = [e for e in op.merges if e.table == m.table and e.rounds[1] <= m.rounds[0]]
+        if not earlier:
+            continue
+        ends = (max(e.rounds[1] for e in earlier) - 1, m.rounds[0])
+        new = [a for a, (t, _s) in op.tables[m.table].items() if a in op.merge_only and t == m.measured_type]
+        recs = [r["rec"] for a in new for r in by_anc[a] if r["round"] in ends]
+        x, y = np.mean([op.coordinates[a] for a in new], axis=0)
+        out.append((recs, (float(x), float(y), m.rounds[0])))
+    return out
 
 
 def _candidate_terms(
@@ -290,6 +320,8 @@ def _candidate_terms(
             recs = [d_["rec"] for d_ in ds if op.coordinates[d_["site"]][axis] == v]
             terms.append((f"{b}{'row' if b == 'Z' else 'col'}_{reg}@{v}", recs))
     for m in op.merges:
+        if not m.in_frame:
+            continue
         first = m.rounds[0]
         recs = [
             a["rec"]
@@ -331,18 +363,18 @@ def _probe_circuit(c):
     """A weakly noisy copy (uniform depolarizing after every gate) used only to test observables."""
     import stim  # noqa: PLC0415
 
-    out = stim.Circuit()
+    lines = []
     for inst in c.flattened():
-        out.append(inst)
-        qs = [t.value for t in inst.targets_copy() if t.is_qubit_target]
-        if inst.name in ("CX",):
-            out.append("DEPOLARIZE2", qs, 1e-3)
-        elif inst.name in ("R", "RX", "H"):
-            out.append("DEPOLARIZE1", qs, 1e-3)
-        elif inst.name in ("M", "MX"):
-            out.pop()
-            out.append(inst.name, qs, 1e-3)
-    return out
+        text = str(inst)
+        gate, _, targets = text.partition(" ")
+        if gate in ("M", "MX"):
+            text = f"{gate}(0.001) {targets}"
+        lines.append(text)
+        if gate == "CX":
+            lines.append(f"DEPOLARIZE2(0.001) {targets}")
+        elif gate in ("R", "RX", "H"):
+            lines.append(f"DEPOLARIZE1(0.001) {targets}")
+    return stim.Circuit("\n".join(lines))
 
 
 def _is_logical(probe, obs: list[list[int]], n_meas: int) -> bool:
