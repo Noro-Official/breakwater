@@ -433,14 +433,20 @@ class BurstAwareDecoder:
         BurstAwareDecoder(error_model, burst=template)                                    # no circuit
 
     The first argument is a circuit, an error model, or a path to a .stim or .dem file. With no preset or
-    burst it searches small and large, short and long bursts at once; naming the right kind does better.
+    burst it searches bursts of several sizes and lengths at once; naming the right kind does better.
     `decoder` takes what `burst_decoder` takes; "auto" picks matching where the code allows it. The template's position and onset do not matter: candidates
     cover every position and round.
 
     `quiet_switch_rate` (default 1 in 10,000) is the share of burst-free shots that may use a burst model. Raise
-    it, to 0.02 say, only when a good part of your shots contain a burst, as in a simulation of bursts. Options for the search (quiet_switch_rate, calibration_shots, seed,
-    spacing, onset_step, reach, threshold, candidates, cache_size, correlated) go to
-    `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
+    it, to 0.02 say, only when a good part of your shots contain a burst, as in a simulation of bursts.
+
+    `recheck="tesseract"` decodes the shots matching is least sure of again with a slower, more accurate decoder
+    (anything `decoder` takes); `recheck_gap` sets how unsure, and `.last_rechecked` says which shots those were.
+    `burst_lasts=30` says the shots of each batch are consecutive and a burst lasts about 30 of them, so that one
+    shot's evidence counts for the next. Leave it out for shots that were sampled independently.
+
+    Options for the search (quiet_switch_rate, calibration_shots, seed, spacing, onset_step, reach, threshold,
+    candidates, cache_size, correlated) go to `burst_decode.BurstAwareDecoder`; the rest go to `preset_burst`.
     """
 
     _DECODER_OPTIONS = {
@@ -455,6 +461,9 @@ class BurstAwareDecoder:
         "reach",
         "correlated",
         "confirm",
+        "recheck",
+        "recheck_gap",
+        "burst_lasts",
     }
 
     def __init__(
@@ -530,6 +539,10 @@ class BurstAwareDecoder:
     @property
     def last_choice(self):
         return self.decoder.last_choice
+
+    @property
+    def last_rechecked(self):
+        return self.decoder.last_rechecked
 
     @property
     def candidates(self):

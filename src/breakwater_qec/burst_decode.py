@@ -39,6 +39,7 @@ import numpy as np
 from .evidence import Evidence
 from .matchability import matcher_for
 from .open_model.decoders import firing_probabilities
+from .recheck import DEFAULT_GAP, GapMatcher
 from .stim_burst import Burst, add_burst
 
 
@@ -86,7 +87,7 @@ def alarm_threshold(best, rate: float, bound: float = math.inf) -> float:
 
 
 def default_templates(model) -> list[Burst]:
-    """The bursts searched for when the user names none: small and large, short and long, scaled to the code.
+    """The bursts searched for when the user names none: small, large and short, large and long, scaled to the code.
 
     Sizes are in units of the spacing between neighbouring positions of `model` (a `BurstModel` or
     `DemBurstModel`), and times in units of the shot's length. docs/QUICKSTART.md has measured results."""
@@ -95,10 +96,11 @@ def default_templates(model) -> list[Burst]:
     xy = np.unique(model.positions(), axis=0)
     near = cKDTree(xy).query(xy, k=2)[0][:, 1] if len(xy) > 1 else np.ones(1)
     unit, rounds = float(np.median(near)), model.rounds()
+    short, long = max(2.0, rounds / 4), 3.0 * rounds
+    # A small, short burst is left out: it doubled the candidates, and helped only bursts under one spacing, by 1.5%.
     return [
         Burst(x=0, y=0, length=size * unit, tau=tau, p_depol=0.05, p_phase=0.03, p_meas=0.05)
-        for size in (1.5, 4.0)
-        for tau in (max(2.0, rounds / 4), 3.0 * rounds)
+        for size, tau in ((1.5, long), (4.0, short), (4.0, long))
     ]
 
 
@@ -150,6 +152,9 @@ class BurstAwareDecoder:
         correlated: bool = False,
         decoder="matching",
         confirm: bool = False,
+        recheck=None,
+        recheck_gap: float = DEFAULT_GAP,
+        burst_lasts: float | None = None,
         **grid_kw,
     ):
 
@@ -161,6 +166,14 @@ class BurstAwareDecoder:
             raise ValueError("decoders other than matching need method='reweight'")
         if correlated and method != "reweight":
             raise ValueError("correlated matching needs method='reweight'")
+        if recheck is not None and (decoder != "matching" or method != "reweight"):
+            raise ValueError(
+                "recheck= needs the matching decoder: it re-decodes the shots matching is unsure of"
+            )
+        if burst_lasts is not None and not burst_lasts >= 1:
+            raise ValueError(f"burst_lasts is a number of shots, at least 1, got {burst_lasts}")
+        self.recheck, self.recheck_gap, self.burst_lasts = recheck, recheck_gap, burst_lasts
+        self.quiet_switch_rate = quiet_switch_rate
         self.candidates = (
             candidates
             if candidates is not None
@@ -186,6 +199,11 @@ class BurstAwareDecoder:
             self.cache_size = cache_size
         if self.cache_size is not None and self.cache_size < 1:
             raise ValueError("cache_size must be at least 1, or None")
+        # With `recheck`, each burst model also needs a gap matcher and sometimes a slow decoder.
+        self._gap_matchers: OrderedDict[int, object] = OrderedDict()
+        self._second: OrderedDict[int, object] = OrderedDict()
+        if recheck is not None and self.cache_size is not None:
+            self.cache_size = max(1, self.cache_size // 3)
         W, c0 = [], []
         table: Evidence | None = None
         if method == "reweight":
@@ -243,6 +261,11 @@ class BurstAwareDecoder:
 
             self.calibrate(quiet, quiet_switch_rate, calibration_shots, seed)
         self.last_choice: np.ndarray | None = None
+        self.last_rechecked: np.ndarray | None = None
+        if burst_lasts is not None and self.evidence is None:
+            raise ValueError(
+                "burst_lasts= needs matching, the default threshold and Breakwater's compiled core (a published wheel)"
+            )
 
     def calibrate(self, sample, rate: float, shots: int = 20_000, seed: int = 1) -> None:
         """Set the thresholds so that a share `rate` of burst-free shots uses a burst model.
@@ -264,15 +287,23 @@ class BurstAwareDecoder:
 
     def matcher(self, k: int):
         """Candidate k's matcher, built on first use (reweight) or at construction (rebuild)."""
-        if k in self._matchers:
-            self._matchers.move_to_end(k)
-            return self._matchers[k]
-        m = self.model.decoder(self._burst(self.candidates[k]), self.engine, correlated=self.correlated)
-        self._matchers[k] = m
-        if self.cache_size is not None:
-            while len(self._matchers) > self.cache_size:
-                self._matchers.popitem(last=False)
-        return m
+        return self._kept(
+            self._matchers,
+            k,
+            lambda: self.model.decoder(
+                self._burst(self.candidates[k]), self.engine, correlated=self.correlated
+            ),
+        )
+
+    def _kept(self, cache, k: int, make):
+        """`cache[k]`, made if missing; the least recently used entries go once there are `cache_size`."""
+        if k in cache:
+            cache.move_to_end(k)
+            return cache[k]
+        cache[k] = made = make()
+        while self.cache_size is not None and len(cache) > self.cache_size:
+            cache.popitem(last=False)
+        return made
 
     @property
     def matchers(self) -> list:
@@ -313,21 +344,60 @@ class BurstAwareDecoder:
 
     def choose(self, det: np.ndarray) -> np.ndarray:
         """The candidate each shot is decoded with, or -1 for the quiet model."""
+        if self.burst_lasts is not None:
+            return self._choose_in_order(np.asarray(det).astype(np.uint8))
         arg, value = self.weigh(det)
         return np.where(
             value > (self.threshold if self.evidence is None else self.evidence_threshold), arg, -1
         )
 
+    def _choose_in_order(self, det: np.ndarray) -> np.ndarray:
+        """`choose` for consecutive shots: evidence in one shot makes a burst likelier in the next.
+
+        A two-state chain: a burst starts at a rate that puts a share `quiet_switch_rate` of shots inside one, and
+        ends in each shot with probability 1/burst_lasts. Only this shot and earlier ones count."""
+        assert self.evidence is not None and self.burst_lasts is not None
+        arg, value = self.evidence(det)
+        gain = value - math.log(max(1, len(self.candidates)))  # the burst's place is as unknown as before
+        end = 1.0 / self.burst_lasts
+        start = self.quiet_switch_rate * end
+        p, on = self.quiet_switch_rate, np.zeros(len(det), bool)
+        for i, g in enumerate(gain.tolist()):
+            odds = math.log(p / (1 - p)) + g
+            on[i] = odds > 0
+            q = 1 / (1 + math.exp(-min(max(odds, -700.0), 700.0)))
+            p = q * (1 - end) + (1 - q) * start
+            p = min(max(p, 1e-300), 1 - 1e-12)
+        return np.where(on, arg, -1)
+
+    def _second_opinion(self, k: int, det: np.ndarray, pred: np.ndarray) -> np.ndarray:
+        """Decode again, in place, the shots whose answer in `pred` matching is unsure of. Returns which."""
+        burst = None if k < 0 else self._burst(self.candidates[k])
+        matcher = self._kept(
+            self._gap_matchers,
+            k,
+            lambda: GapMatcher(self.model.detector_error_model(burst)),
+        )
+        unsure = matcher.gaps(det, pred) < self.recheck_gap
+        if unsure.any():
+            slow = self._kept(self._second, k, lambda: self.model.decoder(burst, self.recheck))
+            pred[unsure] = np.asarray(slow.decode_batch(det[unsure])).reshape(int(unsure.sum()), -1)
+        return unsure
+
     def decode_batch(self, det: np.ndarray) -> np.ndarray:
         choice = self.choose(det)
+        again = np.zeros(len(det), bool)
         pred = np.zeros((len(det), self.quiet_observables), np.uint8)
         # Matchers already in the cache go first: in plain order, a batch that needs more than fit would evict
         # each one just before its turn.
         for k in sorted(np.unique(choice).tolist(), key=lambda k: k not in self._matchers):
             rows = np.nonzero(choice == k)[0]
             m = self.quiet if k < 0 else self.matcher(int(k))
-            pred[rows] = np.asarray(m.decode_batch(det[rows])).reshape(len(rows), -1)
-        self.last_choice = choice
+            got = np.array(m.decode_batch(det[rows]), np.uint8).reshape(len(rows), -1)
+            if self.recheck is not None:
+                again[rows] = self._second_opinion(int(k), np.asarray(det)[rows], got)
+            pred[rows] = got
+        self.last_choice, self.last_rechecked = choice, again
         return pred
 
     def locate(self, det: np.ndarray) -> list[Candidate | None]:
