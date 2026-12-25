@@ -16,3 +16,6 @@ site/
 src/breakwater_qec/_core*.so
 src/breakwater_qec/_core*.pyd
 build/
+
+# Stray logs
+*.log

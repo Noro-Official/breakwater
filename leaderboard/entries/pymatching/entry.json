@@ -1,0 +1,11 @@
+{
+ "name": "PyMatching",
+ "authors": "run by the maintainer",
+ "method": "Uncorrelated matching with the background noise",
+ "link": "https://github.com/oscarhiggott/PyMatching",
+ "us_per_shot": {
+  "surface_d5": 3.8,
+  "surface_d7": 10.8,
+  "surface_d7_long": 9.4
+ }
+}

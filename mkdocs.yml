@@ -22,6 +22,12 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Quickstart: QUICKSTART.md
+  - "Start here if you":
+      - build or compare decoders: for/DECODER_BUILDERS.md
+      - run a device: for/EXPERIMENTALISTS.md
+      - work on lattice surgery: for/LATTICE_SURGERY.md
+  - What it can do: FEATURES.md
+  - What the evidence shows: EVIDENCE.md
   - "Analysis tasks (layouts, reliability, planning)": GETTING_STARTED.md
   - API reference: API.md
   - API stability: API_STABILITY.md

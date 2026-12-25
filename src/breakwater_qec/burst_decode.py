@@ -31,6 +31,7 @@ path is tested against.
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -195,6 +196,14 @@ class BurstAwareDecoder:
             q0 = self.model.detector_probabilities(None)
             if confirm and threshold is None and decoder == "matching" and self.candidates:
                 table = Evidence.build(self.model, len(self.candidates))
+                if table is None:
+                    warnings.warn(
+                        "Breakwater's compiled core is missing, so bursts are found less often and decoding is slower. "
+                        "Install a published wheel (pip install breakwater-qec), or install a C compiler and "
+                        "reinstall from source.",
+                        RuntimeWarning,
+                        stacklevel=3,
+                    )
             for k, c in enumerate(self.candidates):
                 logs = self.model.symptom_log(self._burst(c))
                 if table is not None:

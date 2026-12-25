@@ -8,6 +8,11 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- **A burst-decoding leaderboard** (`leaderboard/`): fixed shots, sealed answers, and entries made of predictions only.
+- `scripts/reproduce.py` checks the README's headline numbers with one command. CI runs it on every release.
+- `benchmarks/google_2022.py`, burst-aware decoding on Google's public 2022 surface-code shots. Not run yet.
+- A shorter README, with separate pages for decoder builders, experimentalists and lattice-surgery researchers.
+- A warning when the compiled core is missing. Before, decoding quietly became slower and less accurate.
 - **Merge again.** `operations.cnot(..., gap=, merge_again=)` measures a lost ZZ parity a second time, right up to the
   start of the XX merge. The compiled circuit links the two merges, so a decoder uses both.
 - **A controller for bursts during a gate.** `hold.Controller` pauses on a hint, confirms, and only then delays XX. In
