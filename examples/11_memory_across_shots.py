@@ -3,7 +3,7 @@
 A burst that fades over hundreds of rounds covers many shots. BurstAwareDecoder looks at each on its own; StreamDecoder
 carries the evidence from one to the next. Simulated, a few seconds.
 
-    python examples/10_memory_across_shots.py
+    python examples/11_memory_across_shots.py
 """
 
 import numpy as np

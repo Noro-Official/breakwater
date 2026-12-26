@@ -31,6 +31,9 @@ which is not public; their tests skip without it.
 
 ## Benchmark submissions
 
+To enter a decoder that must cope with unannounced bursts, use the [leaderboard](leaderboard/README.md). You send
+predictions, not code. The layout benchmark below asks a different question.
+
 See [docs/BENCHMARK.md](docs/BENCHMARK.md). Open a pull request adding your run folder under
 `benchmarks/submissions/<name>/` with its `bench.json` and the file defining your policy or decoder;
 `breakwater bench validate` must pass on it.

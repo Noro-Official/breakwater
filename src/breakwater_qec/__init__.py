@@ -73,7 +73,7 @@ from breakwater_qec.records import IntegrityError, TaskTable
 from breakwater_qec.stim_burst import Burst
 from breakwater_qec.stream import StreamDecoder
 
-__version__ = "0.15.0.dev0"
+__version__ = "0.15.0"
 
 __all__ = [
     "hold",

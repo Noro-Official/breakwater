@@ -11,8 +11,26 @@ All notable changes to Breakwater are recorded here. The format follows
 - **Memory across shots.** `bw.StreamDecoder(circuit)` carries evidence of a burst from one shot to the next, for bursts that
   outlast a shot. In simulation it fails 1.2 to 1.9 times less often than `BurstAwareDecoder` on such bursts, at d = 5 and 7,
   with no measurable loss on ordinary shots. `offline=True` also uses later shots, and `calibrate` learns
-  a device's own background noise from its ordinary shots. See docs/DECODERS.md and `examples/10_memory_across_shots.py`.
+  a device's own background noise from its ordinary shots. See docs/DECODERS.md and `examples/11_memory_across_shots.py`.
 - `research/experiments/burst_fit/extract_bursts.py` copies the shots around the ten Willow bursts into one small file.
+
+## [0.15.0] - no settings needed
+
+**Upgrading changes two defaults.** The false-alarm rate is now 1 in 10,000 (it was 1 in 50), and
+`burst_matching`, `BurstAwareMatching`, `failure_rates`, `burst_decode.compare` and the sinter decoder use
+correlated matching, so their numbers differ from 0.14. PACER's research modules moved to `breakwater-pacer`,
+which is not on PyPI and installs from the repository. See "Changed" below for how to keep the old behaviour.
+
+### Added
+- Stim's generated repetition codes work without adding coordinates first.
+- `Burst(checks_only=True)`: a burst that makes check measurements unreliable and leaves the final data readout alone.
+- `ImpactBatch.save` writes labelled shots to one .npz file for another decoder. See docs/CHAINS.md and
+  `examples/10_bursts_on_a_chain.py`.
+- **A burst-decoding leaderboard** (`leaderboard/`): fixed shots, sealed answers, and entries made of predictions only.
+- `scripts/reproduce.py` checks the README's headline numbers with one command. CI runs it on every release.
+- `benchmarks/google_2022.py`, burst-aware decoding on Google's public 2022 surface-code shots. Not run yet.
+- A shorter README, with separate pages for decoder builders, experimentalists and lattice-surgery researchers.
+- A warning when the compiled core is missing. Before, decoding quietly became slower and less accurate.
 - **Merge again.** `operations.cnot(..., gap=, merge_again=)` measures a lost ZZ parity a second time, right up to the
   start of the XX merge. The compiled circuit links the two merges, so a decoder uses both.
 - **A controller for bursts during a gate.** `hold.Controller` pauses on a hint, confirms, and only then delays XX. In

@@ -81,9 +81,9 @@ def test_helpful_errors():
         bw.add_bursts(c)
     with pytest.raises(TypeError):
         bw.add_bursts(c, burst=Burst(x=0, y=0, p_depol=0.1), p_depol=0.2)
-    rep = stim.Circuit.generated("repetition_code:memory", distance=5, rounds=5)
+    bare = stim.Circuit("\n".join(x for x in str(c).splitlines() if not x.startswith("QUBIT_COORDS")))
     with pytest.raises(ValueError, match="with_line_coords"):
-        bw.add_bursts(rep, **WILLOW)
+        bw.add_bursts(bare, **WILLOW)
 
 
 def test_repetition_code_with_line_coords():

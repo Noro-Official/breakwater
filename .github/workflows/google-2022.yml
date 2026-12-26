@@ -1,0 +1,27 @@
+name: google-2022
+
+# Burst-aware decoding on Google's public 2022 surface-code shots (benchmarks/google_2022.py). Started by hand.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[open]"
+      - run: |
+          set -o pipefail
+          python benchmarks/google_2022.py --out google_2022 | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: google_2022
+          path: google_2022/

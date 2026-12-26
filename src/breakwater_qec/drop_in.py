@@ -58,8 +58,18 @@ DEFAULT_SWITCH_RATE = 1e-4
 
 
 def load(source):
-    """A `stim.Circuit` or `stim.DetectorErrorModel`, from one of those or a path to a .stim or .dem file.
+    """`source` as Stim's own class, with the qubits of a plain chain placed on a line if it has no QUBIT_COORDS.
+
+    Takes a `stim.Circuit`, a `stim.DetectorErrorModel` or a path to a .stim or .dem file.
     Other objects that convert to a Stim circuit (`as_stim_circuit()`, as Deltakit's do) are converted."""
+    out = _read(source)
+    if _is_dem(out) or out.get_final_qubit_coordinates():
+        return out
+    xy = _coords(out)
+    return with_line_coords(out) if xy else out
+
+
+def _read(source):
     import os
     from pathlib import Path
 
@@ -120,7 +130,7 @@ def with_line_coords(circuit, spacing: float = 1.0):
     out = stim.Circuit()
     for q in sorted(used_qubits(circuit)):
         out.append("QUBIT_COORDS", [q], [q * spacing, 0.0])
-    if _coords(circuit):
+    if circuit.get_final_qubit_coordinates():
         raise ValueError("the circuit already has QUBIT_COORDS")
     return out + circuit
 
@@ -318,6 +328,8 @@ def burst_model(
     """The reweighting model of a circuit (`burst_reweight.BurstModel`, exact) or of a detector error model
     (`dem_burst.DemBurstModel`, approximate). Cached for the last few inputs, so each further burst costs a
     few sparse products."""
+    if not _is_dem(source):
+        source = load(source)
     if _is_dem(source):
         return _dem_model(str(source), data_per_detector, on_unmatchable)
     return _model(str(source), ticks_per_round, on_unmatchable)

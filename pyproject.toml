@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "breakwater-qec"
-version = "0.15.0.dev0"
+version = "0.15.0"
 description = "Simulate, detect and mitigate particle-impact burst errors in quantum error correction"
 readme = "README.md"
 license = "MIT"
@@ -27,7 +27,7 @@ classifiers = [
 dependencies = ["numpy>=1.26", "scipy>=1.11"]
 
 [project.optional-dependencies]
-test = ["pytest>=8", "networkx>=3"]
+test = ["pytest>=8", "pytest-cov>=5", "networkx>=3"]
 dev = ["breakwater-qec[test,all,docs]", "ruff==0.17.6", "pre-commit>=4", "mypy>=1.10", "build", "twine"]
 plot = ["matplotlib>=3.7"]
 docs = ["mkdocs-material>=9.5"]
@@ -80,6 +80,9 @@ breakwater_qec = ["data/*.json", "hold/data/*.json", "hold/protocols/*.json", "p
 testpaths = ["tests", "packages/breakwater-pacer/tests"]
 pythonpath = ["."]
 markers = ["slow: long statistical tests (deselect with -m 'not slow' for a quick run)"]
+
+[tool.coverage.run]
+source = ["breakwater_qec"]
 
 [tool.ruff]
 line-length = 110
