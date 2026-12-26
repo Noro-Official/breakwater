@@ -55,14 +55,14 @@ jobs:
         distance: ${{ fromJSON(inputs.distances) }}
         basis: [Z, X]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.driver || github.sha }}
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Noro-Official/lattice-surgery-burst-protection
           path: lattice-surgery-burst-protection
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
@@ -71,7 +71,7 @@ jobs:
           breakwater hold followup calibrate --study trigger --registered "$REGISTERED"
           --simulator lattice-surgery-burst-protection --out followup
           -d ${{ matrix.distance }} --basis ${{ matrix.basis }} | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: followup-${{ inputs.study }}-cal-d${{ matrix.distance }}-${{ matrix.basis }}
           path: followup/calibration_*.json
@@ -96,14 +96,14 @@ jobs:
         distance: ${{ fromJSON(inputs.distances) }}
         shard: ${{ fromJSON(needs.shards.outputs.list) }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.driver || github.sha }}
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: Noro-Official/lattice-surgery-burst-protection
           path: lattice-surgery-burst-protection
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -q stim==1.16.0 pymatching==2.4.0 -e .
@@ -111,20 +111,20 @@ jobs:
         run: echo "sha=$(git -C lattice-surgery-burst-protection rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # Circuits only; readout tables are never cached (a table rebuilt on another runner fails the freeze check).
       - name: Simulator circuit cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: lattice-surgery-burst-protection/pacer_simulator/experiments/pacer_timing/cache/s20_crossover_followup_models
           key: pacer-models-d${{ matrix.distance }}-${{ steps.sim.outputs.sha }}
       - name: Calibration (this run)
         if: inputs.study == 'trigger' && inputs.resume_run_id == ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: followup-trigger-cal-d${{ matrix.distance }}-*
           merge-multiple: true
           path: followup
       - name: Calibration (earlier run)
         if: inputs.study == 'trigger' && inputs.resume_run_id != ''
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: followup-trigger-cal-d${{ matrix.distance }}-*
           merge-multiple: true
@@ -134,7 +134,7 @@ jobs:
       - name: Earlier counts
         if: inputs.resume_run_id != ''
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: followup-${{ inputs.study }}-d${{ matrix.distance }}-s${{ matrix.shard }}
           path: followup
@@ -145,7 +145,7 @@ jobs:
           breakwater hold followup run --study "$STUDY" --registered "$REGISTERED"
           --simulator lattice-surgery-burst-protection --out followup
           -d ${{ matrix.distance }} --shard ${{ matrix.shard }}/${{ inputs.shards }} --max-minutes ${{ inputs.max_minutes }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: followup-${{ inputs.study }}-d${{ matrix.distance }}-s${{ matrix.shard }}
@@ -159,10 +159,10 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RUNS: ${{ inputs.analyze_runs != '' && inputs.analyze_runs || format('{0} {1}', inputs.resume_run_id, github.run_id) }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.driver || github.sha }}
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -q -e .
@@ -187,7 +187,7 @@ jobs:
           breakwater hold followup analyze --study "$STUDY" --out followup > verdict.txt
           echo '```json' >> "$GITHUB_STEP_SUMMARY"; cat verdict.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat verdict.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: followup-${{ inputs.study }}-verdict
