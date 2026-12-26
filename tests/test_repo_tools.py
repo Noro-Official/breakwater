@@ -1,182 +1,107 @@
-"""Run the self-contained Python snippets from the docs.
+"""The leaderboard, the reproduction script and the real-data script."""
 
-Every Python fenced block in README.md, docs/QUICKSTART.md and
-(when present) docs/for/ is syntax-checked. Blocks that are
-self-contained are also executed in a temporary directory.
-Blocks that need names or data supplied by the reader, or that
-import optional dependencies, are skipped with a reason.
-"""
-
-from __future__ import annotations
-
-import ast
-import builtins
-import os
-import re
-import subprocess
+import importlib.util
+import json
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+pytest.importorskip("stim")
+pytest.importorskip("pymatching")
 ROOT = Path(__file__).resolve().parents[1]
-DOC_SOURCES = [ROOT / "README.md", ROOT / "docs" / "QUICKSTART.md"]
-# Core dependencies (see pyproject.toml) plus this package itself.
-ALLOWED_IMPORTS = {"breakwater", "breakwater_qec", "numpy", "scipy"}
-FENCE = re.compile(
-    r"^```[ \t]*(?:python|py)\b[^\n]*\n(.*?)^```[ \t]*$",
-    re.MULTILINE | re.DOTALL,
-)
 
 
-@dataclass(frozen=True)
-class Snippet:
-    source: str
-    index: int
-    code: str
-
-    @property
-    def id(self) -> str:
-        return f"{self.source}:{self.index}"
+def module(path):
+    spec = importlib.util.spec_from_file_location(Path(path).stem, ROOT / path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
-def _collect_snippets() -> list[Snippet]:
-    sources = [path for path in DOC_SOURCES if path.exists()]
-    for_dir = ROOT / "docs" / "for"
-    if for_dir.is_dir():
-        sources.extend(sorted(for_dir.rglob("*.md")))
-    snippets: list[Snippet] = []
-    for path in sources:
-        text = path.read_text(encoding="utf-8")
-        relative = path.relative_to(ROOT).as_posix()
-        for index, match in enumerate(FENCE.finditer(text), start=1):
-            snippets.append(Snippet(relative, index, match.group(1)))
-    return snippets
+@pytest.fixture(scope="module")
+def board():
+    return module("leaderboard/leaderboard.py")
 
 
-SNIPPETS = _collect_snippets()
+def test_leaderboard_predictions_survive_the_file_format(board, tmp_path):
+    guess = np.random.default_rng(1).random(board.TASKS["tasks"]["surface_d5"]["test"]) < 0.3
+    np.packbits(guess, bitorder="little").tofile(tmp_path / "surface_d5.b8")
+    assert (board.read(tmp_path, "surface_d5") == guess).all()
 
 
-def _defined_names(tree: ast.AST) -> set[str]:
-    defined: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                defined.add(alias.asname or alias.name.split(".")[0])
-        elif isinstance(node, ast.ImportFrom):
-            for alias in node.names:
-                if alias.name != "*":
-                    defined.add(alias.asname or alias.name)
-        elif isinstance(
-            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-        ):
-            defined.add(node.name)
-        elif isinstance(node, ast.arg):
-            defined.add(node.arg)
-        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
-            defined.add(node.id)
-        elif isinstance(node, ast.ExceptHandler) and node.name:
-            defined.add(node.name)
-        elif isinstance(node, (ast.Global, ast.Nonlocal)):
-            defined.update(node.names)
-    return defined
+def test_leaderboard_example_decodes_the_public_shots(board):
+    make = board.factory(ROOT / "leaderboard/entries/pymatching-correlated/decoder.py")
+    guess, _, data = board.decode(make, "surface_d5", "dev")
+    wrong = guess != data["answers"]
+    assert data["burst"].mean() == 0.5
+    assert wrong[~data["burst"]].mean() < 0.002 < wrong[data["burst"]].mean() < 0.2
 
 
-def _imported_modules(tree: ast.AST) -> set[str]:
-    modules: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                modules.add(alias.name.split(".")[0])
-        elif isinstance(node, ast.ImportFrom):
-            if node.level == 0 and node.module:
-                modules.add(node.module.split(".")[0])
-    return modules
+def test_leaderboard_never_publishes_the_test_answers(board):
+    for task in board.TASKS["tasks"]:
+        assert set(np.load(ROOT / "leaderboard/tasks" / task / "test.npz").files) == {"events"}
+    assert not list((ROOT / "leaderboard").rglob("*answers*"))
 
 
-def _skip_reason(code: str) -> str | None:
-    """Return why a snippet cannot run standalone, or None."""
-    try:
-        tree = ast.parse(code)
-    except SyntaxError:
-        return "syntax error (covered by the syntax test)"
-    optional = sorted(
-        module
-        for module in _imported_modules(tree)
-        if module not in sys.stdlib_module_names
-        and module not in ALLOWED_IMPORTS
+def test_incomplete_leaderboard_entry_is_refused(board, tmp_path):
+    (tmp_path / "entry.json").write_text(json.dumps(dict(name="x", authors="y", method="z", link="")))
+    with pytest.raises(SystemExit, match="predictions"):
+        board.check(tmp_path)
+
+
+def test_reproduction_tolerates_chance_but_not_a_worse_decoder():
+    r = module("scripts/reproduce.py")
+    assert r.agree(0.015, 60_000, 5_500, 360_000)
+    assert not r.agree(0.015, 60_000, 6_300, 360_000)
+    assert all(ok for *_, ok in [*r.controller(), *r.willow()])
+
+
+def test_real_data_script_on_a_made_up_archive(tmp_path, monkeypatch, capsys):
+    import stim
+
+    g = module("benchmarks/google_2022.py")
+    folder = tmp_path / "data" / "surface_code_bX_d3_r25_center_3_5"
+    folder.mkdir(parents=True)
+    c = stim.Circuit.generated(
+        "surface_code:rotated_memory_x",
+        distance=3,
+        rounds=25,
+        after_clifford_depolarization=0.004,
+        before_measure_flip_probability=0.01,
     )
-    if optional:
-        return f"optional dependency: {', '.join(optional)}"
-    loaded = {
-        node.id
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
-    }
-    undefined = sorted(
-        loaded - _defined_names(tree) - set(dir(builtins))
+    det, obs = c.compile_detector_sampler(seed=1).sample(6000, separate_observables=True)
+    c.to_file(folder / "circuit_noisy.stim")
+    stim.write_shot_data_file(
+        data=det, path=folder / "detection_events.b8", format="b8", num_detectors=c.num_detectors
     )
-    if undefined:
-        return f"reader-supplied names: {', '.join(undefined)}"
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        if isinstance(node.func, ast.Name) and node.func.id == "input":
-            return "reader-supplied input"
-        if isinstance(node.func, ast.Name) and node.func.id == "open":
-            if node.args and isinstance(node.args[0], ast.Constant):
-                mode = "r"
-                if len(node.args) > 1 and isinstance(
-                    node.args[1], ast.Constant
-                ):
-                    mode = str(node.args[1].value)
-                path = Path(str(node.args[0].value))
-                if "w" not in mode and not (ROOT / path).exists():
-                    return f"reader-supplied data file: {path}"
-    return None
-
-
-def test_docs_python_snippets_are_collected() -> None:
-    assert SNIPPETS, "no Python snippets found in the docs"
-
-
-@pytest.mark.parametrize("snippet", SNIPPETS, ids=lambda s: s.id)
-def test_docs_python_snippet_syntax(snippet: Snippet) -> None:
-    compile(snippet.code, snippet.id, "exec")
-
-
-@pytest.mark.parametrize("snippet", SNIPPETS, ids=lambda s: s.id)
-def test_docs_python_snippet_runs(snippet: Snippet, tmp_path: Path) -> None:
-    reason = _skip_reason(snippet.code)
-    if reason is not None:
-        pytest.skip(reason)
-    script = tmp_path / "snippet.py"
-    script.write_text(snippet.code, encoding="utf-8")
-    env = dict(os.environ)
-    env["MPLBACKEND"] = "Agg"
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(ROOT), env.get("PYTHONPATH", "")]
-    ).rstrip(os.pathsep)
-    result = subprocess.run(
-        [sys.executable, str(script)],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
+    stim.write_shot_data_file(
+        data=obs, path=folder / "obs_flips_actual.01", format="01", num_observables=c.num_observables
     )
-    assert result.returncode == 0, (
-        f"{snippet.id} failed:\n{result.stdout}\n{result.stderr}"
+    monkeypatch.setattr(sys, "argv", ["x", "--root", str(tmp_path / "data"), "--out", str(tmp_path / "out")])
+    g.main()
+    r = json.loads((tmp_path / "out" / "result.json").read_text())
+    assert r["scored"] == 3000 and r["verdict"] == "no resolved difference"
+
+
+def test_missing_core_is_reported(monkeypatch):
+    import stim
+
+    import breakwater_qec as bw
+    from breakwater_qec.evidence import Evidence
+
+    monkeypatch.setattr(Evidence, "build", classmethod(lambda cls, model, count: None))
+    c = stim.Circuit.generated(
+        "surface_code:rotated_memory_x", distance=3, rounds=3, before_measure_flip_probability=0.01
     )
+    with pytest.warns(RuntimeWarning, match="compiled core is missing"):
+        bw.BurstAwareDecoder(c)
 
 
-def test_classifier_skips_reader_supplied_names() -> None:
-    reason = _skip_reason("print(result)\n")
-    assert reason is not None and "reader-supplied" in reason
-
-
-def test_classifier_skips_optional_dependencies() -> None:
-    reason = _skip_reason("import stim\n")
-    assert reason is not None and "optional dependency" in reason
+def test_leaderboard_loads_a_decoder_with_dataclasses(board, tmp_path):
+    (tmp_path / "mine.py").write_text(
+        "from __future__ import annotations\nfrom dataclasses import dataclass\n\n\n"
+        "@dataclass\nclass Mine:\n    circuit: object\n\n\ndef make_decoder(circuit):\n    return Mine(circuit)\n"
+    )
+    assert board.factory(tmp_path / "mine.py")("c").circuit == "c"

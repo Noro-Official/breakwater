@@ -97,7 +97,9 @@ def run_case(case: dict) -> dict:
     while done < case["max_shots"]:
         for i, pt in enumerate(points):
             b = Burst(**{**template.__dict__, "x": float(pt[0]), "y": float(pt[1])})
-            sampler = bw.add_bursts(c, burst=b).compile_detector_sampler(seed=1000 * done + i)
+            sampler = bw.add_bursts(c, burst=b).compile_detector_sampler(
+                seed=case.get("seed", 0) + 1000 * done + i
+            )
             det, obs = sampler.sample(batch, separate_observables=True)
             for k in case["decoders"]:
                 n = batch

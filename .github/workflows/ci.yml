@@ -2,7 +2,11 @@ name: ci
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -64,9 +68,21 @@ jobs:
         run: pip install -q mypy && mypy src/breakwater_qec packages/breakwater-pacer/src/breakwater_pacer --ignore-missing-imports
       - name: Nothing private in tracked files
         run: python scripts/check_public.py
-      - run: pytest -q
+      - name: Tests
+        if: matrix.python-version != '3.13'
+        run: pytest -q
         env:
           BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+      - name: Tests, with coverage
+        if: matrix.python-version == '3.13'
+        run: |
+          pytest -q --cov --cov-report=term
+          { echo '### Coverage'; echo '```'; coverage report --skip-covered --sort=cover | tail -n 40; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          BREAKWATER_PACER_ARCHIVE: ${{ github.workspace }}/lattice-surgery-burst-protection
+          COVERAGE_CORE: sysmon
+      - name: Leaderboard entries are complete
+        run: for e in leaderboard/entries/*/; do python leaderboard/leaderboard.py check "$e"; done
       - name: Burst-aware decoder end to end in sinter.collect (sinter 1.16; 1.15's collect fails on NumPy >= 2.4)
         run: pip install -q sinter==1.16.0 && pytest -q tests/test_sinter_decoders.py
 
