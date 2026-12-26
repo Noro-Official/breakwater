@@ -14,7 +14,13 @@ predictions = decoder.decode_batch(shots)
 ```python
 from breakwater_qec.sinter_decoders import decoders
 
-sinter.collect(tasks=tasks, custom_decoders=decoders(), decoders=["pymatching", "breakwater-burst-aware"], ...)
+sinter.collect(
+    num_workers=4,
+    max_shots=100_000,
+    tasks=tasks,
+    decoders=["pymatching", "breakwater-burst-aware"],
+    custom_decoders=decoders(),
+)
 ```
 
 **Wrap your own decoder.** `decoder=` takes a sinter-style decoder or a function from an error model to a decoder, and
