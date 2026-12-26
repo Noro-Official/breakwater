@@ -21,8 +21,8 @@ At the start of every round in the window, each qubit takes
   shifts. Protection does not reduce it: on strongly gap-engineered qubits phase errors persist
   (Kurilovich et al., arXiv:2506.18228) while relaxation errors do not (McEwen et al., PRL 133, 240601);
 
-and every measurement in the window is flipped with probability p_meas * s * f(q). Probabilities are capped
-at 1/2. Bursts may start before the circuit's first round (negative onset), so a burst that spans many shots
+and every measurement in the window is flipped with probability p_meas * s * f(q), or with `checks_only` every
+measurement of a check qubit but not the final readout of the data. Probabilities are capped at 1/2. Bursts may start before the circuit's first round (negative onset), so a burst that spans many shots
 in time is modelled shot by shot with `Burst.shifted`.
 
 `relax_model="twirled_amplitude_damping"` replaces the depolarising component by the Pauli twirl of amplitude
@@ -87,6 +87,7 @@ class Burst:
     tau_phase: float | None = None  # decay time of the phase component, rounds (None: same as tau)
     length_final: float | None = None  # footprint length the burst spreads to (None: no spreading)
     spread_tau: float = 1.0  # rounds over which the footprint grows from `length` to `length_final`
+    checks_only: bool = False  # p_meas flips check measurements only, not the final readout of data qubits
     relax_model: str = "depolarizing"  # or "twirled_amplitude_damping" (see the module docstring)
 
     def __post_init__(self):
@@ -221,10 +222,57 @@ def independent_paulis(lx: float, ly: float, lz: float) -> tuple[float, float, f
 
 
 def _coords(circuit) -> dict[int, tuple[float, float]]:
-    return {
+    xy = {
         q: (float(c[0]), float(c[1]) if len(c) > 1 else 0.0)
         for q, c in circuit.get_final_qubit_coordinates().items()
     }
+    return xy or _chain(circuit)
+
+
+def _chain(circuit) -> dict[int, tuple[float, float]]:
+    """Positions on a line, qubit q at (q, 0), for a circuit that is plainly a chain in index order, as Stim's
+    generated repetition code is; otherwise none. Plainly means: two-qubit gates join neighbouring indices only,
+    and the detectors' coordinates (x, round) name exactly the check qubits."""
+    where = [c for c in circuit.get_detector_coordinates().values()]
+    if not where or any(len(c) != 2 for c in where):
+        return {}
+    pairs = {
+        "CX",
+        "CNOT",
+        "ZCX",
+        "CZ",
+        "ZCZ",
+        "CY",
+        "ZCY",
+        "XCZ",
+        "XCX",
+        "ISWAP",
+        "SWAP",
+        "SQRT_ZZ",
+        "SQRT_ZZ_DAG",
+    }
+    for inst in _unrolled(circuit):
+        if inst.name in PRODUCT_MEASUREMENTS:
+            return {}
+        if inst.name in pairs:
+            q = [t.value for t in inst.targets_copy()]
+            if any(abs(a - b) != 1 for a, b in zip(q[::2], q[1::2])):
+                return {}
+    if {c[0] for c in where} != {float(q) for q in check_qubits(circuit)}:
+        return {}
+    return {q: (float(q), 0.0) for q in sorted(used_qubits(circuit))}
+
+
+def check_qubits(circuit) -> frozenset[int]:
+    """The qubits that are measured again and again, or measured and reset in one step: the checks, as opposed to
+    the data qubits, which are read out once at the end."""
+    seen: dict[int, int] = {}
+    for inst in _unrolled(circuit):
+        if inst.name in MEASUREMENTS:
+            for t in inst.targets_copy():
+                if t.is_qubit_target:
+                    seen[t.value] = seen.get(t.value, 0) + (2 if inst.name.startswith("MR") else 1)
+    return frozenset(q for q, n in seen.items() if n > 1)
 
 
 def _unrolled(circuit):
@@ -263,7 +311,10 @@ def check_circuit(
     itself, as `add_burst` does)."""
     xy = _coords(circuit)
     if not xy:
-        raise ValueError("the circuit has no QUBIT_COORDS; bursts need qubit positions")
+        raise ValueError(
+            "the circuit has no QUBIT_COORDS; bursts need qubit positions (for a chain of qubits in index order, "
+            "bw.with_line_coords(circuit) adds them)"
+        )
     missing = sorted(used_qubits(circuit) - set(xy))
     if missing and not allow_missing_coords:
         raise ValueError(
@@ -353,6 +404,7 @@ def add_burst(
             "the circuit gives no way to count rounds (no detector time coordinates): pass ticks_per_round"
         )
     qubits = sorted(xy)
+    checks = check_qubits(circuit) if any(b.checks_only for b in bursts) else frozenset()
     out = stim.Circuit()
 
     def round_noise_pauli(r: float):
@@ -444,6 +496,8 @@ def add_burst(
             q = t.value
             p = 0.0
             for b in bursts:
+                if b.checks_only and q not in checks:
+                    continue
                 s = b.strength(xy.get(q, (math.inf, math.inf)), r)
                 if s > 0:
                     f = b.protection_factor if q in b.protected else 1.0

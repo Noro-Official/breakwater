@@ -1,0 +1,20 @@
+{
+ "answers_sha256": "1564e49e0459e92aa7133f8484af45c5ac23adff16076ba7b492cd673fba46f4",
+ "tasks": {
+  "surface_d5": {
+   "detectors": 360,
+   "test": 40000,
+   "dev": 10000
+  },
+  "surface_d7": {
+   "detectors": 1008,
+   "test": 40000,
+   "dev": 10000
+  },
+  "surface_d7_long": {
+   "detectors": 1008,
+   "test": 40000,
+   "dev": 10000
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "name": "Breakwater",
+ "authors": "run by the maintainer",
+ "method": "Default settings, not told what the bursts are like",
+ "link": "https://github.com/Noro-Official/breakwater",
+ "us_per_shot": {
+  "surface_d5": 58.6,
+  "surface_d7": 382.5,
+  "surface_d7_long": 289.4
+ }
+}

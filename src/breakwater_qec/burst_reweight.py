@@ -31,7 +31,7 @@ from functools import lru_cache
 import numpy as np
 
 from .matchability import report
-from .stim_burst import MEASUREMENTS, Burst, _coords, _unrolled
+from .stim_burst import MEASUREMENTS, Burst, _coords, _unrolled, check_qubits
 
 PROBE_P = 1e-9
 KINDS = ("depol", "phase", "meas")
@@ -98,6 +98,7 @@ class BurstModel:
         from .stim_burst import UNSUPPORTED_MEASUREMENTS, check_circuit
 
         check_circuit(circuit, (), allow_missing_coords)
+        self.checks = check_qubits(circuit)
         self.unsupported_measurements = sorted(
             {i.name for i in _unrolled(circuit) if i.name in UNSUPPORTED_MEASUREMENTS}
         )
@@ -322,6 +323,8 @@ class BurstModel:
         p[ph] = np.minimum(0.5, burst.p_phase * s[ph])
         me = self.loc_kind == 2
         p[me] = np.minimum(0.5, burst.p_meas * s[me] * f[me])
+        if burst.checks_only:
+            p[me] = np.where(np.isin(self.loc_q[me], list(self.checks)), p[me], 0.0)
         p[p < burst.cutoff / 4] = 0.0
         return p
 

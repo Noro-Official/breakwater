@@ -22,6 +22,12 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Quickstart: QUICKSTART.md
+  - "Start here if you":
+      - build or compare decoders: for/DECODER_BUILDERS.md
+      - run a device: for/EXPERIMENTALISTS.md
+      - work on lattice surgery: for/LATTICE_SURGERY.md
+  - What it can do: FEATURES.md
+  - What the evidence shows: EVIDENCE.md
   - "Analysis tasks (layouts, reliability, planning)": GETTING_STARTED.md
   - API reference: API.md
   - API stability: API_STABILITY.md
@@ -31,6 +37,7 @@ nav:
       - "Hold the merge (burst-aware CNOT scheduling)": HOLD.md
       - "Theory: how long a measurement must stay open": THEORY.md
       - Bursts in Stim circuits: BURSTS.md
+      - "Long bursts on a repetition code": CHAINS.md
       - "Decoders: which to use, and how they compare": DECODERS.md
       - "Bursts in monitoring data (no QEC needed)": MONITORING.md
       - Reliability: RELIABILITY.md
