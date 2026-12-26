@@ -196,7 +196,7 @@ PRESETS: dict[str, PhysicalBurst] = {
                 "breakwater_qec.monitoring.",
             ),
         ),
-         PhysicalBurst(
+        PhysicalBurst(
             "gran_sasso_above_ground_2021",
             "Radioactivity-induced quasiparticle bursts in superconducting resonators above ground (Gran Sasso)",
             (CARDANI_2021,),
@@ -209,7 +209,6 @@ PRESETS: dict[str, PhysicalBurst] = {
                 "reported in circuit units: use another preset or a fit.",
             ),
         ),
-
     )
 }
 
@@ -231,8 +230,7 @@ ALIASES = {
     "gap_engineered": "gap_engineered_phase_2025",
     "baqis": "baqis_tantalum_2025",
     "tantalum": "baqis_tantalum_2025",
-      "gran_sasso": "gran_sasso_above_ground_2021",
-
+    "gran_sasso": "gran_sasso_above_ground_2021",
 }
 
 
