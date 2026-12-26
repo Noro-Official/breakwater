@@ -1,0 +1,187 @@
+[
+ {
+  "burst": "none",
+  "size": 1.5,
+  "readout": 0,
+  "peak": 0,
+  "records": 24,
+  "shots_with_burst_model": 6.874999999999999e-05,
+  "chains": {
+   "primary": {
+    "distance": 9,
+    "mean_failures_matching": 61.5,
+    "mean_failures_breakwater": 61.5,
+    "mean_failures_told": 61.5,
+    "share_fewer": 0.0,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.0
+   },
+   "d13": {
+    "distance": 13,
+    "mean_failures_matching": 1.9,
+    "mean_failures_breakwater": 1.9,
+    "mean_failures_told": 1.9,
+    "share_fewer": 0.0,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.0
+   },
+   "d25": {
+    "distance": 25,
+    "mean_failures_matching": 0.0,
+    "mean_failures_breakwater": 0.0,
+    "mean_failures_told": 0.0,
+    "share_fewer": 0.0,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.0
+   }
+  }
+ },
+ {
+  "burst": "local, with readout errors",
+  "size": 1.5,
+  "readout": 1,
+  "peak": 0.5,
+  "records": 24,
+  "shots_with_burst_model": 0.8395333333333332,
+  "chains": {
+   "primary": {
+    "distance": 9,
+    "mean_failures_matching": 479.3,
+    "mean_failures_breakwater": 436.0,
+    "mean_failures_told": 420.4,
+    "share_fewer": 0.542,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.833
+   },
+   "d13": {
+    "distance": 13,
+    "mean_failures_matching": 288.2,
+    "mean_failures_breakwater": 242.3,
+    "mean_failures_told": 230.8,
+    "share_fewer": 0.792,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.917
+   },
+   "d25": {
+    "distance": 25,
+    "mean_failures_matching": 19.4,
+    "mean_failures_breakwater": 11.7,
+    "mean_failures_told": 9.7,
+    "share_fewer": 0.375,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.542
+   }
+  }
+ },
+ {
+  "burst": "medium, with readout errors",
+  "size": 3.0,
+  "readout": 1,
+  "peak": 0.2,
+  "records": 24,
+  "shots_with_burst_model": 0.8375333333333334,
+  "chains": {
+   "primary": {
+    "distance": 9,
+    "mean_failures_matching": 379.2,
+    "mean_failures_breakwater": 356.0,
+    "mean_failures_told": 350.1,
+    "share_fewer": 0.25,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.417
+   },
+   "d13": {
+    "distance": 13,
+    "mean_failures_matching": 196.6,
+    "mean_failures_breakwater": 187.1,
+    "mean_failures_told": 179.8,
+    "share_fewer": 0.083,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.25
+   },
+   "d25": {
+    "distance": 25,
+    "mean_failures_matching": 16.2,
+    "mean_failures_breakwater": 12.3,
+    "mean_failures_told": 10.9,
+    "share_fewer": 0.125,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.125
+   }
+  }
+ },
+ {
+  "burst": "medium, relaxation only",
+  "size": 3.0,
+  "readout": 0,
+  "peak": 0.33,
+  "records": 24,
+  "shots_with_burst_model": 0.8392,
+  "chains": {
+   "primary": {
+    "distance": 9,
+    "mean_failures_matching": 488.3,
+    "mean_failures_breakwater": 489.2,
+    "mean_failures_told": 480.6,
+    "share_fewer": 0.042,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.042
+   },
+   "d13": {
+    "distance": 13,
+    "mean_failures_matching": 264.6,
+    "mean_failures_breakwater": 265.7,
+    "mean_failures_told": 256.3,
+    "share_fewer": 0.042,
+    "share_more": 0.083,
+    "share_fewer_if_told": 0.083
+   },
+   "d25": {
+    "distance": 25,
+    "mean_failures_matching": 22.2,
+    "mean_failures_breakwater": 21.7,
+    "mean_failures_told": 20.8,
+    "share_fewer": 0.083,
+    "share_more": 0.125,
+    "share_fewer_if_told": 0.042
+   }
+  }
+ },
+ {
+  "burst": "chip-wide, with readout errors",
+  "size": 8.0,
+  "readout": 1,
+  "peak": 0.13,
+  "records": 24,
+  "shots_with_burst_model": 0.8400333333333334,
+  "chains": {
+   "primary": {
+    "distance": 9,
+    "mean_failures_matching": 425.2,
+    "mean_failures_breakwater": 407.0,
+    "mean_failures_told": 406.9,
+    "share_fewer": 0.167,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.083
+   },
+   "d13": {
+    "distance": 13,
+    "mean_failures_matching": 226.1,
+    "mean_failures_breakwater": 217.5,
+    "mean_failures_told": 217.1,
+    "share_fewer": 0.042,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.125
+   },
+   "d25": {
+    "distance": 25,
+    "mean_failures_matching": 25.2,
+    "mean_failures_breakwater": 23.1,
+    "mean_failures_told": 23.5,
+    "share_fewer": 0.0,
+    "share_more": 0.0,
+    "share_fewer_if_told": 0.042
+   }
+  }
+ }
+]

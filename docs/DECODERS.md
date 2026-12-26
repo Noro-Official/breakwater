@@ -6,6 +6,7 @@
 | Surface or repetition code, a sensor or monitor tells you where and when | `bw.burst_matching(circuit, at=, onset=, ...)` |
 | Best accuracy on a surface code, speed does not matter | `bw.BurstAwareDecoder(circuit, decoder="tesseract", ...)` |
 | Color code | The same call uses Tesseract if installed; burst awareness adds little there (below) |
+| Shots taken one after another, bursts that outlast a shot | `bw.StreamDecoder(circuit)`: see [below](#memory-across-shots-streamdecoder) |
 | Large qLDPC code | `decoder="bposd"`; no gain from burst awareness has been shown yet (below) |
 | Decoding while the shot is still running | `breakwater_qec.windowed.WindowedDecoder(circuit, ...)` |
 | Only a detector error model, no circuit | Any of these, given the error model: approximate |
@@ -145,6 +146,72 @@ burst. On 20,000 shots each, failures of the decoder told the burst were:
 On a color code it was clearly worse than the circuit: BP+OSD failed 8.8% of the time from the error model, 5.6%
 from the circuit and 11.4% burst-blind.
 
+## Memory across shots: `StreamDecoder`
+
+Bursts often last far longer than a shot: about 470 rounds on Willow, tens of thousands on Sycamore. `BurstAwareDecoder`
+judges each shot alone. `StreamDecoder` also remembers what the shots before it showed: that a burst is on, where it is, how
+strong, and what kind of errors it causes.
+
+```python
+dec = bw.StreamDecoder(circuit)
+predictions = dec.decode_batch(shots)                  # shots in the order they were taken
+predictions = dec.decode_batch(shots, offline=True)    # recorded data: uses the shots after each one as well
+dec.reset()                                            # before unrelated data
+```
+
+Logical failure per shot, over two decay times after an impact (470 rounds decay, 3d rounds a shot, background noise 10⁻³), at
+12 random places and random times. Intervals are 95% and resample whole records. Only the reference is told the burst:
+
+| d | burst | PyMatching, correlated | Breakwater, one shot at a time | **StreamDecoder** | **StreamDecoder, offline** | told the burst (reference) |
+|---|---|---|---|---|---|---|
+| 5 | relaxation, strong | 0.274% (0.258–0.29) | 0.235% (0.22–0.251) | 0.189% (0.176–0.203) | 0.187% (0.174–0.201) | 0.183% (0.169–0.197) |
+| 5 | relaxation, weak and wide | 0.142% (0.13–0.154) | 0.135% (0.122–0.147) | 0.11% (0.0984–0.121) | 0.101% (0.0905–0.112) | 0.103% (0.0923–0.113) |
+| 5 | phase | 0.578% (0.554–0.603) | 0.568% (0.544–0.593) | 0.39% (0.371–0.41) | 0.367% (0.349–0.386) | 0.353% (0.334–0.373) |
+| 7 | relaxation, strong | 0.0261% (0.022–0.0304) | 0.0174% (0.0143–0.0209) | 0.0135% (0.0106–0.0169) | 0.0135% (0.0106–0.017) | 0.0122% (0.00944–0.0154) |
+| 7 | relaxation, weak and wide | 0.0143% (0.0109–0.0176) | 0.013% (0.0102–0.0161) | 0.01% (0.00722–0.013) | 0.00907% (0.00648–0.0119) | 0.00815% (0.00574–0.0109) |
+| 7 | phase | 0.0611% (0.0546–0.068) | 0.0572% (0.0507–0.0641) | 0.0309% (0.0263–0.0357) | 0.0313% (0.0269–0.0363) | 0.0274% (0.0231–0.0319) |
+
+- **It fails less often than one shot at a time in all six cases**: 1.23 to 1.45 times less at d = 5, 1.29 to 1.85 times at d = 7.
+- **Little is left to gain at d = 5.** It has 3 to 10% more failures than a decoder told the exact burst. `offline=True` cuts that
+  to 4% or less. At d = 7 the counts are small, and online and offline do not differ measurably.
+- **Phase bursts gain most.** One shot at a time barely improves on PyMatching there (2,146 failures against 2,183 at d = 5).
+- **It takes a few shots to recognise a burst**: by the third one it has recognised 41 to 66% of bursts at d = 5 and 70 to 88% at
+  d = 7.
+- **Ordinary shots cost nothing measurable in accuracy**: 253 failures against 248 for PyMatching in 2 million shots at d = 5.
+  Alarms came in 1.0 of 10,000 of them, as asked.
+- **They do cost time**: 12 µs a shot against 6 µs for `BurstAwareDecoder` and 4 µs for PyMatching at d = 5, and 33 µs against
+  19 µs and 11 µs at d = 7 (one core of a shared 2.3 GHz Xeon).
+- Shots must come in order, from one device, with the burst model's assumptions: simulation only, and not tested above d = 7
+  or on hardware data. It gains nothing for bursts shorter than a shot, which it leaves to `BurstAwareDecoder`.
+
+### On a real device: `calibrate`
+
+A device is never exactly as noisy as its circuit model says, and a steady excess of errors looks like a burst that never
+ends. Show the decoder at least 20,000 ordinary shots of the device first, in order. No logical outcomes are needed:
+
+```python
+dec = bw.StreamDecoder(circuit).calibrate(ordinary_shots)
+```
+
+Here the decoder was built for the noise of the model, and the device was different (d = 5, a phase burst of strength 0.05,
+failures in 85,500 burst shots). In the last column one strong burst was left among the calibration shots:
+
+| device | false alarms, model only | calibrated | PyMatching | one shot at a time | StreamDecoder, model only | calibrated | calibrated, burst left in |
+|---|---|---|---|---|---|---|---|
+| as modelled | 0.012% | 0.01% | 1,060 | 1,029 | 632 | 633 | 658 |
+| 1.5 times noisier | 6.6% | 0.0027% | 1,334 | 1,291 | 892 | 957 | 972 |
+| 2 times noisier | 74% | 0.0053% | 1,799 | 1,788 | 1,331 | 1,474 | 1,491 |
+| readout 5 times worse | 75% | 0.031% | 1,350 | 1,329 | 967 | 942 | 980 |
+
+- **Without it, the alarm means nothing on a noisier device**: 7 to 75% of ordinary shots raise one. Decoding them suffers
+  little, but the burst it reports is not there.
+- **With it, at most 4 in 10,000 do**, and most of the gain stays. On devices 1.5 to 2 times noisier than the model it costs 7
+  to 11% more failures under a burst, because some real bursts are recognised later.
+
+How it decides, and why ordinary shots rarely raise an alarm, is in the docstring of `breakwater_qec.stream`. Tracking
+radiation or drift through syndrome data is also studied in [arXiv:2603.18231](https://arxiv.org/abs/2603.18231),
+[arXiv:2506.16834](https://arxiv.org/abs/2506.16834) and [arXiv:2511.09491](https://arxiv.org/abs/2511.09491).
+
 ## Round by round: `WindowedDecoder`
 
 `WindowedDecoder` never looks ahead. It scores bursts as rounds arrive and decodes in overlapping windows, using
@@ -194,7 +261,10 @@ python benchmarks/baselines/run.py --out results.json            # about an hour
 python benchmarks/baselines/false_alarms.py --out alarms.json    # about 10 minutes
 python benchmarks/baselines/speed.py --out speed.json            # a few minutes
 python benchmarks/baselines/windowed.py --out windowed.json      # a few minutes
+python benchmarks/baselines/stream.py --out stream.json          # about 40 minutes on 2 cores
+python benchmarks/baselines/stream_noise.py --out stream_noise.json   # about 3 minutes
 ```
 
 The stored results are in `benchmarks/baselines/`: `surface.json`, `false_alarms.json`, `color_qldpc.json`,
-`tesseract.json` (the two larger Tesseract runs), `speed.json` and `windowed.json`.
+`tesseract.json` (the two larger Tesseract runs), `speed.json`, `windowed.json`, `stream.json` and
+`stream_noise.json`.

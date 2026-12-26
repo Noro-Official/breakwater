@@ -1,0 +1,63 @@
+{
+ "id": "GOOGLE_2022_CHAIN_01",
+ "title": "Does burst-aware decoding make fewer errors on Google's 2022 repetition-code shots, which contain a real high-energy event?",
+ "status": "draft",
+ "status_note": "Becomes 'registered' when Jaebum Kim approves it, in a commit of its own on main, before any shot is opened. Later changes are dated amendments in a new file.",
+ "data": {
+  "archive": "google_qec3v5_experiment_data.zip, Zenodo record 6804040, CC BY 4.0",
+  "folder_pattern": "repetition_code.*d25.*r50",
+  "expected": "distance 25, 50 rounds, 500,000 shots in the order they were taken",
+  "already_seen": [
+   "arXiv:2207.06431: logical error per round 1.7e-6 at distance 25, set by one high-energy event, and 1.6e-7 without it",
+   "arXiv:2612.09243: 500,000 shots in acquisition order, and 4 strong events at distance 25",
+   "Nothing else. No shot of this archive has been opened, and the folder names have not been checked."
+  ]
+ },
+ "baseline": "Correlated PyMatching on the archive's own circuit_noisy.stim",
+ "decoder": {
+  "what": "The same matching. On shots where StreamDecoder reports a burst on the whole chain, the weights are those of the burst it found.",
+  "offline": true,
+  "options": {
+   "sizes": [1.5, 3.0, 6.0],
+   "strengths": [0.03, 0.08, 0.16, 0.3],
+   "kinds": [[1.0, 0.0, 0.0], [1.0, 0.0, 1.0]],
+   "spacing": 1.5
+  },
+  "how_chosen": "On simulated shots only. See README.md."
+ },
+ "calibration": {
+  "what": "The blocks of shots whose detection rate is nearest the median block's. Logical outcomes are not used.",
+  "block_shots": 500,
+  "blocks": 100
+ },
+ "chains": {
+  "primary": {"distance": 9, "starts": [0, 4, 8, 12, 16]},
+  "d13": {"distance": 13, "starts": [0, 4, 8, 12]},
+  "d25": {"distance": 25, "starts": [0]}
+ },
+ "secondary": ["d13", "d25"],
+ "test": "Sign-flip test on each shot's difference in failures, summed over the chains cut from it. Two-sided. Each folder is tested by itself.",
+ "alpha": 0.05,
+ "reporting": [
+  "Only the primary chains give the verdict: fewer, more, or no resolved difference. If several folders match, the verdict of each is given and alpha is divided by their number.",
+  "Secondary chains are reported beside it and do not change it.",
+  "The result is published whatever it says.",
+  "It describes the bursts in this archive, probably one that matters. It is not evidence about bursts in general."
+ ],
+ "simulation": {
+  "records": 24,
+  "model_noise": 1.3,
+  "device_noise": 1.4,
+  "uneven": 0.2,
+  "decay_shots": 300,
+  "impact_between": [2, 4],
+  "why_these": "Strengths and places chosen so that matching fails a few dozen times at distance 25, as the published figures imply. The real burst's size, duration and effect are not known.",
+  "bursts": {
+   "none": {"size": 1.5, "readout": 0, "peak": 0},
+   "local, with readout errors": {"size": 1.5, "readout": 1, "peak": 0.5},
+   "medium, with readout errors": {"size": 3.0, "readout": 1, "peak": 0.2},
+   "medium, relaxation only": {"size": 3.0, "readout": 0, "peak": 0.33},
+   "chip-wide, with readout errors": {"size": 8.0, "readout": 1, "peak": 0.13}
+  }
+ }
+}
