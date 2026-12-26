@@ -7,6 +7,15 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Memory across shots.** `bw.StreamDecoder(circuit)` carries evidence of a burst from one shot to the next, for bursts that
+  outlast a shot. In simulation it fails 1.2 to 1.9 times less often than `BurstAwareDecoder` on such bursts, at d = 5 and 7,
+  with no measurable loss on ordinary shots. `offline=True` also uses later shots, and `calibrate` learns
+  a device's own background noise from its ordinary shots. See docs/DECODERS.md and `examples/10_memory_across_shots.py`.
+- `research/experiments/burst_fit/extract_bursts.py` copies the shots around the ten Willow bursts into one small file.
+- `benchmarks/google_2022_chain/`: a test of burst-aware decoding on Google's public 2022 repetition-code shots, with its rules
+  fixed in advance. Not run yet.
+
 ## [0.15.0] - no settings needed
 
 **Upgrading changes two defaults.** The false-alarm rate is now 1 in 10,000 (it was 1 in 50), and
