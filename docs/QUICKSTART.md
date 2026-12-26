@@ -41,7 +41,7 @@ matcher = bw.BurstAwareDecoder(circuit)                          # after
 predictions = matcher.decode_batch(shots)                        # the same
 ```
 
-It looks for small and large, short and long bursts at once, and decodes with a burst model only when a shot
+It looks for bursts of different sizes and lengths at once, and decodes with a burst model only when a shot
 gives strong evidence for one. On other shots it is PyMatching's correlated matching. `matcher.locate(shots)`
 says where and when it thinks each burst hit.
 
@@ -76,6 +76,12 @@ burst is per qubit, so a simulation asks you for `p_depol`.
 
 ## Get more out of it
 
+- **Can you spare the time?** `bw.BurstAwareDecoder(circuit, recheck="tesseract")` decodes the few shots matching is
+  unsure of again. At d = 5 that removed 18% of the failures under a burst and about half of those without one, at
+  about ten times the time per ordinary shot. Needs `pip install "breakwater-qec[tesseract]"`.
+  [Numbers](DECODERS.md#recheck).
+- **Are your shots consecutive, from a device?** Add `burst_lasts=30`, about how many shots a burst lasts. It
+  recognised twice as many of the affected shots. [Numbers](DECODERS.md#consecutive-shots).
 - **Know what kind of burst to expect?** Say so: `bw.BurstAwareDecoder(circuit, preset="willow")` or `burst=...`.
 - **Do most of your shots contain a burst**, as in a burst simulation? Add `quiet_switch_rate=0.02`. It fixes more
   burst shots and breaks more ordinary ones, so do not use it on a device where bursts are rare.

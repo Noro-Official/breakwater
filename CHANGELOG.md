@@ -8,6 +8,13 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- **`BurstAwareDecoder(circuit, recheck="tesseract")`** decodes only the shots matching is unsure of again, with a
+  slower decoder. At d = 5 it removed 18% of failures under a burst and about half of those without one.
+- **`BurstAwareDecoder(circuit, burst_lasts=30)`** for consecutive shots: evidence in one counts for the next. It
+  recognised 75% of burst shots instead of 36%, with fewer false alarms.
+- The search with no settings tries half as many bursts, so the first batch with bursts takes less time (d = 9:
+  0.97 ms per shot instead of 1.5). Accuracy is unchanged to within noise, except about 1.5% more failures for bursts
+  smaller than one qubit spacing at d = 5.
 - Stim's generated repetition codes work without adding coordinates first.
 - `Burst(checks_only=True)`: a burst that makes check measurements unreliable and leaves the final data readout alone.
 - `ImpactBatch.save` writes labelled shots to one .npz file for another decoder. See docs/CHAINS.md and

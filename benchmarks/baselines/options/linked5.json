@@ -1,0 +1,26 @@
+{
+ "kind": "linked",
+ "d": 5,
+ "bursts": 150,
+ "burst_shots": 90000,
+ "ordinary_shots": 150000,
+ "fail": {
+  "blind": 2305,
+  "told": 1470,
+  "breakwater": 1627,
+  "linked": 1563
+ },
+ "linked_minus_breakwater": [
+  -64,
+  16.146000536768643
+ ],
+ "found": {
+  "breakwater": 32265,
+  "linked": 67477
+ },
+ "false_alarms": {
+  "breakwater": 17,
+  "linked": 1
+ },
+ "seed": 2026
+}
