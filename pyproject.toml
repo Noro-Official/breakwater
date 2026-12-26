@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "breakwater-qec"
-version = "0.15.0.dev0"
+version = "0.15.0"
 description = "Simulate, detect and mitigate particle-impact burst errors in quantum error correction"
 readme = "README.md"
 license = "MIT"
