@@ -1,0 +1,82 @@
+{
+ "kind": "recheck",
+ "d": 7,
+ "engine": "tesseract",
+ "rows": [
+  {
+   "shots": "burst",
+   "n": 12000,
+   "blind": 384,
+   "breakwater": 250,
+   "told": 207,
+   "gaps": {
+    "1.0": {
+     "fail": 215,
+     "fixed": 73,
+     "broken": 38,
+     "again": 518
+    },
+    "2.0": {
+     "fail": 215,
+     "fixed": 83,
+     "broken": 48,
+     "again": 710
+    },
+    "3.0": {
+     "fail": 214,
+     "fixed": 91,
+     "broken": 55,
+     "again": 947
+    },
+    "5.0": {
+     "fail": 213,
+     "fixed": 103,
+     "broken": 66,
+     "again": 1689
+    }
+   },
+   "us_per_shot": {
+    "breakwater": 925.823143666662,
+    "gap 5": 114429.82119925
+   }
+  },
+  {
+   "shots": "ordinary",
+   "n": 2000000,
+   "blind": 8,
+   "breakwater": 9,
+   "told": null,
+   "gaps": {
+    "1.0": {
+     "fail": 6,
+     "fixed": 5,
+     "broken": 2,
+     "again": 59
+    },
+    "2.0": {
+     "fail": 7,
+     "fixed": 5,
+     "broken": 3,
+     "again": 94
+    },
+    "3.0": {
+     "fail": 7,
+     "fixed": 5,
+     "broken": 3,
+     "again": 155
+    },
+    "5.0": {
+     "fail": 8,
+     "fixed": 5,
+     "broken": 4,
+     "again": 492
+    }
+   },
+   "us_per_shot": {
+    "breakwater": 15.516754824499913,
+    "gap 5": 163.39466563699966
+   }
+  }
+ ],
+ "seed": 2026
+}

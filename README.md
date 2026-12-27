@@ -56,6 +56,10 @@ happened, or where or when.
 It does not help everywhere. Weak bursts show no measurable gain, and color and qLDPC codes little or none so far. On
 ordinary shots it matches PyMatching to within what 4 million shots can show (d = 5), in 1.2 to 1.7 times the time.
 
+If you can wait longer, `bw.BurstAwareDecoder(circuit, recheck="tesseract")` gives the few uncertain shots to a slower
+decoder. At distance 5 that removed another 18% of burst failures and about half of the ordinary ones.
+[Details](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md#recheck).
+
 **On real data:** given Google's public 2024 archive of 20 billion error-correction rounds and no hints, it
 [found the published bursts](https://github.com/Noro-Official/breakwater/blob/main/docs/WILLOW_2024.md) and measured a decay time inside the published range. Its decoding
 gains have been shown only in simulation. [What the evidence shows, and does not](https://github.com/Noro-Official/breakwater/blob/main/docs/EVIDENCE.md).

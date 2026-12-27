@@ -4,6 +4,7 @@
 |---|---|
 | Any code, nothing tells you a burst hit | `bw.BurstAwareDecoder(circuit)` |
 | Surface or repetition code, a sensor or monitor tells you where and when | `bw.burst_matching(circuit, at=, onset=, ...)` |
+| Better accuracy on a surface or repetition code, decoding recorded or simulated shots | `bw.BurstAwareDecoder(circuit, recheck="tesseract")` ([below](#recheck)) |
 | Best accuracy on a surface code, speed does not matter | `bw.BurstAwareDecoder(circuit, decoder="tesseract", ...)` |
 | Color code | The same call uses Tesseract if installed; burst awareness adds little there (below) |
 | Shots taken one after another, bursts that outlast a shot | `bw.StreamDecoder(circuit)`: see [below](#memory-across-shots-streamdecoder) |
@@ -84,6 +85,29 @@ told the kind of burst and set to 2% false alarms:
 Breakwater's matching does at least as well here as a Tesseract that knows nothing about bursts, at 0.2 ms per
 shot instead of 29 ms. Burst awareness improves Tesseract too.
 
+## Recheck
+
+Matching is nearly certain about most shots. `recheck="tesseract"` decodes only the ones it is unsure of again, with
+Tesseract and the burst model already chosen for that shot. "Unsure" means the best different answer is almost as
+likely: within `recheck_gap` (default 2) in log-likelihood. Bursts here have a random place, start, size, decay and
+strength, drawn as in the leaderboard's tasks:
+
+| d | shots | PyMatching, correlated | Breakwater | **with `recheck`** | fixed / broken | decoded again |
+|---|---|---|---|---|---|---|
+| 5 | 30,000 with a burst | 1,300 | 936 | **765** | 287 / 116 | 7.8% |
+| 5 | 4 million without | 547 | 558 | **263** | 335 / 40 | 0.044% |
+| 7 | 12,000 with a burst | 384 | 250 | **215** | 83 / 48 | 5.9% |
+| 7 | 2 million without | 8 | 9 | 7 | 5 / 3 | 0.005% |
+
+- **At d = 5 it fixes 18% of the failures under a burst and about half of those without one.** Matching that is told
+  the burst exactly fails 790 times on the first row, so the recheck does better than that.
+- **At d = 7 it fixes 14% under a burst.** Without a burst there are too few failures to tell.
+- **It costs time.** At d = 5 an ordinary shot takes 37 µs on average instead of about 4, and a burst shot about 9 ms
+  instead of 0.06 to 0.2. At d = 7 those are about 110 µs instead of 10, and 90 ms instead of 0.3 to 3. Use it on recorded or simulated shots, not in real time.
+- A gap of 1 gives most of the gain, and 5 fixes little more for three to six times as many slow decodes.
+- `decoder.last_rechecked` says which shots were decoded again. `recheck=` takes any engine that `decoder=` takes.
+- It needs an observable that lies along a boundary, as in Stim's surface and repetition codes, and says so otherwise.
+
 ## Speed
 
 Time per shot on one core of a shared 2.1 GHz Xeon, with no settings, for batches of 20,000 shots. In the burst columns
@@ -91,16 +115,20 @@ every shot has a burst of strength 0.1. Times on this machine vary by about 30% 
 
 | d | setup | ordinary shots: PyMatching | Breakwater | burst shots: PyMatching | Breakwater, first batch | again |
 |---|---|---|---|---|---|---|
-| 3 | 0.5 s | 0.717 µs | 1.2 µs | 6.21 µs | 14.9 µs | 9.15 µs |
-| 5 | 1.3 s | 3.55 µs | 4.88 µs | 21 µs | 119 µs | 49.5 µs |
-| 7 | 3.3 s | 11.4 µs | 15.6 µs | 48.4 µs | 553 µs | 149 µs |
-| 9 | 7.9 s | 31.8 µs | 38.8 µs | 91 µs | 1,540 µs | 1,230 µs |
+| 3 | 0.4 s | 0.329 µs | 0.565 µs | 3.19 µs | 9.09 µs | 6.4 µs |
+| 5 | 0.7 s | 2.42 µs | 3.13 µs | 15.9 µs | 97.3 µs | 46.2 µs |
+| 7 | 2.6 s | 9.92 µs | 10.4 µs | 34.4 µs | 457 µs | 141 µs |
+| 9 | 5 s | 27.1 µs | 36 µs | 87.9 µs | 967 µs | 452 µs |
 
 - **On ordinary shots it takes about 1.2 to 1.7 times as long as PyMatching.** Both use correlated matching.
 - **Shots with a burst cost far more**, mostly because a matcher has to be built for each burst model that a batch
   calls for: about 25 ms each at d = 5 and 220 ms at d = 9. Large batches share that cost. A small batch does not.
-- Matchers are kept for the next batch, within about 1 GB (`cache_size` changes how many). At d = 9 this batch needs
-  more than fit, so repeating it saves little.
+- Matchers are kept for the next batch, within about 1 GB (`cache_size` changes how many).
+- The search covers three kinds of burst: small and long, large and short, large and long. It used to try small and
+  short ones too. Without them there are half as many candidates, and at d = 5 and 7, over bursts of 0.3 to 8 qubit
+  spacings, failures were the same to within noise (15,951 before and 15,943 after at d = 5; 11,761 and 11,754 at
+  d = 7). The one exception found: for bursts smaller than one qubit spacing at d = 5, about 1.5% more failures
+  (1,592 against 1,568, over two runs). The accuracy tables on this page were measured with all four.
 
 How it decides: a fast linear score picks out the shots that might hold a burst. Those are then matched under the
 quiet model and under the best burst model, and the burst model is used only if it explains the shot better by
@@ -263,8 +291,9 @@ python benchmarks/baselines/speed.py --out speed.json            # a few minutes
 python benchmarks/baselines/windowed.py --out windowed.json      # a few minutes
 python benchmarks/baselines/stream.py --out stream.json          # about 40 minutes on 2 cores
 python benchmarks/baselines/stream_noise.py --out stream_noise.json   # about 3 minutes
+python benchmarks/baselines/options.py --help                    # recheck and the default search
 ```
 
 The stored results are in `benchmarks/baselines/`: `surface.json`, `false_alarms.json`, `color_qldpc.json`,
-`tesseract.json` (the two larger Tesseract runs), `speed.json`, `windowed.json`, `stream.json` and
-`stream_noise.json`.
+`tesseract.json` (the two larger Tesseract runs), `speed.json`, `windowed.json`, `stream.json`,
+`stream_noise.json` and `options/`.
