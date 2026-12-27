@@ -13,6 +13,11 @@ All notable changes to Breakwater are recorded here. The format follows
   with no measurable loss on ordinary shots. `offline=True` also uses later shots, and `calibrate` learns
   a device's own background noise from its ordinary shots. See docs/DECODERS.md and `examples/11_memory_across_shots.py`.
 - `research/experiments/burst_fit/extract_bursts.py` copies the shots around the ten Willow bursts into one small file.
+- **`BurstAwareDecoder(circuit, recheck="tesseract")`** decodes only the shots matching is unsure of again, with a
+  slower decoder. At d = 5 it removed 18% of failures under a burst and about half of those without one.
+- The search with no settings tries half as many bursts, so the first batch with bursts takes less time (d = 9:
+  0.97 ms per shot instead of 1.5). Accuracy is unchanged to within noise, except about 1.5% more failures for bursts
+  smaller than one qubit spacing at d = 5.
 
 ## [0.15.0] - no settings needed
 

@@ -1,0 +1,75 @@
+{
+ "kind": "search",
+ "d": 7,
+ "candidates": {
+  "four": 306,
+  "three": 156
+ },
+ "rows": [
+  {
+   "bursts": "tiny",
+   "size": [
+    0.3,
+    1.0
+   ],
+   "n": 40000,
+   "four": 27,
+   "three": 26,
+   "newly_wrong": 0,
+   "newly_right": 1,
+   "seconds": {
+    "four": 18.14,
+    "three": 10.46
+   }
+  },
+  {
+   "bursts": "small",
+   "size": [
+    1.0,
+    2.0
+   ],
+   "n": 40000,
+   "four": 194,
+   "three": 191,
+   "newly_wrong": 1,
+   "newly_right": 4,
+   "seconds": {
+    "four": 20.97,
+    "three": 13.24
+   }
+  },
+  {
+   "bursts": "medium",
+   "size": [
+    2.0,
+    4.0
+   ],
+   "n": 40000,
+   "four": 2529,
+   "three": 2528,
+   "newly_wrong": 1,
+   "newly_right": 2,
+   "seconds": {
+    "four": 31.07,
+    "three": 25.13
+   }
+  },
+  {
+   "bursts": "large",
+   "size": [
+    4.0,
+    8.0
+   ],
+   "n": 40000,
+   "four": 9011,
+   "three": 9009,
+   "newly_wrong": 0,
+   "newly_right": 2,
+   "seconds": {
+    "four": 49.59,
+    "three": 47.09
+   }
+  }
+ ],
+ "seed": 2026
+}
