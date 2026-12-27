@@ -1,0 +1,110 @@
+[
+ {
+  "device": "as modelled",
+  "decoder": "model only",
+  "alarms": 0.00012333333333333334,
+  "shots": 85500,
+  "pymatching": 1060,
+  "one_shot_at_a_time": 1030,
+  "stream": 632
+ },
+ {
+  "device": "as modelled",
+  "decoder": "calibrated",
+  "alarms": 0.00010333333333333333,
+  "shots": 85500,
+  "pymatching": 1060,
+  "one_shot_at_a_time": 1029,
+  "stream": 633
+ },
+ {
+  "device": "as modelled",
+  "decoder": "calibrated, a burst among the shots",
+  "alarms": 9.333333333333333e-05,
+  "shots": 85500,
+  "pymatching": 1060,
+  "one_shot_at_a_time": 1030,
+  "stream": 658
+ },
+ {
+  "device": "1.5 times noisier",
+  "decoder": "model only",
+  "alarms": 0.06638333333333334,
+  "shots": 85500,
+  "pymatching": 1334,
+  "one_shot_at_a_time": 1264,
+  "stream": 892
+ },
+ {
+  "device": "1.5 times noisier",
+  "decoder": "calibrated",
+  "alarms": 2.6666666666666667e-05,
+  "shots": 85500,
+  "pymatching": 1334,
+  "one_shot_at_a_time": 1291,
+  "stream": 957
+ },
+ {
+  "device": "1.5 times noisier",
+  "decoder": "calibrated, a burst among the shots",
+  "alarms": 2e-05,
+  "shots": 85500,
+  "pymatching": 1334,
+  "one_shot_at_a_time": 1293,
+  "stream": 972
+ },
+ {
+  "device": "2 times noisier",
+  "decoder": "model only",
+  "alarms": 0.7448533333333334,
+  "shots": 85500,
+  "pymatching": 1799,
+  "one_shot_at_a_time": 1740,
+  "stream": 1331
+ },
+ {
+  "device": "2 times noisier",
+  "decoder": "calibrated",
+  "alarms": 5.333333333333333e-05,
+  "shots": 85500,
+  "pymatching": 1799,
+  "one_shot_at_a_time": 1788,
+  "stream": 1474
+ },
+ {
+  "device": "2 times noisier",
+  "decoder": "calibrated, a burst among the shots",
+  "alarms": 5e-05,
+  "shots": 85500,
+  "pymatching": 1799,
+  "one_shot_at_a_time": 1787,
+  "stream": 1491
+ },
+ {
+  "device": "readout 5 times worse",
+  "decoder": "model only",
+  "alarms": 0.7531966666666666,
+  "shots": 85500,
+  "pymatching": 1350,
+  "one_shot_at_a_time": 1266,
+  "stream": 967
+ },
+ {
+  "device": "readout 5 times worse",
+  "decoder": "calibrated",
+  "alarms": 0.0003133333333333333,
+  "shots": 85500,
+  "pymatching": 1350,
+  "one_shot_at_a_time": 1329,
+  "stream": 942
+ },
+ {
+  "device": "readout 5 times worse",
+  "decoder": "calibrated, a burst among the shots",
+  "alarms": 0.00041,
+  "shots": 85500,
+  "pymatching": 1350,
+  "one_shot_at_a_time": 1330,
+  "stream": 980
+ }
+]

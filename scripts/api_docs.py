@@ -46,6 +46,7 @@ MODULES = [
             "describe",
         ],
     ),
+    ("breakwater_qec.stream", ["StreamDecoder"]),
     ("breakwater_qec.decoders", ["builtin", "resolve", "from_object"]),
     ("breakwater_qec.noise_plugins", ["Leakage", "Drift", "Crosstalk", "resolve"]),
     ("breakwater_qec.datasets", ["archive", "read_events", "count_shots", "pmap"]),

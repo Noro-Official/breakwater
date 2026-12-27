@@ -59,3 +59,10 @@ class Evidence:
         arg, top = np.zeros(len(x), np.int32), np.zeros(len(x), np.int32)
         self._core.explain(self._graph, x, self._gain, self._base, arg, top, PASSES)
         return arg.astype(int), top / (2 * SCALE)
+
+    def every(self, det) -> np.ndarray:
+        """Evidence for every candidate (shots x candidates, in nats) from the errors matched under ordinary noise."""
+        x = np.ascontiguousarray(np.asarray(det).astype(bool)).view(np.uint8)
+        out = np.empty((len(x), len(self._base)), np.int32)
+        self._core.weigh_all(self._graph, x, self._gain, self._base, out)
+        return out / np.float32(2 * SCALE)

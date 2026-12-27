@@ -526,7 +526,114 @@ static PyObject *explain(PyObject *self, PyObject *args) {
     return out;
 }
 
+/* weigh_all(graph, events, gain, base, out): match each shot under the quiet weights once, and write the
+ * log-likelihood ratio of the errors found (every candidate against ordinary noise) to out, shots x candidates. */
+static PyObject *weigh_all(PyObject *self, PyObject *args) {
+    PyObject *c;
+    Py_buffer ev, gn, b, o;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "Oy*y*y*w*", &c, &ev, &gn, &b, &o)) return NULL;
+    G *g = (G *)PyCapsule_GetPointer(c, NAME);
+    PyObject *out = NULL;
+    Py_ssize_t nk = b.len / 4, n = nk ? o.len / (4 * nk) : 0;
+    if (!g) {
+    } else if (nk < 1 || o.len != 4 * nk * n || b.len != 4 * nk || ev.len != n * g->nd ||
+               gn.len != 2 * nk * (Py_ssize_t)g->ne)
+        PyErr_SetString(PyExc_ValueError, "buffer sizes do not match the graph");
+    else {
+        for (Py_ssize_t i = 0; i < n; i++) {
+            int32_t *acc = (int32_t *)o.buf + i * nk;
+            memcpy(g->synd, (const char *)ev.buf + i * g->nd, g->nd);
+            memcpy(acc, b.buf, 4 * nk);
+            weigh(g, unionfind(g, g->w, 0, g->nd), gn.buf, nk, acc);
+        }
+        out = Py_NewRef(Py_None);
+    }
+    PyBuffer_Release(&ev), PyBuffer_Release(&gn), PyBuffer_Release(&b), PyBuffer_Release(&o);
+    return out;
+}
+
+/* m <- ((1 - forget) m + forget) exp(x), scaled down as a whole when its largest entry passes cap. */
+static void remember_step(float *restrict m, const float *restrict x, Py_ssize_t nk, float forget, float cap) {
+    float hi = x[0], keep = 1.0f - forget, top = 0;
+    for (Py_ssize_t k = 1; k < nk; k++) hi = x[k] > hi ? x[k] : hi;
+    const float shift = hi > 40.0f ? hi - 40.0f : 0.0f; /* the same factor for all, so no order changes */
+    for (Py_ssize_t k = 0; k < nk; k++) {
+        /* exp(y) = 2^i 2^f, with a polynomial for 2^f on [0, 1) (relative error below 1e-6) */
+        float y = x[k] - shift;
+        y = (y < -80.0f ? -80.0f : y) * 1.44269504f;
+        int32_t i = (int32_t)y;
+        i -= (float)i > y;
+        float f = y - (float)i;
+        float p = 1.8775767e-3f;
+        p = p * f + 8.9893397e-3f;
+        p = p * f + 5.5826318e-2f;
+        p = p * f + 2.4015361e-1f;
+        p = p * f + 6.9315308e-1f;
+        p = p * f + 9.9999994e-1f;
+        int32_t b = (i + 127) * (1 << 23);
+        float e;
+        memcpy(&e, &b, 4);
+        m[k] = (m[k] * keep + forget) * (p * e);
+    }
+    for (Py_ssize_t k = 0; k < nk; k++) top = m[k] > top ? m[k] : top;
+    if (top > cap)
+        for (Py_ssize_t k = 0; k < nk; k++) m[k] *= cap / top;
+}
+
+/* remember(x, m, later, arg, value, forget, cap, backward)
+ *
+ * x: shots x candidates, tilted log-likelihood ratios (float32); m: one float32 per candidate, the memory, updated.
+ * Forward: after each shot, the candidate with the most evidence and the mean evidence. A nonempty `later`
+ * (shots x candidates) multiplies the evidence. Backward: runs from the last shot to the first, and fills the first
+ * rows of `later` with the evidence of the shots after each one; arg and value are not used. */
+static PyObject *remember(PyObject *self, PyObject *args) {
+    Py_buffer xb, mb, lb, ab, vb;
+    float forget, cap;
+    int backward;
+    (void)self;
+    if (!PyArg_ParseTuple(args, "y*w*w*w*w*ffp", &xb, &mb, &lb, &ab, &vb, &forget, &cap, &backward)) return NULL;
+    PyObject *out = NULL;
+    const Py_ssize_t nk = mb.len / 4, n = nk ? xb.len / (4 * nk) : 0, rows = nk ? lb.len / (4 * nk) : 0;
+    const float *x = xb.buf;
+    float *m = mb.buf, *later = lb.buf;
+    if (nk < 1 || xb.len != 4 * nk * n || lb.len != 4 * nk * rows || rows > n ||
+        (!backward && (ab.len != 4 * n || vb.len != 4 * n || (rows && rows != n))))
+        PyErr_SetString(PyExc_ValueError, "buffer sizes do not match");
+    else {
+        Py_BEGIN_ALLOW_THREADS;
+        if (backward) {
+            for (Py_ssize_t t = n - 1; t >= 0; t--) {
+                if (t < rows)
+                    for (Py_ssize_t k = 0; k < nk; k++) later[t * nk + k] = m[k] * (1.0f - forget) + forget;
+                remember_step(m, x + t * nk, nk, forget, cap);
+            }
+        } else {
+            for (Py_ssize_t t = 0; t < n; t++) {
+                remember_step(m, x + t * nk, nk, forget, cap);
+                const float *w = rows ? later + t * nk : NULL;
+                double sum = 0;
+                float best = -1;
+                int32_t arg = 0;
+                for (Py_ssize_t k = 0; k < nk; k++) {
+                    float v = w ? m[k] * w[k] : m[k];
+                    sum += v;
+                    if (v > best) best = v, arg = (int32_t)k;
+                }
+                ((int32_t *)ab.buf)[t] = arg;
+                ((float *)vb.buf)[t] = (float)(sum / (double)nk);
+            }
+        }
+        Py_END_ALLOW_THREADS;
+        out = Py_NewRef(Py_None);
+    }
+    PyBuffer_Release(&xb), PyBuffer_Release(&mb), PyBuffer_Release(&lb), PyBuffer_Release(&ab), PyBuffer_Release(&vb);
+    return out;
+}
+
 static PyMethodDef methods[] = {{"explain", explain, METH_VARARGS, "Best candidate, from the errors matched."},
+                                {"weigh_all", weigh_all, METH_VARARGS, "Evidence for every candidate."},
+                                {"remember", remember, METH_VARARGS, "Carry evidence from shot to shot."},
                                 {"score", score, METH_VARARGS, "Best candidate of each shot."},
                                 {"make", make, METH_VARARGS, "Build a decoding graph."},
                                 {"decode", decode, METH_VARARGS, "Decode whole shots."},

@@ -291,6 +291,22 @@ few sparse products.
 
 One line on what a Burst means in circuit units (and in time, given the cycle time).
 
+## `breakwater_qec.stream`
+
+Burst-aware decoding that remembers earlier shots.
+
+### `stream.StreamDecoder`
+
+A burst-aware decoder for shots taken one after another. See the module's docstring.
+
+- `stream.StreamDecoder.calibrate(self, ordinary: "np.ndarray", seed: "int" = 0) -> "StreamDecoder"`: Learn what ordinary shots look like from the device itself, and return self.
+- `stream.StreamDecoder.choose(self, det: "np.ndarray", offline: "bool" = False) -> "np.ndarray"`: The candidate each shot is decoded with, or -1. `det` is shots x detectors, or records x shots x detectors for independent records decoded side by side.
+- `stream.StreamDecoder.decode_batch(self, shots: "np.ndarray", *, offline: "bool" = False) -> "np.ndarray"`: Predicted observable flips, shots in the order they were taken.
+- `stream.StreamDecoder.locate_last(self) -> "Burst | None"`: The burst assumed for the last shot seen, or None. Its place, size, strength and kind are the nearest candidate's.
+- `stream.StreamDecoder.matcher(self, k: "int")`: Candidate k's matcher, built on first use. As many are kept as `BurstAwareDecoder` would keep.
+- `stream.StreamDecoder.reset(self) -> "None"`: Forget the shots seen so far.
+- `stream.StreamDecoder.scores(self, det: "np.ndarray") -> "np.ndarray"`: Tilted log-likelihood ratio of every candidate, for each shot.
+
 ## `breakwater_qec.decoders`
 
 Decoder plug-ins: run any decoder on the same burst shots as Breakwater's own.
