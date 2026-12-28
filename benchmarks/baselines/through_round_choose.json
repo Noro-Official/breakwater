@@ -1,0 +1,358 @@
+{
+ "rows": [
+  {
+   "d": 5,
+   "through_round": 0.0,
+   "bursts": 40,
+   "shots": 80000,
+   "pymatching": 1607,
+   "told the burst": {
+    "failures": 1029,
+    "ratio": 0.64,
+    "interval": [
+     0.598,
+     0.683
+    ]
+   },
+   "0": {
+    "failures": 1302,
+    "ratio": 0.81,
+    "interval": [
+     0.765,
+     0.854
+    ]
+   },
+   "0.25": {
+    "failures": 1274,
+    "ratio": 0.793,
+    "interval": [
+     0.748,
+     0.838
+    ]
+   },
+   "0.5": {
+    "failures": 1276,
+    "ratio": 0.794,
+    "interval": [
+     0.746,
+     0.841
+    ]
+   },
+   "0.75": {
+    "failures": 1307,
+    "ratio": 0.813,
+    "interval": [
+     0.767,
+     0.859
+    ]
+   },
+   "1": {
+    "failures": 1358,
+    "ratio": 0.845,
+    "interval": [
+     0.804,
+     0.884
+    ]
+   },
+   "0+0.5": {
+    "failures": 1274,
+    "ratio": 0.793,
+    "interval": [
+     0.745,
+     0.841
+    ]
+   },
+   "0+1": {
+    "failures": 1334,
+    "ratio": 0.83,
+    "interval": [
+     0.792,
+     0.868
+    ]
+   }
+  },
+  {
+   "d": 5,
+   "through_round": 0.4,
+   "bursts": 40,
+   "shots": 80000,
+   "pymatching": 1604,
+   "told the burst": {
+    "failures": 1093,
+    "ratio": 0.681,
+    "interval": [
+     0.641,
+     0.718
+    ]
+   },
+   "0": {
+    "failures": 1428,
+    "ratio": 0.89,
+    "interval": [
+     0.852,
+     0.941
+    ]
+   },
+   "0.25": {
+    "failures": 1348,
+    "ratio": 0.84,
+    "interval": [
+     0.798,
+     0.895
+    ]
+   },
+   "0.5": {
+    "failures": 1331,
+    "ratio": 0.83,
+    "interval": [
+     0.782,
+     0.887
+    ]
+   },
+   "0.75": {
+    "failures": 1336,
+    "ratio": 0.833,
+    "interval": [
+     0.787,
+     0.889
+    ]
+   },
+   "1": {
+    "failures": 1366,
+    "ratio": 0.852,
+    "interval": [
+     0.805,
+     0.908
+    ]
+   },
+   "0+0.5": {
+    "failures": 1348,
+    "ratio": 0.84,
+    "interval": [
+     0.792,
+     0.898
+    ]
+   },
+   "0+1": {
+    "failures": 1358,
+    "ratio": 0.847,
+    "interval": [
+     0.8,
+     0.909
+    ]
+   }
+  },
+  {
+   "d": 5,
+   "through_round": 1.0,
+   "bursts": 40,
+   "shots": 80000,
+   "pymatching": 1753,
+   "told the burst": {
+    "failures": 1341,
+    "ratio": 0.765,
+    "interval": [
+     0.725,
+     0.805
+    ]
+   },
+   "0": {
+    "failures": 1881,
+    "ratio": 1.073,
+    "interval": [
+     1.033,
+     1.108
+    ]
+   },
+   "0.25": {
+    "failures": 1724,
+    "ratio": 0.983,
+    "interval": [
+     0.952,
+     1.017
+    ]
+   },
+   "0.5": {
+    "failures": 1653,
+    "ratio": 0.943,
+    "interval": [
+     0.914,
+     0.973
+    ]
+   },
+   "0.75": {
+    "failures": 1626,
+    "ratio": 0.928,
+    "interval": [
+     0.9,
+     0.96
+    ]
+   },
+   "1": {
+    "failures": 1633,
+    "ratio": 0.932,
+    "interval": [
+     0.902,
+     0.966
+    ]
+   },
+   "0+0.5": {
+    "failures": 1681,
+    "ratio": 0.959,
+    "interval": [
+     0.931,
+     0.989
+    ]
+   },
+   "0+1": {
+    "failures": 1662,
+    "ratio": 0.948,
+    "interval": [
+     0.918,
+     0.983
+    ]
+   }
+  },
+  {
+   "d": 7,
+   "through_round": 0.0,
+   "bursts": 14,
+   "shots": 42000,
+   "pymatching": 555,
+   "told the burst": {
+    "failures": 256,
+    "ratio": 0.461,
+    "interval": [
+     0.357,
+     0.531
+    ]
+   },
+   "0": {
+    "failures": 286,
+    "ratio": 0.515,
+    "interval": [
+     0.451,
+     0.615
+    ]
+   },
+   "0.5": {
+    "failures": 307,
+    "ratio": 0.553,
+    "interval": [
+     0.467,
+     0.623
+    ]
+   },
+   "1": {
+    "failures": 357,
+    "ratio": 0.643,
+    "interval": [
+     0.584,
+     0.73
+    ]
+   },
+   "0+1": {
+    "failures": 329,
+    "ratio": 0.593,
+    "interval": [
+     0.509,
+     0.67
+    ]
+   }
+  },
+  {
+   "d": 7,
+   "through_round": 0.4,
+   "bursts": 14,
+   "shots": 42000,
+   "pymatching": 648,
+   "told the burst": {
+    "failures": 390,
+    "ratio": 0.602,
+    "interval": [
+     0.491,
+     0.664
+    ]
+   },
+   "0": {
+    "failures": 468,
+    "ratio": 0.722,
+    "interval": [
+     0.661,
+     0.844
+    ]
+   },
+   "0.5": {
+    "failures": 443,
+    "ratio": 0.684,
+    "interval": [
+     0.628,
+     0.749
+    ]
+   },
+   "1": {
+    "failures": 470,
+    "ratio": 0.725,
+    "interval": [
+     0.681,
+     0.822
+    ]
+   },
+   "0+1": {
+    "failures": 473,
+    "ratio": 0.73,
+    "interval": [
+     0.672,
+     0.801
+    ]
+   }
+  },
+  {
+   "d": 7,
+   "through_round": 1.0,
+   "bursts": 14,
+   "shots": 42000,
+   "pymatching": 748,
+   "told the burst": {
+    "failures": 524,
+    "ratio": 0.701,
+    "interval": [
+     0.573,
+     0.77
+    ]
+   },
+   "0": {
+    "failures": 762,
+    "ratio": 1.019,
+    "interval": [
+     0.876,
+     1.091
+    ]
+   },
+   "0.5": {
+    "failures": 637,
+    "ratio": 0.852,
+    "interval": [
+     0.79,
+     0.89
+    ]
+   },
+   "1": {
+    "failures": 581,
+    "ratio": 0.777,
+    "interval": [
+     0.71,
+     0.82
+    ]
+   },
+   "0+1": {
+    "failures": 583,
+    "ratio": 0.779,
+    "interval": [
+     0.705,
+     0.827
+    ]
+   }
+  }
+ ]
+}

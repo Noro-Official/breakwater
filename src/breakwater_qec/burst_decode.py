@@ -40,7 +40,7 @@ from .evidence import Evidence
 from .matchability import matcher_for
 from .open_model.decoders import firing_probabilities
 from .recheck import DEFAULT_GAP, GapMatcher
-from .stim_burst import Burst, add_burst, detector_time
+from .stim_burst import Burst, add_burst, detector_time, for_search
 
 
 @dataclass(frozen=True)
@@ -99,7 +99,7 @@ def default_templates(model) -> list[Burst]:
     short, long = max(2.0, rounds / 4), 3.0 * rounds
     # A small, short burst is left out: it doubled the candidates, and helped only bursts under one spacing, by 1.5%.
     return [
-        Burst(x=0, y=0, length=size * unit, tau=tau, p_depol=0.05, p_phase=0.03, p_meas=0.05)
+        for_search(Burst(x=0, y=0, length=size * unit, tau=tau, p_depol=0.05, p_phase=0.03, p_meas=0.05))
         for size, tau in ((1.5, long), (4.0, short), (4.0, long))
     ]
 

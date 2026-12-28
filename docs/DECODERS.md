@@ -54,21 +54,39 @@ over three impact points. Only the reference is told where and when the burst hi
 
 ## When in the round errors land
 
-`add_bursts` puts a round's burst errors on every qubit at the start of the round, and the decoder assumes the same. On a chip
-they arrive all through the round. This table injects the strong burst above (strength 0.1, 90,000 shots a row) in three
-ways, with the same error probability per qubit per round.
+On a chip a burst's errors arrive all through a round. How they are divided is not known for any device, so
+`Burst.through_round` sets it: 0 puts them all at the start of the round, and 1 spreads them evenly over its layers (the TICKs of
+the circuit). It covers `p_depol` and `p_phase`; readout flips stay at the measurements.
 
-| errors land | d | PyMatching, correlated | Breakwater | ratio |
+- **Simulating:** if you leave it unset, `add_bursts` puts every error at the start, as before.
+- **Decoding:** if you leave it unset, a decoder that searches for bursts assumes 0.5.
+
+Until 0.16 the decoder assumed 0, and then a burst spread evenly through the round gave no gain at all. Assuming 0.5 keeps
+nearly all of the gain at 0 and gives a real one at 1. Here random bursts are simulated with three timings the decoder is not
+told, with 400,000 shots a row at d = 5 and 250,000 at d = 7. The numbers are failures relative to correlated PyMatching (95%
+intervals), so lower is better and 1 means no gain.
+
+| simulated `through_round` | d | assumed 0 (up to 0.16) | **assumed 0.5 (now)** | told the burst (reference) |
 |---|---|---|---|---|
-| `add_bursts` | 5 | 1,826 | 1,395 | 0.76 |
-| at the round's first TICK | 5 | 1,794 | 1,383 | 0.77 |
-| shared equally between its TICKs | 5 | 2,209 | 2,293 | **1.04** |
-| `add_bursts` | 7 | 322 | 182 | 0.57 |
-| at the round's first TICK | 7 | 270 | 154 | 0.57 |
-| shared equally between its TICKs | 7 | 394 | 425 | **1.08** |
+| 0 | 5 | 0.77 (0.75–0.79) | **0.76 (0.74–0.78)** | 0.63 (0.61–0.66) |
+| 0.4 | 5 | 0.89 (0.87–0.90) | **0.84 (0.82–0.85)** | 0.72 (0.69–0.75) |
+| 1 | 5 | 1.05 (1.03–1.06) | **0.92 (0.91–0.94)** | 0.79 (0.76–0.80) |
+| 0 | 7 | 0.54 (0.51–0.57) | **0.55 (0.52–0.58)** | 0.47 (0.43–0.51) |
+| 0.4 | 7 | 0.73 (0.71–0.76) | **0.66 (0.64–0.69)** | 0.59 (0.56–0.61) |
+| 1 | 7 | 1.02 (0.99–1.05) | **0.84 (0.80–0.88)** | 0.70 (0.65–0.73) |
 
-Shared evenly, the burst gives no gain: the decoder gives weight to the wrong errors. The fix is to model errors at every
-layer in both the generator and the decoder. Until then, read every gain on this page as the start-of-round case.
+- The default was picked on other bursts (`through_round_choose.json`). Searching over two timings at once did no better.
+- **A check that shares no code with the decoder's model:** `within_round.py` places the errors itself, for the strong burst of the
+  table above. Shared equally between a round's TICKs, it went from 1.04 to 0.91 times PyMatching's failures at d = 5, and from 1.08
+  to 0.87 at d = 7.
+- **`StreamDecoder` makes the same assumption.** On weaker bursts that outlast a shot, spread evenly, it went from 1.16 to 0.92 times
+  PyMatching's failures at d = 5 and from 1.02 to 0.77 at d = 7.
+- If you know the timing on your device, set it: `bw.Burst(..., through_round=0.8)`, or `preset=..., through_round=0.8`.
+- With only an error model and no circuit, `through_round` has no effect: such a model does not say when in a round an error happens.
+- This is simulation. An even spread and a start-of-round burst are two simple extremes, not measurements of a chip.
+
+Scripts: `benchmarks/baselines/through_round.py` and `within_round.py`. The tables further down this page, on false alarms, rechecking,
+memory across shots and windows, were measured before this change, with every error at the start of its round.
 
 ## False alarms
 

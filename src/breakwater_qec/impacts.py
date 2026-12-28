@@ -40,6 +40,8 @@ from .stim_burst import (
     Burst,
     check_circuit,
     check_qubits,
+    layer_share,
+    round_layers,
     round_plan,
 )
 
@@ -281,6 +283,7 @@ def sample_impacts(
             "per-shot readout flips on Pauli-product measurements are not supported; set p_meas=0"
         )
     mode, flat, starts, current = round_plan(circuit, ticks_per_round)
+    inner, layers = round_layers(flat, starts) if template.through_round else ({}, {})
     rounds = max(starts.values(), default=0) + 1
     if mode == "none" and (not isinstance(dist.onset, (int, float)) or dist.onset > 0):
         raise ValueError(
@@ -307,7 +310,9 @@ def sample_impacts(
         shot = _Shots(sim, rng, template, qubits, qxy, f, pos, on_eff, sc, nq, n, idx, checks)
         for i, inst in enumerate(flat):
             if i in starts:
-                shot.round_noise(starts[i])
+                shot.round_noise(starts[i], layer_share(template, layers.get(starts[i], 1), True))
+            if i in inner:
+                shot.round_noise(inner[i], layer_share(template, layers[inner[i]], False))
             shot.meas_noise(inst, current[i])
             sim.do(inst)
         det_out.append(sim.get_detector_flips().T.copy())
@@ -353,7 +358,7 @@ class _Shots:
     def _strength(self, rows, r: float, kind: str) -> np.ndarray:
         return _strength(self.template, self.qxy[rows], self.pos[:, 0], self.pos[:, 1], self.onset, r, kind)
 
-    def round_noise(self, r: float) -> None:
+    def round_noise(self, r: float, share: float = 1.0) -> None:
         t, allq = self.template, slice(None)
         s = self._strength(allq, r, "depol")
         sz = self._strength(allq, r, "phase") if t.tau_phase is not None else s
@@ -378,6 +383,12 @@ class _Shots:
                 g = np.where(keep, g, 0.0)
             if pz_phase is not None:
                 pz_phase = np.where(keep, pz_phase, 0.0)
+        if share < 1:
+            top = 0.75 if t.relax_model == "depolarizing" else 1.0
+            if g is not None:
+                g = top * (1 - (1 - np.clip(g, 0, top) / top) ** share)
+            if pz_phase is not None:
+                pz_phase = 0.5 * (1 - (1 - 2 * pz_phase) ** share)
         if g is not None:
             u = self.rng.random(g.shape)
             if t.relax_model == "depolarizing":

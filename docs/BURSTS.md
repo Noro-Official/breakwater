@@ -31,6 +31,9 @@ The burst's strength on a qubit is exp(−distance/length) · exp(−(round − 
   Kurilovich et al. (arXiv:2506.18228) measured them persisting on strongly gap-engineered qubits;
 - `p_meas`, measurement flips.
 
+The first two land at the start of each round. `through_round` sets the share that is spread over the round instead: see
+[DECODERS.md](DECODERS.md#when-in-the-round-errors-land).
+
 Two refinements follow the measurements. `tau_phase` gives the phase component its own decay time. On
 gap-engineered qubits, relaxation dips last about 10 µs while frequency shifts last about 1 ms.
 `length_final` and `spread_tau` let a burst start as a hot spot and widen, as Sycamore's did: about

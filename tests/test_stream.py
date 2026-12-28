@@ -47,12 +47,16 @@ def test_tilt_never_exceeds_one():
     assert tilt(np.full((10, 2), -1.0)).tolist() == [1.0, 1.0]
 
 
-def test_ordinary_shots_rarely_raise_an_alarm(circuit, dec):
-    x = circuit.compile_detector_sampler(seed=3).sample(200_000).reshape(200, 1000, -1)
+def test_ordinary_shots_rarely_raise_an_alarm(circuit):
+    # Alarms come in clumps, so the rate needs the full calibration and many shots to show.
+    dec = bw.StreamDecoder(circuit)
     for offline in (False, True):
-        dec.reset()
-        rate = (dec.choose(x, offline) >= 0).mean()
-        assert rate <= 4e-4  # asked for 1e-4
+        rates = []
+        for seed in range(3, 7):
+            x = circuit.compile_detector_sampler(seed=seed).sample(200_000).reshape(200, 1000, -1)
+            dec.reset()
+            rates.append((dec.choose(x, offline) >= 0).mean())
+        assert np.mean(rates) <= 4e-4  # asked for 1e-4
         assert 1 <= dec.alarm[offline] <= 1e4
         for level in (10, 100, 1000):
             assert (dec.last_evidence > level).mean() <= 1 / level

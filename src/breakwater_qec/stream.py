@@ -34,7 +34,7 @@ from dataclasses import replace
 import numpy as np
 
 from .burst_decode import alarm_threshold
-from .stim_burst import Burst
+from .stim_burst import Burst, for_search
 
 STRENGTHS = (0.01, 0.02, 0.04, 0.08)
 SIZES = (1.5, 4.0)  # footprint lengths, in units of the spacing between neighbouring qubits
@@ -98,7 +98,7 @@ class StreamDecoder:
         unit = neighbour_spacing(circuit)
         self.bursts: list[Burst] = []
         for size in sizes:
-            t = Burst(x=0, y=0, length=size * unit, tau=STEADY)
+            t = for_search(Burst(x=0, y=0, length=size * unit, tau=STEADY))
             places = sorted({(c.x, c.y) for c in candidate_grid(self.model, t, spacing=spacing * t.length)})
             for relax, phase, meas in kinds:
                 for p in strengths:

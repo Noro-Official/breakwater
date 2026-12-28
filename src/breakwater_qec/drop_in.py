@@ -45,7 +45,7 @@ from functools import lru_cache
 import numpy as np
 
 from .burst_presets import PRESETS, PhysicalBurst, has_strength, resolve, to_burst
-from .stim_burst import Burst, _coords, add_burst, used_qubits
+from .stim_burst import Burst, _coords, add_burst, for_search, used_qubits
 
 DEFAULT_CYCLE_TIME_S = 1e-6
 DEFAULT_PITCH_MM = 1.0
@@ -503,7 +503,8 @@ class BurstAwareDecoder:
                 p = resolve(preset)
                 if not has_strength(p):
                     options["p_depol"] = DEFAULT_DECODER_STRENGTH
-            (templates,) = _as_bursts(circuit, preset, burst, None, None, options)
+            (named,) = _as_bursts(circuit, preset, burst, None, None, options)
+            templates = for_search(named)
             name = resolve(preset).name if preset is not None else "the burst given"
             self.looking_for = f"{name}: {describe(templates)}".replace("burst at (0, 0) from round 0: ", "")
         self.template = templates if isinstance(templates, Burst) else templates[0]

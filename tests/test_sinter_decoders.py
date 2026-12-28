@@ -8,7 +8,7 @@ pytest.importorskip("pymatching")
 
 from breakwater_qec import sinter_decoders as sd  # noqa: E402
 from breakwater_qec.burst_decode import BurstAwareDecoder  # noqa: E402
-from breakwater_qec.stim_burst import Burst, add_burst  # noqa: E402
+from breakwater_qec.stim_burst import Burst, add_burst, for_search  # noqa: E402
 
 TEMPLATE = Burst(x=0, y=0, onset=0, length=2.0, tau=6, p_depol=0.06)
 BURST = Burst(x=2, y=2, onset=3, length=2.0, tau=6, p_depol=0.06)
@@ -47,7 +47,9 @@ def test_compiled_matches_burst_aware_decoder():
     packed = np.packbits(det, axis=1, bitorder="little")
     out = comp.decode_shots_bit_packed(bit_packed_detection_event_data=packed)
     assert out.dtype == np.uint8 and out.shape == (500, 1)
-    ref = BurstAwareDecoder(c, TEMPLATE, seed=1, correlated=True).decode_batch(det.astype(np.uint8))
+    ref = BurstAwareDecoder(c, for_search(TEMPLATE), seed=1, correlated=True).decode_batch(
+        det.astype(np.uint8)
+    )
     assert np.array_equal(np.unpackbits(out, axis=1, bitorder="little")[:, :1], ref)
 
 
