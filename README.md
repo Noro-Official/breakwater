@@ -53,15 +53,22 @@ happened, or where or when.
 | 7 | 0.335% | 0.173% | 1.9 times |
 | 9 | 0.0346% | 0.0129% | 2.7 times |
 
-It does not help everywhere. Weak bursts show no measurable gain, and color and qLDPC codes little or none so far. On
+**This gain depends on when the errors land.** The table puts a burst's errors at the start of each round, which is what the
+decoder assumes. Share the same errors evenly through the round and there is no gain: 1.04 times PyMatching's failures
+at d = 5 and 1.08 times at d = 7. Which case is nearer to a real chip is not known. Closing this gap is the next step.
+[Numbers](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md#when-in-the-round-errors-land).
+
+The burst here is strong and fades within about a dozen rounds, faster than the bursts measured on Google's chips. Short
+bursts of strength 0.05 or less show no measurable gain, and color and qLDPC codes little or none so far. On
 ordinary shots it matches PyMatching to within what 4 million shots can show (d = 5), in 1.2 to 1.7 times the time.
 
 If you can wait longer, `bw.BurstAwareDecoder(circuit, recheck="tesseract")` gives the few uncertain shots to a slower
 decoder. At distance 5 that removed another 18% of burst failures and about half of the ordinary ones.
 [Details](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md#recheck).
 
-**On real data:** given Google's public 2024 archive of 20 billion error-correction rounds and no hints, it
-[found the published bursts](https://github.com/Noro-Official/breakwater/blob/main/docs/WILLOW_2024.md) and measured a decay time inside the published range. Its decoding
+**On real data:** in Google's public 2024 archive of 20 billion error-correction rounds, it
+[found ten bursts](https://github.com/Noro-Official/breakwater/blob/main/docs/WILLOW_2024.md), against six published, with a decay time inside the published range. It was not
+told where they were. Its search window was chosen beforehand to suit bursts of the published size and decay. Its decoding
 gains have been shown only in simulation. [What the evidence shows, and does not](https://github.com/Noro-Official/breakwater/blob/main/docs/EVIDENCE.md).
 
 Check the numbers on this page yourself with one command from a clone:

@@ -6,8 +6,9 @@ spanning roughly 30 qubits and decaying over hundreds of microseconds, of unknow
 public ([Zenodo 10.5281/zenodo.13273331](https://doi.org/10.5281/zenodo.13273331), CC-BY-4.0).
 
 Breakwater searched all of it, 200 experiments and 2.002×10¹⁰ rounds, with its general-purpose burst
-finder. It was not told where the bursts were or what they looked like. It found the bursts and measured
-them.
+finder. It was not told where or when the bursts were. The search was not fully blind: its 50-round window was chosen on
+X/sample_00 with injected bursts of the published footprint and decay ([trial 4](BURSTS.md#search-window-and-long-bursts)).
+The ten events have not been matched one by one to Google's six.
 
 | quantity | Breakwater | published |
 |---|---|---|
@@ -82,13 +83,19 @@ at p_depol 0.125 and 10 of 10 from 0.175. The control used held-out Z/sample_00.
 - This is one archive from one device. It agrees with the published rate, decay range and extent. It does
   not identify the bursts' mechanism.
 
-## Open questions (registered study)
+## Weaker bursts, and the X/Z split (registered study)
 
-Two questions are left open here: whether the archive holds bursts below the 6.06 reporting level, and
-whether the 7 X to 3 Z split means anything. Both are tested by the pre-registered study
-[`WEAK_BURSTS_01`](https://github.com/Noro-Official/breakwater/blob/main/research/experiments/burst_fit/WEAK_BURSTS_01.json).
-Its rules (search, null models, injected-burst efficiency, tests) were frozen before anything below 6.06
-was looked at. The driver is `research/experiments/burst_fit/weak_bursts.py`:
+[`WEAK_BURSTS_01`](https://github.com/Noro-Official/breakwater/blob/main/research/experiments/burst_fit/WEAK_BURSTS_01.json)
+asked two questions with rules frozen before anything below the 6.06 reporting level was looked at.
+[Full result](https://github.com/Noro-Official/breakwater/blob/main/research/experiments/burst_fit/WEAK_BURSTS_01_results/result.md).
+
+- **There are probably bursts below the reporting level.** Six more broad events score between 4.5 and 6.06, where the null
+  data hold none (95% interval 2.2 to 13.1). Allowing for one null event gives p of about 6e-4, a check made after the
+  result was seen. So ten is probably an undercount.
+- **The X/Z split is not resolved.** 11 events in each basis at 4.5 and above (p = 0.39).
+- **This search misses weak bursts.** Of the injected bursts it recovered none at the reporting level up to p_depol 0.15,
+  33% at 0.2 and 57% at 0.3. That is much worse than the positive control above, which used a different burst shape. How
+  many bursts a search finds depends on the shape it is tested with, so neither figure is a detection efficiency for real ones.
 
 ```bash
 python research/experiments/burst_fit/weak_bursts.py run google_72Q_repetition_code_d29 --out wb01 --workers 20

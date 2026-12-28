@@ -8,6 +8,8 @@ All notable changes to Breakwater are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `breakwater bench byod-decode`: run ldpc's BP+OSD and BP+LSD, or your own decoder, on the Mitten burst replay. BP+LSD-0 with
+  32 iterations is the default, on Timo Hillmann's advice.
 - **Memory across shots.** `bw.StreamDecoder(circuit)` carries evidence of a burst from one shot to the next, for bursts that
   outlast a shot. In simulation it fails 1.2 to 1.9 times less often than `BurstAwareDecoder` on such bursts, at d = 5 and 7,
   with no measurable loss on ordinary shots. `offline=True` also uses later shots, and `calibrate` learns
@@ -34,6 +36,16 @@ All notable changes to Breakwater are recorded here. The format follows
 - `import breakwater_qec` takes about 0.1 s instead of 0.8.
 - `StreamDecoder` warns when it sees a burst in most shots without having been calibrated. On a device noisier than its
   model it can take ordinary noise for a burst that never ends; `calibrate(ordinary_shots)` cures it.
+
+### Corrected
+- **The decoding gain is for bursts whose errors land at the start of each round.** With the same errors shared through the
+  round there is no gain (1.04 and 1.08 times PyMatching's failures at d = 5 and 7). README, docs/EVIDENCE.md and
+  docs/DECODERS.md now say so, and `benchmarks/baselines/within_round.py` measures it.
+- **The Mitten benchmark's 17-point lead over BP+OSD was against an untuned baseline.** With 1,000 BP iterations, BP+OSD-0 beats
+  every in-house decoder there by at least 7.34 points. See docs/BYOD_BENCHMARK.md.
+- The search of Google's 2024 data is no longer called blind. It was not told where the bursts were, but its window was
+  chosen on injected bursts of the published size and decay.
+- docs/WILLOW_2024.md gives the result of the registered study `WEAK_BURSTS_01`, which it still listed as open.
 
 ## [0.15.0] - no settings needed
 

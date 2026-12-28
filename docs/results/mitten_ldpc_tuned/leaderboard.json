@@ -1,0 +1,500 @@
+{
+  "schema": "breakwater-byod-seeded-leaderboard-v1",
+  "dataset_id": "80d09248c3316c65fb91ab90254c0ad098d91a9b51479ecd3b4ba6358cf78bbd",
+  "status": "synthetic_public_full_fixture",
+  "public_seed": 20261208,
+  "selected_events": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55
+  ],
+  "full_fixture_n": 16128,
+  "leaderboard_records_n": 16128,
+  "matched_complete_pairwise": [
+    {
+      "method": "bposd_bp1000",
+      "reference": "inhouse_expanded_adaptive",
+      "risk_difference": -0.07338169642857141,
+      "simultaneous_95_interval": [
+        -0.08603050595238095,
+        -0.060732886904761876
+      ]
+    },
+    {
+      "method": "bposd_bp1000",
+      "reference": "inhouse_single",
+      "risk_difference": -0.09756324404761903,
+      "simultaneous_95_interval": [
+        -0.11021205357142856,
+        -0.08491443452380949
+      ]
+    },
+    {
+      "method": "bposd_bp1000",
+      "reference": "inhouse_expanded_population",
+      "risk_difference": -0.10351562499999997,
+      "simultaneous_95_interval": [
+        -0.1161644345238095,
+        -0.09086681547619044
+      ]
+    },
+    {
+      "method": "bposd_bp1000",
+      "reference": "lsd0_bp32",
+      "risk_difference": -0.11476934523809525,
+      "simultaneous_95_interval": [
+        -0.12741815476190477,
+        -0.10212053571428571
+      ]
+    },
+    {
+      "method": "bposd_bp1000",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.14425223214285715,
+      "simultaneous_95_interval": [
+        -0.15690104166666669,
+        -0.13160342261904762
+      ]
+    },
+    {
+      "method": "bposd_bp1000",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.24460565476190474,
+      "simultaneous_95_interval": [
+        -0.2572544642857143,
+        -0.2319568452380952
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_single",
+      "risk_difference": -0.024181547619047613,
+      "simultaneous_95_interval": [
+        -0.03683035714285715,
+        -0.011532738095238079
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_expanded_population",
+      "risk_difference": -0.030133928571428558,
+      "simultaneous_95_interval": [
+        -0.042782738095238096,
+        -0.017485119047619024
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "lsd0_bp32",
+      "risk_difference": -0.0413876488095238,
+      "simultaneous_95_interval": [
+        -0.054036458333333336,
+        -0.028738839285714267
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.07087053571428571,
+      "simultaneous_95_interval": [
+        -0.08351934523809525,
+        -0.05822172619047618
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.17122395833333334,
+      "simultaneous_95_interval": [
+        -0.18387276785714288,
+        -0.1585751488095238
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "inhouse_expanded_population",
+      "risk_difference": -0.005952380952380953,
+      "simultaneous_95_interval": [
+        -0.018601190476190486,
+        0.0066964285714285815
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "lsd0_bp32",
+      "risk_difference": -0.017206101190476192,
+      "simultaneous_95_interval": [
+        -0.029854910714285726,
+        -0.004557291666666657
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.046688988095238096,
+      "simultaneous_95_interval": [
+        -0.05933779761904763,
+        -0.03404017857142856
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.14704241071428575,
+      "simultaneous_95_interval": [
+        -0.1596912202380953,
+        -0.13439360119047622
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "lsd0_bp32",
+      "risk_difference": -0.011253720238095235,
+      "simultaneous_95_interval": [
+        -0.023902529761904767,
+        0.0013950892857142998
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.040736607142857144,
+      "simultaneous_95_interval": [
+        -0.05338541666666668,
+        -0.02808779761904761
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.1410900297619048,
+      "simultaneous_95_interval": [
+        -0.15373883928571433,
+        -0.12844122023809526
+      ]
+    },
+    {
+      "method": "lsd0_bp32",
+      "reference": "inhouse_quiet",
+      "risk_difference": -0.0294828869047619,
+      "simultaneous_95_interval": [
+        -0.04213169642857144,
+        -0.016834077380952366
+      ]
+    },
+    {
+      "method": "lsd0_bp32",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.12983630952380948,
+      "simultaneous_95_interval": [
+        -0.142485119047619,
+        -0.11718749999999994
+      ]
+    },
+    {
+      "method": "inhouse_quiet",
+      "reference": "ldpc_bp_osd0",
+      "risk_difference": -0.10035342261904764,
+      "simultaneous_95_interval": [
+        -0.11300223214285718,
+        -0.08770461309523811
+      ]
+    }
+  ],
+  "untested_full_fixture_records_n": 0,
+  "rows": [
+    {
+      "method": "bposd_bp1000",
+      "rank": 1,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 1281,
+          "unknown": 0,
+          "identification_interval": [
+            0.119140625,
+            0.119140625
+          ],
+          "event_bootstrap_95_interval": [
+            0.11104910714285712,
+            0.12723214285714288
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.07942708333333333,
+        0.07942708333333333
+      ]
+    },
+    {
+      "method": "inhouse_expanded_adaptive",
+      "rank": 2,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 2070,
+          "unknown": 0,
+          "identification_interval": [
+            0.19252232142857142,
+            0.19252232142857142
+          ],
+          "event_bootstrap_95_interval": [
+            0.18071056547619047,
+            0.20433407738095238
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 3,
+          "unknown": 0,
+          "identification_interval": [
+            0.0005580357142857143,
+            0.0005580357142857143
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.1285342261904762,
+        0.1285342261904762
+      ]
+    },
+    {
+      "method": "inhouse_single",
+      "rank": 3,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 2330,
+          "unknown": 0,
+          "identification_interval": [
+            0.21670386904761904,
+            0.21670386904761904
+          ],
+          "event_bootstrap_95_interval": [
+            0.20396205357142863,
+            0.2294456845238095
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 1,
+          "unknown": 0,
+          "identification_interval": [
+            0.00018601190476190475,
+            0.00018601190476190475
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.14453125,
+        0.14453125
+      ]
+    },
+    {
+      "method": "inhouse_expanded_population",
+      "rank": 4,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 2394,
+          "unknown": 0,
+          "identification_interval": [
+            0.22265625,
+            0.22265625
+          ],
+          "event_bootstrap_95_interval": [
+            0.21130952380952384,
+            0.23400297619047616
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 1,
+          "unknown": 0,
+          "identification_interval": [
+            0.00018601190476190475,
+            0.00018601190476190475
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.14849950396825398,
+        0.14849950396825398
+      ]
+    },
+    {
+      "method": "lsd0_bp32",
+      "rank": 5,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 2515,
+          "unknown": 0,
+          "identification_interval": [
+            0.23390997023809523,
+            0.23390997023809523
+          ],
+          "event_bootstrap_95_interval": [
+            0.2229352678571428,
+            0.24488467261904762
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 0,
+          "unknown": 0,
+          "identification_interval": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.15593998015873015,
+        0.15593998015873015
+      ]
+    },
+    {
+      "method": "inhouse_quiet",
+      "rank": 6,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 2832,
+          "unknown": 0,
+          "identification_interval": [
+            0.26339285714285715,
+            0.26339285714285715
+          ],
+          "event_bootstrap_95_interval": [
+            0.2512090773809524,
+            0.2755766369047619
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 1,
+          "unknown": 0,
+          "identification_interval": [
+            0.00018601190476190475,
+            0.00018601190476190475
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.17565724206349206,
+        0.17565724206349206
+      ]
+    },
+    {
+      "method": "ldpc_bp_osd0",
+      "rank": 7,
+      "status": "matched_cohort_complete",
+      "scoped": {
+        "burst": {
+          "n": 10752,
+          "accepted_failures": 3911,
+          "unknown": 0,
+          "identification_interval": [
+            0.36374627976190477,
+            0.36374627976190477
+          ],
+          "event_bootstrap_95_interval": [
+            0.35053943452380965,
+            0.3769531249999998
+          ]
+        },
+        "nominal_quiet": {
+          "n": 5376,
+          "accepted_failures": 3,
+          "unknown": 0,
+          "identification_interval": [
+            0.0005580357142857143,
+            0.0005580357142857143
+          ]
+        }
+      },
+      "full_fixture_rank_eligible": true,
+      "full_fixture_identification_interval": [
+        0.24268353174603174,
+        0.24268353174603174
+      ]
+    }
+  ],
+  "sort_rule": "Stratified equal-weight burst risk; lower is better; no rank for any in-cohort abstention.",
+  "caution": "Not blind, not hardware validation, and not evidence that ranked differences are resolved."
+}

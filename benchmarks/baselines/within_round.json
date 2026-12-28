@@ -1,0 +1,46 @@
+{
+ "rows": [
+  {
+   "d": 5,
+   "errors_at": "add_bursts",
+   "shots": 90000,
+   "pymatching_correlated": 1826,
+   "breakwater": 1395
+  },
+  {
+   "d": 5,
+   "errors_at": "first TICK",
+   "shots": 90000,
+   "pymatching_correlated": 1794,
+   "breakwater": 1383
+  },
+  {
+   "d": 5,
+   "errors_at": "every TICK",
+   "shots": 90000,
+   "pymatching_correlated": 2209,
+   "breakwater": 2293
+  },
+  {
+   "d": 7,
+   "errors_at": "add_bursts",
+   "shots": 90000,
+   "pymatching_correlated": 322,
+   "breakwater": 182
+  },
+  {
+   "d": 7,
+   "errors_at": "first TICK",
+   "shots": 90000,
+   "pymatching_correlated": 270,
+   "breakwater": 154
+  },
+  {
+   "d": 7,
+   "errors_at": "every TICK",
+   "shots": 90000,
+   "pymatching_correlated": 394,
+   "breakwater": 425
+  }
+ ]
+}

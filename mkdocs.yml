@@ -15,6 +15,7 @@ theme:
       toggle: {icon: material/brightness-4, name: Light mode}
 markdown_extensions:
   - admonition
+  - attr_list
   - tables
   - toc: {permalink: true}
   - pymdownx.highlight
