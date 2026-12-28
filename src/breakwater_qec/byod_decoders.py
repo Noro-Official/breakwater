@@ -37,6 +37,7 @@ import json
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -128,7 +129,7 @@ def build(desc: dict, H, priors):
     """An object with decode(syndrome) -> error vector, for a parsed decoder description."""
     if "import" in desc:
         mod, attr = desc["import"].split(":", 1)
-        obj = importlib.import_module(mod)
+        obj: Any = importlib.import_module(mod)
         for part in attr.split("."):
             obj = getattr(obj, part)
         dec = obj(H, priors)
@@ -296,7 +297,7 @@ def run(
         group = {}
         for label, sel in (("background only", [0]), ("burst", [1, 2]), ("all", [0, 1, 2])):
             t = np.concatenate([x for a in sel for x in per_arm[a]]) * 1e3
-            group[label] = dict(
+            group[label] = dict[str, Any](
                 records=int(len(t)),
                 mean_ms=float(t.mean()),
                 median_ms=float(np.median(t)),
@@ -308,7 +309,7 @@ def run(
             c = np.concatenate([x for a in sel for x in conv_arm[a]])
             group[label]["bp_converged_fraction"] = float((c == 1).mean()) if (c >= 0).all() else None
         stats[name] = dict(spec=decoders[name], settings=descs[name], syndrome_mismatches=rejected, ms=group)
-    versions = {}
+    versions: dict[str, str | None] = {}
     for pkg in ("numpy", "scipy", "stim", "ldpc", "breakwater-qec"):
         try:
             versions[pkg] = importlib.metadata.version(pkg)
