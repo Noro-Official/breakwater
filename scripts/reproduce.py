@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "benchmarks" / "baselines"), str(ROOT / "src")]
 
 # README.md, "How much it helps": logical failures per shot under the strongest burst
-CLAIMS = {5: (0.0195, 0.0150), 7: (0.00335, 0.00173), 9: (0.000346, 0.000129)}
+CLAIMS = {5: (0.0195, 0.0147), 7: (0.00335, 0.00179), 9: (0.000346, 0.000112)}
 PUBLISHED = ROOT / "benchmarks" / "baselines" / "surface.json"
 RUNS = {5: 6, 7: 4, 9: 6}  # each up to 60,000 (d = 5) or 200,000 shots, with seeds of its own
 
