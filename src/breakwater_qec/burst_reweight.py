@@ -38,28 +38,33 @@ KINDS = ("depol", "phase", "meas")
 
 
 def probe_circuit(circuit, ticks_per_round: int | None = None):
-    """The circuit with a tagged tiny error wherever add_burst can add one; tags read 'bw:<kind>:<round>'."""
+    """The circuit with a tagged tiny error wherever add_burst can add one; tags read 'bw:<kind>:<round>:<layer>'.
+
+    Layer 0 is the start of the round, layer 1 any TICK inside it (`round_layers`)."""
     import stim
 
     xy = _coords(circuit)
     qubits = sorted(xy)
     out = stim.Circuit()
-    from .stim_burst import round_plan
+    from .stim_burst import round_layers, round_plan
 
-    def round_probes(r: int):
-        out.append(stim.CircuitInstruction("DEPOLARIZE1", qubits, [PROBE_P], tag=f"bw:depol:{r}"))
-        out.append(stim.CircuitInstruction("Z_ERROR", qubits, [PROBE_P], tag=f"bw:phase:{r}"))
+    def round_probes(r: int, layer: int):
+        out.append(stim.CircuitInstruction("DEPOLARIZE1", qubits, [PROBE_P], tag=f"bw:depol:{r}:{layer}"))
+        out.append(stim.CircuitInstruction("Z_ERROR", qubits, [PROBE_P], tag=f"bw:phase:{r}:{layer}"))
 
     _, flat, starts, current = round_plan(circuit, ticks_per_round)
+    inner, _ = round_layers(flat, starts)
     for i, inst in enumerate(flat):
         if i in starts:
-            round_probes(starts[i])
+            round_probes(starts[i], 0)
+        if i in inner:
+            round_probes(inner[i], 1)
         flip = MEASUREMENTS.get(inst.name)
         if flip is not None:
             qs = [t.value for t in inst.targets_copy() if t.is_qubit_target and t.value in xy]
             if qs:
                 out.append(
-                    stim.CircuitInstruction(f"{flip}_ERROR", qs, [PROBE_P], tag=f"bw:meas:{current[i]}")
+                    stim.CircuitInstruction(f"{flip}_ERROR", qs, [PROBE_P], tag=f"bw:meas:{current[i]}:0")
                 )
         out.append(inst)
     return out
@@ -95,7 +100,7 @@ class BurstModel:
     ):
         import scipy.sparse as sp
 
-        from .stim_burst import UNSUPPORTED_MEASUREMENTS, check_circuit
+        from .stim_burst import UNSUPPORTED_MEASUREMENTS, check_circuit, round_layers, round_plan
 
         check_circuit(circuit, (), allow_missing_coords)
         self.checks = check_qubits(circuit)
@@ -115,14 +120,14 @@ class BurstModel:
             return sym_index[s]
 
         # 1. tagged locations -> symptoms
-        loc_sym, loc_kind, loc_q, loc_r, loc_pauli = [], [], [], [], []
+        loc_sym, loc_kind, loc_q, loc_r, loc_pauli, loc_layer = [], [], [], [], [], []
         for ex in probe.explain_detector_error_model_errors(reduce_to_one_representative_error=False):
             s = sid(_symptom(ex.dem_error_terms))
             for loc in ex.circuit_error_locations:
                 tag = loc.noise_tag or ""
                 if not tag.startswith("bw:"):
                     continue
-                _, kind, r = tag.split(":")
+                _, kind, r, layer = tag.split(":")
                 if not loc.flipped_pauli_product:  # (a measurement-result flip; probes are Pauli errors)
                     continue
                 gt = loc.flipped_pauli_product[
@@ -137,6 +142,7 @@ class BurstModel:
                 loc_q.append(q)
                 loc_r.append(int(r))
                 loc_pauli.append(pauli)
+                loc_layer.append(int(layer))
 
         # 2. units: one per (full symptom, graph-like components). Quiet units come from the quiet circuit's own
         #    decomposed model, so quiet matching is exactly PyMatching's; symptoms only bursts produce take
@@ -203,6 +209,10 @@ class BurstModel:
         self.loc_xy = np.array([xy[q] for q in qs], float).reshape(-1, 2)
         self.loc_q = qs
         self.loc_pauli = np.array(loc_pauli)[keep_a] if len(keep_a) else np.zeros(0, str)
+        _, flat, starts, _ = round_plan(circuit, ticks_per_round)
+        layers = round_layers(flat, starts)[1]
+        self.loc_layer = np.array(loc_layer, int)[keep_a] if len(keep_a) else np.zeros(0, int)
+        self.loc_layers = np.array([layers.get(int(r), 1) for r in self.loc_r], float)
         self.L2U = sp.csr_matrix(
             (np.ones(len(loc_unit)), (np.arange(len(loc_unit)), loc_unit)),
             shape=(len(loc_unit), self.n_units),
@@ -275,7 +285,15 @@ class BurstModel:
 
     # --- per burst -----------------------------------------------------------------------------------------
 
+    def location_shares(self, burst: Burst) -> np.ndarray:
+        """The share of its round's error that each location gets (`Burst.through_round`); 1 for readout flips."""
+        through = burst.through_round or 0.0
+        even = through / self.loc_layers
+        share = np.where(self.loc_layer == 0, 1 - through + even, even)
+        return np.where(self.loc_kind == 2, 1.0, share)
+
     def location_probabilities(self, burst: Burst) -> np.ndarray:
+        """Each location's error probability if it got its round's whole error (see `location_shares`)."""
         if burst.p_meas > 0 and self.unsupported_measurements:
             raise ValueError(f"readout flips are not modelled for {', '.join(self.unsupported_measurements)}")
         dt = self.loc_r - burst.onset
@@ -333,7 +351,7 @@ class BurstModel:
         if burst is None:
             return self.quiet_log.copy()
         p = np.clip(self.location_probabilities(burst), 0, 0.5 - 1e-12)
-        return self.quiet_log + self._u2l @ np.log1p(-2 * p)
+        return self.quiet_log + self._u2l @ (self.location_shares(burst) * np.log1p(-2 * p))
 
     def detectors_from(self, logs: np.ndarray) -> np.ndarray:
         """Each detector's firing probability, from `symptom_log`."""

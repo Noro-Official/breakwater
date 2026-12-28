@@ -273,6 +273,7 @@ def to_burst(
     p_meas: float | None = None,
     protected: frozenset = frozenset(),
     protection_factor: float = 0.1,
+    through_round: float | None = None,
 ) -> Burst:
     """A Burst in circuit units (rounds, coordinate units) from a preset in physical units.
 
@@ -317,6 +318,7 @@ def to_burst(
         p_meas=p_meas,
         protected=protected,
         protection_factor=protection_factor,
+        through_round=through_round,
     )
 
 

@@ -13,7 +13,8 @@ L(t) is `length`, or for a burst that spreads from a hot spot (as on Sycamore) i
 `length_final` over `spread_tau` rounds. The phase component may decay on its own time `tau_phase`: on
 gap-engineered qubits relaxation dips last about 10 us while frequency shifts last about 1 ms.
 
-At the start of every round in the window, each qubit takes
+Errors land at the start of every round in the window, or a share `through_round` of them is spread evenly over the
+round's TICKs. In each round, each qubit takes
 
 * a depolarising error with probability p_depol * s * f(q), the energy-relaxation and quasiparticle-
   tunnelling component (f = protection_factor on protected qubits, 1 otherwise);
@@ -70,6 +71,11 @@ def depol_compose(p1: float, p2: float) -> float:
     return 0.75 * (1 - (1 - 4 * p1 / 3) * (1 - 4 * p2 / 3))
 
 
+# Nobody knows when in a round a burst's errors land. Assuming half of them arrive through the round loses almost
+# nothing if they all land at its start, and keeps a gain if they are spread evenly (docs/DECODERS.md).
+SEARCH_THROUGH_ROUND = 0.5
+
+
 @dataclass(frozen=True)
 class Burst:
     x: float  # impact point, in the circuit's coordinate units
@@ -89,6 +95,10 @@ class Burst:
     spread_tau: float = 1.0  # rounds over which the footprint grows from `length` to `length_final`
     checks_only: bool = False  # p_meas flips check measurements only, not the final readout of data qubits
     relax_model: str = "depolarizing"  # or "twirled_amplitude_damping" (see the module docstring)
+    # Share of each round's p_depol and p_phase that arrives evenly through the round's layers (its TICKs). The rest
+    # lands at the start of the round. 0: all at the start. 1: spread evenly. None, not known: a simulated burst
+    # then puts all of it at the start, and a decoder that searches for bursts assumes SEARCH_THROUGH_ROUND.
+    through_round: float | None = None
 
     def __post_init__(self):
         def finite(name):
@@ -112,6 +122,9 @@ class Burst:
             v = getattr(self, n)
             if not (isinstance(v, (int, float)) and 0 <= v <= hi):
                 raise ValueError(f"Burst.{n} must lie in [0, {hi}], got {v!r}")
+        s = self.through_round
+        if s is not None and not (isinstance(s, (int, float)) and 0 <= s <= 1):
+            raise ValueError(f"Burst.through_round must lie in [0, 1] or be None, got {s!r}")
         if self.relax_model not in RELAX_MODELS:
             raise ValueError(f"Burst.relax_model must be one of {RELAX_MODELS}, got {self.relax_model!r}")
         if not (0 <= self.cutoff < 0.5):
@@ -137,6 +150,13 @@ class Burst:
     def shifted(self, rounds: float) -> Burst:
         """The same burst seen from a shot that starts `rounds` later (for bursts spanning many shots)."""
         return replace(self, onset=self.onset - rounds)
+
+
+def split_channel(p: float, share: float, full: float) -> float:
+    """The probability which, applied 1 / `share` times, makes a channel of probability `p`.
+
+    `full` is the channel's saturation value: 3/4 for depolarising, 1/2 for a flip, 1 for amplitude damping."""
+    return p if share == 1.0 else full * (1 - max(0.0, 1 - p / full) ** share)
 
 
 def relax_pauli(gamma: float, model: str) -> tuple[float, float, float]:
@@ -431,6 +451,42 @@ def round_plan(circuit, ticks_per_round: int | None = None) -> tuple[str, list, 
     return mode, flat, starts, current
 
 
+def round_layers(flat: list, starts: dict[int, int]) -> tuple[dict[int, int], dict[int, int]]:
+    """The TICKs inside each round, where errors that arrive during the round go.
+
+    `flat` and `starts` are what `round_plan` returns. Returns (inner, layers): inner[i] = r means instruction i is
+    a TICK inside round r; layers[r] is the round's number of layers, its start included. The TICKs that follow a
+    round's last operation belong to no round: the next round's start covers them."""
+    inner: dict[int, int] = {}
+    layers: dict[int, int] = {}
+    now, waiting = None, []  # type: ignore[var-annotated]
+    for i, inst in enumerate(flat):
+        if i in starts:
+            now, waiting = starts[i], []
+            layers[now] = 1
+        if now is None:
+            continue
+        if inst.name == "TICK":
+            waiting.append(i)
+        elif inst.name not in PASSIVE and inst.name not in RESETS and not _is_noise(inst):
+            for j in waiting:
+                inner[j] = now
+            layers[now] += len(waiting)
+            waiting = []
+    return inner, layers
+
+
+def layer_share(burst: Burst, layers: int, first: bool) -> float:
+    """The share of a round's error that one of its `layers` gets."""
+    s = burst.through_round or 0.0
+    return s / layers + (1 - s if first else 0.0)
+
+
+def for_search(burst: Burst) -> Burst:
+    """A burst template for a decoder that searches: an unset `through_round` becomes SEARCH_THROUGH_ROUND."""
+    return replace(burst, through_round=SEARCH_THROUGH_ROUND) if burst.through_round is None else burst
+
+
 def add_burst(
     circuit,
     bursts: Burst | Iterable[Burst],
@@ -451,6 +507,7 @@ def add_burst(
     xy = check_circuit(circuit, bursts, allow_missing_coords, product_readout=True)
     mode, flat, starts, current = round_plan(circuit, ticks_per_round)
     twirled = any(b.relax_model != "depolarizing" for b in bursts)
+    top = {"depolarizing": 0.75, "twirled_amplitude_damping": 1.0}
     if mode == "none" and any(b.onset > 0 for b in bursts):
         raise ValueError(
             "the circuit gives no way to count rounds (no detector time coordinates): pass ticks_per_round"
@@ -458,8 +515,9 @@ def add_burst(
     qubits = sorted(xy)
     checks = check_qubits(circuit) if any(b.checks_only for b in bursts) else frozenset()
     out = stim.Circuit()
+    inner, layers = round_layers(flat, starts) if any(b.through_round for b in bursts) else ({}, {})
 
-    def round_noise_pauli(r: float):
+    def round_noise_pauli(r: float, first: bool = True):
         groups: dict[tuple, list[int]] = {}
         for q in qubits:
             lx = ly = lz = 1.0
@@ -469,8 +527,10 @@ def add_burst(
                 if s <= 0 and sz <= 0:
                     continue
                 f = b.protection_factor if q in b.protected else 1.0
-                ex, ey, ez = pauli_eigenvalues(*relax_pauli(b.p_depol * s * f, b.relax_model))
-                pz = min(0.5, b.p_phase * sz)
+                w = layer_share(b, layers.get(int(r), 1), first)
+                g = split_channel(min(top[b.relax_model], b.p_depol * s * f), w, top[b.relax_model])
+                ex, ey, ez = pauli_eigenvalues(*relax_pauli(g, b.relax_model))
+                pz = split_channel(min(0.5, b.p_phase * sz), w, 0.5)
                 lx, ly, lz = lx * ex * (1 - 2 * pz), ly * ey * (1 - 2 * pz), lz * ez
             px, py, pz = pauli_from_eigenvalues(lx, ly, lz)
             if px + py + pz > bursts[0].cutoff:
@@ -478,9 +538,9 @@ def add_burst(
         for (px, py, pz), qs in groups.items():
             out.append("PAULI_CHANNEL_1", qs, [max(px, 0.0), max(py, 0.0), max(pz, 0.0)])
 
-    def round_noise(r: float):
+    def round_noise(r: float, first: bool = True):
         if twirled:
-            return round_noise_pauli(r)
+            return round_noise_pauli(r, first)
         dep: dict[float, list[int]] = {}
         ph: dict[float, list[int]] = {}
         for q in qubits:
@@ -491,8 +551,9 @@ def add_burst(
                 if s <= 0 and sz <= 0:
                     continue
                 f = b.protection_factor if q in b.protected else 1.0
-                pd = depol_compose(pd, min(0.75, b.p_depol * s * f))
-                pz = xor_compose(pz, min(0.5, b.p_phase * sz))
+                w = layer_share(b, layers.get(int(r), 1), first)
+                pd = depol_compose(pd, split_channel(min(0.75, b.p_depol * s * f), w, 0.75))
+                pz = xor_compose(pz, split_channel(min(0.5, b.p_phase * sz), w, 0.5))
             if pd > bursts[0].cutoff:
                 dep.setdefault(round(min(pd, 0.75), 9), []).append(q)
             if pz > bursts[0].cutoff:
@@ -562,6 +623,8 @@ def add_burst(
     for i, inst in enumerate(flat):
         if i in starts:
             round_noise(starts[i])
+        if i in inner:
+            round_noise(inner[i], first=False)
         if product_measurement(inst, current[i]):
             continue
         meas_noise(inst, current[i])

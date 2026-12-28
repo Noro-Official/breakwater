@@ -32,7 +32,7 @@ from .burst_presets import has_strength, resolve
 from .drop_in import DEFAULT_DECODER_STRENGTH, DEFAULT_SWITCH_RATE, _as_bursts, burst_model, load
 from .evidence import SCALE
 from .matchability import report
-from .stim_burst import detector_time
+from .stim_burst import detector_time, for_search
 
 
 class Commit(NamedTuple):
@@ -132,7 +132,7 @@ class WindowedDecoder:
                 if not has_strength(resolve(preset)):
                     preset_options["p_depol"] = DEFAULT_DECODER_STRENGTH
             (template,) = _as_bursts(source, preset, burst, None, None, preset_options)
-            templates = [template]
+            templates = [for_search(template)]
         else:
             if preset_options:
                 raise TypeError(f"options {sorted(preset_options)} need preset= or burst=")

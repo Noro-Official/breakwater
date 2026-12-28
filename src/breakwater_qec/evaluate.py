@@ -45,10 +45,12 @@ def _scenarios(model) -> list[tuple[str, Burst]]:
 
     small, large = default_templates(model)[0], default_templates(model)[-1]
     r = model.rounds()
+    strong = replace(small, length=1.4 * small.length, tau=max(2.0, r / 2), p_depol=0.1, through_round=0.0)
     return [
-        ("strong, fades within a shot", replace(small, length=1.4 * small.length, tau=max(2.0, r / 2), p_depol=0.1)),
-        ("weaker, outlasts a shot", replace(large, length=large.length, tau=5.0 * r, p_depol=0.03)),
-    ]  # fmt: skip
+        ("strong, fades within a shot", strong),
+        ("weaker, outlasts a shot", replace(large, tau=5.0 * r, p_depol=0.03, through_round=0.0)),
+        ("strong, all through a round", replace(strong, through_round=1.0)),
+    ]
 
 
 def evaluate(
@@ -67,7 +69,7 @@ def evaluate(
     ----------
     source : stim.Circuit or path to a .stim file
     preset, burst, **preset_options
-        The burst to simulate, as for `add_bursts`. With neither, two generic bursts are simulated, and the
+        The burst to simulate, as for `add_bursts`. With neither, three generic bursts are simulated, and the
         decoder is not told what kind to expect.
     decoder
         As for `BurstAwareDecoder`; "auto" picks one that suits the code.

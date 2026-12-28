@@ -6,7 +6,7 @@ and sorted by shape:
 
 * its detectors share one round: a data-qubit error;
 * its detectors share one position but not one round: a measurement or ancilla error;
-* anything else: a mid-circuit gate error, which a burst (added at round starts) does not raise.
+* anything else: a mid-circuit gate error, which is left as it is. So `Burst.through_round` has no effect here.
 
 Per detector and round, the burst adds p_depol + p_phase of data-qubit error (`data_per_detector` qubits,
 1 for surface codes) and 2/3 p_depol + p_meas of measurement error, both weakened with distance and time.

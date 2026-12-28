@@ -35,40 +35,58 @@ over three impact points. Only the reference is told where and when the burst hi
 
 | d | burst strength | PyMatching | PyMatching, correlated | **Breakwater, no settings** | Breakwater, told the kind of burst | same, 2% false alarms | told the burst (reference) |
 |---|---|---|---|---|---|---|---|
-| 5 | 0.02 | 0.1% (0.078–0.13) | 0.065% (0.048–0.089) | 0.06% (0.043–0.083) | 0.0667% (0.049–0.091) | 0.0667% (0.049–0.091) | 0.0667% (0.049–0.091) |
-| 5 | 0.05 | 0.577% (0.52–0.64) | 0.4% (0.35–0.45) | 0.368% (0.32–0.42) | 0.362% (0.32–0.41) | 0.283% (0.24–0.33) | 0.253% (0.22–0.3) |
-| 5 | 0.1 | 2.62% (2.5–2.8) | 1.95% (1.8–2.1) | 1.5% (1.4–1.6) | 1.45% (1.4–1.6) | 1.28% (1.2–1.4) | 1.22% (1.1–1.3) |
-| 7 | 0.02 | 0.0117% (0.0081–0.017) | 0.00333% (0.0017–0.0066) | 0.00333% (0.0017–0.0066) | 0.0025% (0.0011–0.0055) | 0.0025% (0.0011–0.0055) | 0.00208% (0.00089–0.0049) |
-| 7 | 0.05 | 0.0725% (0.063–0.084) | 0.0413% (0.034–0.05) | 0.0358% (0.029–0.044) | 0.0288% (0.023–0.036) | 0.0229% (0.018–0.03) | 0.02% (0.015–0.027) |
-| 7 | 0.1 | 0.546% (0.51–0.58) | 0.335% (0.31–0.36) | 0.173% (0.16–0.19) | 0.16% (0.14–0.18) | 0.144% (0.13–0.16) | 0.143% (0.13–0.16) |
+| 5 | 0.02 | 0.1% (0.078–0.13) | 0.065% (0.048–0.089) | 0.06% (0.043–0.083) | 0.0617% (0.045–0.085) | 0.0583% (0.042–0.081) | 0.0667% (0.049–0.091) |
+| 5 | 0.05 | 0.577% (0.52–0.64) | 0.4% (0.35–0.45) | 0.368% (0.32–0.42) | 0.355% (0.31–0.41) | 0.28% (0.24–0.33) | 0.253% (0.22–0.3) |
+| 5 | 0.1 | 2.62% (2.5–2.8) | 1.95% (1.8–2.1) | 1.47% (1.4–1.6) | 1.42% (1.3–1.5) | 1.26% (1.2–1.4) | 1.22% (1.1–1.3) |
+| 7 | 0.02 | 0.0117% (0.0081–0.017) | 0.00333% (0.0017–0.0066) | 0.00375% (0.002–0.0071) | 0.00292% (0.0014–0.006) | 0.0025% (0.0011–0.0055) | 0.00208% (0.00089–0.0049) |
+| 7 | 0.05 | 0.0725% (0.063–0.084) | 0.0413% (0.034–0.05) | 0.0333% (0.027–0.041) | 0.0308% (0.025–0.039) | 0.0238% (0.018–0.031) | 0.02% (0.015–0.027) |
+| 7 | 0.1 | 0.546% (0.51–0.58) | 0.335% (0.31–0.36) | 0.179% (0.16–0.2) | 0.165% (0.15–0.18) | 0.147% (0.13–0.17) | 0.143% (0.13–0.16) |
 | 9 | 0.02 | 0.00167% (0.00065–0.0043) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) | 0% (0–0.0016) |
-| 9 | 0.05 | 0.00625% (0.0038–0.01) | 0.00292% (0.0014–0.006) | 0.00208% (0.00089–0.0049) | 0.000833% (0.00023–0.003) | 0.000833% (0.00023–0.003) | 0.000417% (7.4e-05–0.0024) |
-| 9 | 0.1 | 0.0804% (0.07–0.093) | 0.0346% (0.028–0.043) | 0.0129% (0.0091–0.018) | 0.0121% (0.0084–0.017) | 0.0121% (0.0084–0.017) | 0.0112% (0.0077–0.016) |
+| 9 | 0.05 | 0.00625% (0.0038–0.01) | 0.00292% (0.0014–0.006) | 0.00167% (0.00065–0.0043) | 0.000833% (0.00023–0.003) | 0.000833% (0.00023–0.003) | 0.000417% (7.4e-05–0.0024) |
+| 9 | 0.1 | 0.0804% (0.07–0.093) | 0.0346% (0.028–0.043) | 0.0112% (0.0077–0.016) | 0.0133% (0.0094–0.019) | 0.0121% (0.0084–0.017) | 0.0112% (0.0077–0.016) |
 
 - **The baseline to beat is correlated PyMatching**, which is one keyword away in PyMatching.
 - **With no settings, Breakwater's gain grows with burst strength and distance.** For the strongest burst here it
-  has 1.3 times fewer failures at d = 5, 1.9 times at d = 7 and 2.7 times at d = 9.
+  has 1.3 times fewer failures at d = 5, 1.9 times at d = 7 and 3.1 times at d = 9 (27 failures against 83).
 - **For weaker bursts there is no resolved gain** with the default settings.
 - Naming the kind of burst, or allowing more false alarms, adds a little at the larger distances. False alarms have
   a cost, explained next.
 
 ## When in the round errors land
 
-`add_bursts` puts a round's burst errors on every qubit at the start of the round, and the decoder assumes the same. On a chip
-they arrive all through the round. This table injects the strong burst above (strength 0.1, 90,000 shots a row) in three
-ways, with the same error probability per qubit per round.
+On a chip a burst's errors arrive all through a round. How they are divided is not known for any device, so
+`Burst.through_round` sets it: 0 puts them all at the start of the round, and 1 spreads them evenly over its layers (the TICKs of
+the circuit). It covers `p_depol` and `p_phase`; readout flips stay at the measurements.
 
-| errors land | d | PyMatching, correlated | Breakwater | ratio |
+- **Simulating:** if you leave it unset, `add_bursts` puts every error at the start, as before.
+- **Decoding:** if you leave it unset, a decoder that searches for bursts assumes 0.5.
+
+Until 0.16 the decoder assumed 0, and then a burst spread evenly through the round gave no gain at all. Assuming 0.5 keeps
+nearly all of the gain at 0 and gives a real one at 1. Here random bursts are simulated with three timings the decoder is not
+told, with 400,000 shots a row at d = 5 and 250,000 at d = 7. The numbers are failures relative to correlated PyMatching (95%
+intervals), so lower is better and 1 means no gain.
+
+| simulated `through_round` | d | assumed 0 (up to 0.16) | **assumed 0.5 (now)** | told the burst (reference) |
 |---|---|---|---|---|
-| `add_bursts` | 5 | 1,826 | 1,395 | 0.76 |
-| at the round's first TICK | 5 | 1,794 | 1,383 | 0.77 |
-| shared equally between its TICKs | 5 | 2,209 | 2,293 | **1.04** |
-| `add_bursts` | 7 | 322 | 182 | 0.57 |
-| at the round's first TICK | 7 | 270 | 154 | 0.57 |
-| shared equally between its TICKs | 7 | 394 | 425 | **1.08** |
+| 0 | 5 | 0.77 (0.75–0.79) | **0.76 (0.74–0.78)** | 0.63 (0.61–0.66) |
+| 0.4 | 5 | 0.89 (0.87–0.90) | **0.84 (0.82–0.85)** | 0.72 (0.69–0.75) |
+| 1 | 5 | 1.05 (1.03–1.06) | **0.92 (0.91–0.94)** | 0.79 (0.76–0.80) |
+| 0 | 7 | 0.54 (0.51–0.57) | **0.55 (0.52–0.58)** | 0.47 (0.43–0.51) |
+| 0.4 | 7 | 0.73 (0.71–0.76) | **0.66 (0.64–0.69)** | 0.59 (0.56–0.61) |
+| 1 | 7 | 1.02 (0.99–1.05) | **0.84 (0.80–0.88)** | 0.70 (0.65–0.73) |
 
-Shared evenly, the burst gives no gain: the decoder gives weight to the wrong errors. The fix is to model errors at every
-layer in both the generator and the decoder. Until then, read every gain on this page as the start-of-round case.
+- The default was picked on other bursts (`through_round_choose.json`). Searching over two timings at once did no better.
+- **A check that shares no code with the decoder's model:** `within_round.py` places the errors itself, for the strong burst of the
+  table above. Shared equally between a round's TICKs, it went from 1.04 to 0.91 times PyMatching's failures at d = 5, and from 1.08
+  to 0.87 at d = 7.
+- **`StreamDecoder` makes the same assumption.** On weaker bursts that outlast a shot, spread evenly, it went from 1.16 to 0.92 times
+  PyMatching's failures at d = 5 and from 1.02 to 0.77 at d = 7.
+- If you know the timing on your device, set it: `bw.Burst(..., through_round=0.8)`, or `preset=..., through_round=0.8`.
+- With only an error model and no circuit, `through_round` has no effect: such a model does not say when in a round an error happens.
+- This is simulation. An even spread and a start-of-round burst are two simple extremes, not measurements of a chip.
+
+Scripts: `benchmarks/baselines/through_round.py` and `within_round.py`. The tables further down this page, on false alarms, rechecking,
+memory across shots and windows, were measured before this change, with every error at the start of its round.
 
 ## False alarms
 

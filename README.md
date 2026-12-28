@@ -49,13 +49,13 @@ happened, or where or when.
 
 | distance | PyMatching, correlated | Breakwater | fewer failures |
 |---|---|---|---|
-| 5 | 1.95% | 1.50% | 1.3 times |
-| 7 | 0.335% | 0.173% | 1.9 times |
-| 9 | 0.0346% | 0.0129% | 2.7 times |
+| 5 | 1.95% | 1.47% | 1.3 times |
+| 7 | 0.335% | 0.179% | 1.9 times |
+| 9 | 0.0346% | 0.0112% | 3.1 times |
 
-**This gain depends on when the errors land.** The table puts a burst's errors at the start of each round, which is what the
-decoder assumes. Share the same errors evenly through the round and there is no gain: 1.04 times PyMatching's failures
-at d = 5 and 1.08 times at d = 7. Which case is nearer to a real chip is not known. Closing this gap is the next step.
+**The gain depends on when the errors land.** The table puts a burst's errors at the start of each round. Spread them evenly
+through the round and the gain is smaller: 8% fewer failures than PyMatching at d = 5 and 16% fewer at d = 7, on random strong bursts.
+Up to version 0.16 there was no gain at all in that case. Which case is nearer to a real chip is not known.
 [Numbers](https://github.com/Noro-Official/breakwater/blob/main/docs/DECODERS.md#when-in-the-round-errors-land).
 
 The burst here is strong and fades within about a dozen rounds, faster than the bursts measured on Google's chips. Short

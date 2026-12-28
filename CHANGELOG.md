@@ -7,6 +7,20 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `Burst.through_round`: the share of a burst's errors that arrive evenly through each round instead of at its start.
+  `add_bursts`, `sample_impacts`, `burst_matching` and every decoder that has the circuit support it. Left unset, simulated bursts
+  are the same as before.
+- `breakwater evaluate` has a third simulated burst, with its errors spread all through each round.
+- `benchmarks/baselines/through_round.py` compares what a decoder can assume about the timing.
+
+### Changed
+- **Decoders that search for bursts no longer assume every error lands at the start of a round.** They assume half do, unless the
+  template sets `through_round`. Bursts spread evenly through the round used to give no gain; now they give 8% and 16%
+  fewer failures than correlated PyMatching at d = 5 and 7. For bursts at the start of the round the change is small.
+  Predictions differ from 0.16's on some shots with a burst. See docs/DECODERS.md.
+- Setting up a decoder takes longer (about 2 s more at d = 9). Decoding speed is unchanged.
+
 ## [0.16.0] - wrong answers fixed, claims corrected
 
 **Upgrade if you add bursts to circuits you did not generate with Stim, or use `diagnose`.** Both could give a wrong answer

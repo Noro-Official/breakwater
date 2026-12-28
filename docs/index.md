@@ -29,8 +29,8 @@ breakwater evaluate my_circuit.stim      # would burst-aware decoding help this 
 
 ## What it has shown
 
-In simulation, `BurstAwareDecoder` fails 1.3 to 2.7 times less often than correlated PyMatching on strong bursts at d = 5 to 9,
-if the errors land at the start of each round. Shared evenly through the round, the same bursts give no gain. No decoding gain has
+In simulation, `BurstAwareDecoder` fails 1.3 to 3.1 times less often than correlated PyMatching on strong bursts at d = 5 to 9,
+if the errors land at the start of each round. Spread evenly through the round, the gain is 8% at d = 5 and 16% at d = 7. No decoding gain has
 been shown on hardware data. [What the evidence shows](EVIDENCE.md).
 
 ## Cite

@@ -10,8 +10,9 @@ breakwater evaluate my_circuit.stim
 ```text
 simulated burst              PyMatching (correlated)   Breakwater                difference
 ---------------------------------------------------------------------------------------------------------
-strong, fades within a shot  1.85% (1.67%-2.05%)       0.93% (0.81%-1.07%)       2.0 times fewer failures
-weaker, outlasts a shot      11.38% (10.95%-11.83%)    6.95% (6.61%-7.31%)       1.6 times fewer failures
+strong, fades within a shot  1.85% (1.67%-2.05%)       1.02% (0.89%-1.17%)       1.8 times fewer failures
+weaker, outlasts a shot      11.38% (10.95%-11.83%)    6.84% (6.50%-7.20%)       1.7 times fewer failures
+strong, all through a round  2.25% (2.05%-2.47%)       1.74% (1.56%-1.93%)       1.3 times fewer failures
 no burst                     0.01% (0.00%-0.03%)       0.01% (0.00%-0.03%)       not resolved
 ```
 

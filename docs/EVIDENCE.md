@@ -2,11 +2,11 @@
 
 Breakwater reports its limits next to its results. This page collects them.
 
-- **Decoding with no settings.** The gain is for strong bursts on surface codes: 1.3, 1.9 and 2.7 times fewer failures
-  at d = 5, 7 and 9, if the burst's errors land at the start of each round. Shared evenly through the round, the same
-  burst gives no gain: 1.04 and 1.08 times PyMatching's failures at d = 5 and 7. For short bursts of strength 0.05 or
-  less nothing was resolved, and color and qLDPC codes gain little or nothing so far.
-  See [DECODERS.md](DECODERS.md).
+- **Decoding with no settings.** The gain is for strong bursts on surface codes: 1.3, 1.9 and 3.1 times fewer failures
+  at d = 5, 7 and 9, if the burst's errors land at the start of each round. Spread evenly through the round, strong random bursts
+  give 8% fewer failures than PyMatching at d = 5 and 16% fewer at d = 7. How a real burst divides its errors within a round has not
+  been measured here. For short bursts of strength 0.05 or less nothing was resolved, and color and qLDPC codes gain little or
+  nothing so far. See [DECODERS.md](DECODERS.md).
 - **Hold the merge.** On 64 dose-matched impacts per distance (pre-registered, p = 1e-3), burst-hit CNOT
   failures under the standard schedule showed no resolved decrease from d = 9 to 15; with a 50-round hold
   they fell 6.3-fold [5.1, 8.2] per distance step, 230 times below the standard schedule at d = 15 (that Λ is

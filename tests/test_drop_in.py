@@ -9,7 +9,11 @@ pymatching = pytest.importorskip("pymatching")
 import breakwater_qec as bw  # noqa: E402
 from breakwater_qec import drop_in  # noqa: E402
 from breakwater_qec.burst_decode import BurstAwareDecoder  # noqa: E402
-from breakwater_qec.stim_burst import Burst, add_burst  # noqa: E402
+from breakwater_qec.stim_burst import (  # noqa: E402
+    Burst,
+    add_burst,
+    for_search,  # noqa: E402
+)
 
 WILLOW = dict(preset="willow_repetition_2024_fit", p_depol=0.05, cycle_time_s=1.1e-6)
 
@@ -132,7 +136,7 @@ def test_burst_matching_matches_the_rebuilt_model():
 def test_burst_aware_matching_is_decoder_e_behind_pymatching_interface():
     c = _surface(3, 9)
     dm = bw.BurstAwareMatching(c, seed=1, quiet_switch_rate=0.02, confirm=False, **WILLOW)
-    ref = BurstAwareDecoder(c, bw.preset_burst(c, **WILLOW), seed=1, correlated=True)
+    ref = BurstAwareDecoder(c, for_search(bw.preset_burst(c, **WILLOW)), seed=1, correlated=True)
     noisy = bw.add_bursts(c, at=(2, 2), onset=3, **WILLOW)
     det, obs = noisy.compile_detector_sampler(seed=5).sample(500, separate_observables=True)
     out = dm.decode_batch(det)
