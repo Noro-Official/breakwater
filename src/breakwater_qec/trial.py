@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .stim_burst import Burst
+from .stim_burst import Burst, detector_time
 
 FORMAT = "breakwater.trial/1"
 ALPHA = 0.05
@@ -208,7 +208,7 @@ def run(
             "too few or too even to tell."
         )
     coords = circuit.get_detector_coordinates()
-    times = {x[-1] for x in coords.values() if len(x)}
+    times = {detector_time(x) for x in coords.values() if len(x)}
     return Trial(
         {
             "format": FORMAT,

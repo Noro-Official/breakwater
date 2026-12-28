@@ -171,3 +171,33 @@ def test_locate_last_names_the_burst(circuit, dec):
     dec.decode_batch(det[0])
     b = dec.locate_last()
     assert b is not None and b.p_phase > 0
+
+
+def test_warns_when_a_noisier_device_looks_like_an_endless_burst():
+    import warnings
+
+    import breakwater_qec as bw
+
+    def memory(p):
+        return stim.Circuit.generated(
+            "surface_code:rotated_memory_x",
+            distance=3,
+            rounds=9,
+            after_clifford_depolarization=p,
+            before_measure_flip_probability=p,
+        )
+
+    model, device = memory(0.008), memory(0.014)
+    ordinary = device.compile_detector_sampler(seed=1).sample(25_000)
+    decoder = bw.StreamDecoder(model)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        decoder.decode_batch(model.compile_detector_sampler(seed=2).sample(3000))
+    decoder.reset()
+    with pytest.warns(RuntimeWarning, match="calibrate"):
+        decoder.decode_batch(ordinary[:8000])
+    decoder.calibrate(ordinary)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        decoder.decode_batch(ordinary[:8000])
+    assert (decoder.last_choice >= 0).mean() < 0.01

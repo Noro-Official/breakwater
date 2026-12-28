@@ -27,6 +27,7 @@ runs the same memory backwards from the shots that followed. The product of the 
 from __future__ import annotations
 
 import math
+import warnings
 from collections import OrderedDict
 from dataclasses import replace
 
@@ -123,6 +124,8 @@ class StreamDecoder:
         self.forget = 1.0 / memory
         self.quiet_switch_rate = quiet_switch_rate
         self._matchers: OrderedDict[int, object] = OrderedDict()
+        self.calibrated = self._warned = False  # calibrated: on the device's own shots
+        self._seen = self._on = 0
         self._set_levels(
             np.asarray(self.model.sample_quiet(calibration_shots, seed + 17)),
             np.asarray(self.model.sample_quiet(2 * calibration_shots, seed + 18)),
@@ -140,7 +143,7 @@ class StreamDecoder:
             raise ValueError(f"expected shots x {self.model.num_detectors} detection events, got {x.shape}")
         if len(x) < 20_000:
             raise ValueError(f"calibration needs at least 20,000 ordinary shots, got {len(x):,}")
-        half = len(x) // 2
+        half, self.calibrated = len(x) // 2, True
         self._set_levels(x[:half], x[half:])
 
         def sample(shots: int, seed: int) -> np.ndarray:
@@ -165,6 +168,7 @@ class StreamDecoder:
             level = alarm_threshold(np.log(self.last_evidence).ravel(), self.quiet_switch_rate)
             self.alarm[offline] = min(1.0 / self.quiet_switch_rate, max(1.0, math.exp(level)))
         self.reset()
+        self._seen = self._on = 0
 
     def scores(self, det: np.ndarray) -> np.ndarray:
         """Tilted log-likelihood ratio of every candidate, for each shot."""
@@ -232,7 +236,21 @@ class StreamDecoder:
                 choice[i, lo:hi], value[i, lo:hi] = self._carry(s[i, : hi - lo], self._m[i], later)
         choice[value <= self.alarm[offline]] = -1
         self.last_choice, self.last_evidence = (choice[0], value[0]) if det.ndim == 2 else (choice, value)
+        self._warn_if_always_on(choice)
         return self.last_choice
+
+    def _warn_if_always_on(self, choice: np.ndarray) -> None:
+        """Bursts are rare. A decoder that sees one in most shots is usually reading ordinary noise as a burst."""
+        self._seen += choice.size
+        self._on += int((choice >= 0).sum())
+        if not self.calibrated and not self._warned and self._seen >= 2000 and self._on > self._seen / 2:
+            self._warned = True
+            warnings.warn(
+                f"StreamDecoder sees a burst in {self._on} of {self._seen} shots. The device is probably noisier than its "
+                "model: call calibrate(ordinary_shots) with shots that hold no burst",
+                RuntimeWarning,
+                stacklevel=4,
+            )
 
     def locate_last(self) -> Burst | None:
         """The burst assumed for the last shot seen, or None. Its place, size, strength and kind are the nearest candidate's."""

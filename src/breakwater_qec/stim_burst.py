@@ -336,6 +336,55 @@ RESETS = {"R", "RZ", "RX", "RY"}
 PASSIVE = {"TICK", "DETECTOR", "OBSERVABLE_INCLUDE", "SHIFT_COORDS", "QUBIT_COORDS", "MPAD"}
 
 
+def detector_time(coords) -> float:
+    """The time in a detector's coordinates: the third if there are three or more, else the last.
+
+    Stim's circuits write (x, y, t) or (x, t). Some tools append more, such as Chromobius's colour in (x, y, t, colour),
+    which must not be read as time."""
+    return float(coords[2] if len(coords) >= 3 else coords[-1])
+
+
+def _is_noise(inst) -> bool:
+    """Whether the instruction only adds errors: no gate, reset or measurement."""
+    import stim
+
+    kind = stim.gate_data(inst.name)
+    return kind.is_noisy_gate and not kind.produces_measurements and not kind.is_reset
+
+
+def _acts_before_reset(flat, i: int) -> bool:
+    """Whether instruction i is noise that a reset follows before any gate: burst noise put there would be erased."""
+    for inst in flat[i:]:
+        if inst.name in RESETS:
+            return True
+        if inst.name not in PASSIVE and not _is_noise(inst):
+            return False
+    return False
+
+
+def _round_ends(circuit, flat, t0: float) -> dict[int, int]:
+    """{instruction: round}: the instruction that makes the last measurement any detector of that round uses.
+
+    Taken from the measurements, not from where the DETECTOR lines sit, so declaring detectors late changes nothing."""
+    made_by: list[int] = []  # the instruction behind each measurement so far
+    last: dict[int, int] = {}
+    shift = 0.0
+    for i, inst in enumerate(flat):
+        made_by += [i] * inst.num_measurements
+        if inst.name == "SHIFT_COORDS":
+            a = inst.gate_args_copy()
+            shift += detector_time(a) if a else 0.0
+        elif inst.name == "DETECTOR":
+            a, uses = inst.gate_args_copy(), [t.value for t in inst.targets_copy()]
+            if len(a) >= 2 and uses:
+                r = int(round(shift + detector_time(a) - t0))
+                last[r] = max(last.get(r, -1), max(made_by[len(made_by) + k] for k in uses))
+    ends: dict[int, int] = {}
+    for r, i in last.items():
+        ends[i] = max(ends.get(i, r), r)
+    return ends
+
+
 def round_plan(circuit, ticks_per_round: int | None = None) -> tuple[str, list, dict[int, int], list[int]]:
     """Where each round's burst noise goes, shared by add_burst and burst_reweight.probe_circuit.
 
@@ -344,38 +393,41 @@ def round_plan(circuit, ticks_per_round: int | None = None) -> tuple[str, list, 
     noise). Rounds are numbered as burst_fit.DetectorGrid numbers them (round r holds the operations whose
     errors first show in detectors at time t0 + r, t0 the earliest detector time):
 
-    - mode "detectors": a round ends once its detectors are declared (times are each DETECTOR's last
-      coordinate plus the SHIFT_COORDS time so far, so REPEAT-based and flat circuits number alike);
+    - mode "detectors": a round ends once the measurements its detectors use are made (times are each DETECTOR's
+      `detector_time` plus the SHIFT_COORDS time so far, so REPEAT-based and flat circuits number alike);
     - mode "ticks": every `ticks_per_round` TICKs (when given, or when no detector has a time);
     - mode "none": no way to count; everything is round 0.
 
-    A round's noise goes before its first operation that is not a reset: noise before a reset would be
-    erased by it, which is how round 0 was lost before the qubits' initial resets."""
+    A round's noise goes before its first operation that is not a reset, nor noise that a reset follows: noise
+    before a reset would be erased by it, which is how round 0 was lost before the qubits' initial resets."""
     flat = list(_unrolled(circuit))
-    det_times = [c[-1] for c in circuit.get_detector_coordinates().values() if len(c) >= 2]
+    det_times = [detector_time(c) for c in circuit.get_detector_coordinates().values() if len(c) >= 2]
     mode = "ticks" if ticks_per_round else ("detectors" if det_times else "none")
     t0 = min(det_times) if det_times else 0.0
     starts: dict[int, int] = {}
     current: list[int] = []
-    emitted, pending, shift_t, ticks = -1, 0, 0.0, 0
+    ends = _round_ends(circuit, flat, t0) if mode == "detectors" else {}
+    emitted, pending, ticks = -1, 0, 0
+    due = 0  # the round to start once the noise written right after a measurement is past
     for i, inst in enumerate(flat):
         name = inst.name
-        if name == "SHIFT_COORDS":
-            a = inst.gate_args_copy()
-            if a:
-                shift_t += a[-1]
-        elif name == "DETECTOR" and mode == "detectors":
-            a = inst.gate_args_copy()
-            if len(a) >= 2:
-                pending = max(pending, int(round(shift_t + a[-1] - t0)) + 1)
-        elif name == "TICK" and mode == "ticks":
+        if due > pending and (name in PASSIVE or not _is_noise(inst)):
+            pending = due
+        if name == "TICK" and mode == "ticks":
             ticks += 1
             if ticks % ticks_per_round == 0:  # type: ignore[operator]
                 pending += 1
-        if name not in PASSIVE and name not in RESETS and pending > emitted:
+        if (
+            name not in PASSIVE
+            and name not in RESETS
+            and pending > emitted
+            and not _acts_before_reset(flat, i)
+        ):
             starts[i] = pending
             emitted = pending
         current.append(max(emitted, 0))
+        if i in ends:
+            due = max(due, ends[i] + 1)
     return mode, flat, starts, current
 
 

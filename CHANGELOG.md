@@ -19,6 +19,22 @@ All notable changes to Breakwater are recorded here. The format follows
   0.97 ms per shot instead of 1.5). Accuracy is unchanged to within noise, except about 1.5% more failures for bursts
   smaller than one qubit spacing at d = 5.
 
+### Fixed
+- **A burst no longer vanishes or lands in the wrong round because of how a circuit is written.** Rounds now come from the
+  measurements each detector uses, so declaring detectors late changes nothing, and detectors with a fourth
+  coordinate, such as Chromobius's colour, keep the third as time. Before, both could add no burst at all and
+  `evaluate` then reported no gain.
+- Burst noise is no longer placed where a reset erases it. This also affected round 0 of Stim's surface-code circuits with
+  `after_reset_flip_probability`, so results for bursts that start at or before round 0 change slightly.
+- **`diagnose` finds a burst in the file it searches.** One burst used to raise the automatic threshold above itself.
+  Files without a burst get the same threshold as before.
+- The sinter decoder checks the task's circuit when it was given only one. It used to decode with the wrong model.
+- `decode_batch(..., bit_packed_shots=True)` refuses shots that are not bit-packed, as PyMatching does.
+- `decoder="bposd"` works on new installs again: ldpc 3.0.0 (27 December 2026) renamed its options, so it is held below 3.
+- `import breakwater_qec` takes about 0.1 s instead of 0.8.
+- `StreamDecoder` warns when it sees a burst in most shots without having been calibrated. On a device noisier than its
+  model it can take ordinary noise for a burst that never ends; `calibrate(ordinary_shots)` cures it.
+
 ## [0.15.0] - no settings needed
 
 **Upgrading changes two defaults.** The false-alarm rate is now 1 in 10,000 (it was 1 in 50), and

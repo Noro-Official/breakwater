@@ -550,6 +550,12 @@ class BurstAwareDecoder:
         """Predicted observable flips for each shot, as `pymatching.Matching.decode_batch` returns them."""
         det = np.asarray(shots)
         if bit_packed_shots:
+            want = (self.num_detectors + 7) // 8
+            if det.dtype != np.uint8 or det.ndim != 2 or det.shape[1] != want:
+                raise ValueError(
+                    f"bit-packed shots must be uint8 with {want} bytes per shot ({self.num_detectors} detectors), got "
+                    f"{det.dtype} of shape {det.shape}. For one value per detector, leave out bit_packed_shots=True"
+                )
             det = np.unpackbits(det, axis=1, bitorder="little")[:, : self.num_detectors]
         pred = np.asarray(self.decoder.decode_batch(self._check(det).astype(np.uint8)), dtype=np.uint8)
         pred = pred.reshape(len(det), self.num_observables)

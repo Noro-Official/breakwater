@@ -32,6 +32,7 @@ from .burst_presets import has_strength, resolve
 from .drop_in import DEFAULT_DECODER_STRENGTH, DEFAULT_SWITCH_RATE, _as_bursts, burst_model, load
 from .evidence import SCALE
 from .matchability import report
+from .stim_burst import detector_time
 
 
 class Commit(NamedTuple):
@@ -171,7 +172,7 @@ class WindowedDecoder:
         coords = source.get_detector_coordinates()
         if any(not len(coords.get(d, ())) for d in range(self.num_detectors)):
             raise ValueError("every detector needs coordinates ending in its round (Stim's convention)")
-        t = np.array([coords[d][-1] for d in range(self.num_detectors)], float)
+        t = np.array([detector_time(coords[d]) for d in range(self.num_detectors)], float)
         times = np.unique(t)
         self._perm = np.argsort(t, kind="stable")
         rank = np.empty(self.num_detectors, np.int32)
