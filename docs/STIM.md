@@ -132,7 +132,7 @@ You give it the kind of burst to expect (a preset, or `burst=` a `Burst` templat
 or when a burst hit. For each shot it compares candidate bursts (the template moved over the chip and
 through the rounds) with the burst-free model. If the evidence is strong enough, it decodes with the best
 candidate's reweighted matcher. Otherwise it uses plain PyMatching. The threshold is calibrated on simulated
-burst-free shots, so that at most `quiet_switch_rate` (default 2%) of them leave plain matching.
+burst-free shots, so that at most `quiet_switch_rate` (default 0.01%, or 1 in 10,000) of them leave plain matching.
 
 `decode`, `decode_batch` (including `bit_packed_shots` and `bit_packed_predictions`), `num_detectors` and
 `num_observables` behave as in PyMatching. `.quiet` is the plain `pymatching.Matching`.

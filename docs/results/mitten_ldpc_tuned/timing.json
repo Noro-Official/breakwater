@@ -1,0 +1,90 @@
+{
+  "schema": "breakwater-byod-decode-timing-v1",
+  "note": "Timing for the two tuned ldpc baselines, taken from the 4-worker full-cohort runs that produced these predictions.",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "stim": "1.16.0",
+    "ldpc": "2.2.8",
+    "breakwater-qec": "0.13.0"
+  },
+  "decoders": {
+    "bposd_bp1000": {
+      "spec": "bposd,max_iter=1000",
+      "settings": {
+        "builtin": "bposd",
+        "max_iter": 1000
+      },
+      "syndrome_mismatches": 0,
+      "ms": {
+        "background only": {
+          "records": 5376,
+          "mean_ms": 13.024339842635595,
+          "median_ms": 6.726301000128387,
+          "p90_ms": 31.45559599988701,
+          "p99_ms": 84.76053725001975,
+          "max_ms": 1924.5842719999473,
+          "total_s": 70.01885099400896
+        },
+        "burst": {
+          "records": 10752,
+          "mean_ms": 291.55127093889564,
+          "median_ms": 47.20821899996963,
+          "p90_ms": 1127.172171200027,
+          "p99_ms": 2163.434526570133,
+          "max_ms": 4700.7196440000025,
+          "total_s": 3134.759265135006
+        },
+        "all": {
+          "records": 16128,
+          "mean_ms": 198.70896057347562,
+          "median_ms": 26.36721550003074,
+          "p90_ms": 873.0369618999988,
+          "p99_ms": 2096.2481335799994,
+          "max_ms": 4700.7196440000025,
+          "total_s": 3204.7781161290145
+        }
+      }
+    },
+    "lsd0_bp32": {
+      "spec": "bplsd,max_iter=32",
+      "settings": {
+        "builtin": "bplsd",
+        "max_iter": 32
+      },
+      "syndrome_mismatches": 0,
+      "ms": {
+        "background only": {
+          "records": 5376,
+          "mean_ms": 13.905931421501602,
+          "median_ms": 8.241312999871298,
+          "p90_ms": 34.9610935002147,
+          "p99_ms": 64.0806167499477,
+          "max_ms": 119.4121069997891,
+          "total_s": 74.75828732199261,
+          "bp_converged_fraction": 0.9438244047619048
+        },
+        "burst": {
+          "records": 10752,
+          "mean_ms": 57.01080086235245,
+          "median_ms": 48.43091849988923,
+          "p90_ms": 107.86292630004937,
+          "p99_ms": 190.6170604101657,
+          "max_ms": 1629.5118139998976,
+          "total_s": 612.9801308720135,
+          "bp_converged_fraction": 0.4400111607142857
+        },
+        "all": {
+          "records": 16128,
+          "mean_ms": 42.64251104873549,
+          "median_ms": 30.143490000227757,
+          "p90_ms": 95.28321670004516,
+          "p99_ms": 175.6325552300768,
+          "max_ms": 1629.5118139998976,
+          "total_s": 687.738418194006,
+          "bp_converged_fraction": 0.6079489087301587
+        }
+      }
+    }
+  }
+}

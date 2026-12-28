@@ -52,6 +52,24 @@ over three impact points. Only the reference is told where and when the burst hi
 - Naming the kind of burst, or allowing more false alarms, adds a little at the larger distances. False alarms have
   a cost, explained next.
 
+## When in the round errors land
+
+`add_bursts` puts a round's burst errors on every qubit at the start of the round, and the decoder assumes the same. On a chip
+they arrive all through the round. This table injects the strong burst above (strength 0.1, 90,000 shots a row) in three
+ways, with the same error probability per qubit per round.
+
+| errors land | d | PyMatching, correlated | Breakwater | ratio |
+|---|---|---|---|---|
+| `add_bursts` | 5 | 1,826 | 1,395 | 0.76 |
+| at the round's first TICK | 5 | 1,794 | 1,383 | 0.77 |
+| shared equally between its TICKs | 5 | 2,209 | 2,293 | **1.04** |
+| `add_bursts` | 7 | 322 | 182 | 0.57 |
+| at the round's first TICK | 7 | 270 | 154 | 0.57 |
+| shared equally between its TICKs | 7 | 394 | 425 | **1.08** |
+
+Shared evenly, the burst gives no gain: the decoder gives weight to the wrong errors. The fix is to model errors at every
+layer in both the generator and the decoder. Until then, read every gain on this page as the start-of-round case.
+
 ## False alarms
 
 A decoder that sometimes mistakes ordinary noise for a burst makes ordinary shots slightly worse, and on a real
