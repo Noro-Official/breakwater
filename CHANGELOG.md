@@ -7,6 +7,13 @@ All notable changes to Breakwater are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - wrong answers fixed, claims corrected
+
+**Upgrade if you add bursts to circuits you did not generate with Stim, or use `diagnose`.** Both could give a wrong answer
+without an error. Read "Corrected" too: the published decoding gain holds only for bursts whose errors land at the start of
+each round. Two things that used to pass silently now raise an error: shots that are not bit-packed given with
+`bit_packed_shots=True`, and a sinter task whose circuit is not the one the decoder was given.
+
 ### Added
 - `breakwater bench byod-decode`: run ldpc's BP+OSD and BP+LSD, or your own decoder, on the Mitten burst replay. BP+LSD-0 with
   32 iterations is the default, on Timo Hillmann's advice.
