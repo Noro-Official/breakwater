@@ -43,6 +43,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .stim_burst import detector_time
+
 
 @dataclass
 class DetectorGrid:
@@ -65,7 +67,7 @@ class DetectorGrid:
         rows: list[tuple[int, int, int]] = []
         for d, c in coords.items():
             c = list(c)
-            t = int(round(c[-1]))
+            t = int(round(detector_time(c)))
             key = (float(c[0]), float(c[1]) if len(c) > 2 else 0.0)
             sp.setdefault(key, len(sp))
             rows.append((d, sp[key], t))
@@ -889,6 +891,12 @@ def _tail_threshold(sc: np.ndarray, n_rounds: int, target_rate: float) -> tuple[
     return thr, float(slope)
 
 
+CLEAR_AROUND = (
+    500,
+    3000,
+)  # rounds before and after a high score that may not set the threshold it is judged by
+
+
 def data_threshold(
     grid: DetectorGrid,
     chunks: Iterable[np.ndarray],
@@ -902,9 +910,10 @@ def data_threshold(
     data's sustained scores, below its extreme values, is set by everything else the device does. That
     tail is extrapolated to false_alarms per target_rounds, as `null_threshold` does for simulated data.
 
-    A real burst inside the rounds it uses sits in the far tail, above the quantiles the fit uses, so it
-    barely moves the threshold; `max_score` is reported so it can be checked. Use the larger of this and
-    `null_threshold`."""
+    One burst supplies hundreds of high scores, enough to raise the threshold above itself. So the highest score is
+    judged by the tail of the rounds away from it, and if it passes, those rounds are left out and the next highest is
+    judged; `left_out` says how many were. Without such a score the threshold comes from every round. Use the larger
+    of this and `null_threshold`."""
     from dataclasses import replace as _replace
 
     cfg = cfg or FitConfig()
@@ -916,11 +925,31 @@ def data_threshold(
         x = f._grid(ch)
         sc = f.sustained(f.window_scores(x))
         n += len(sc)
-        scores.append(sc[np.isfinite(sc)])
+        scores.append(sc)
         if n >= max_rounds:
             break
     sc = np.concatenate(scores)
-    thr, slope = _tail_threshold(sc, n, false_alarms / target_rounds)
+    rate, keep = false_alarms / target_rounds, np.ones(n, bool)
+
+    def tail(rows):
+        x = sc[rows]
+        return _tail_threshold(x[np.isfinite(x)], len(x), rate)
+
+    thr, slope = tail(keep)
+    before, after = CLEAR_AROUND
+    while True:
+        k = int(np.argmax(np.where(keep, sc, -np.inf)))
+        rest = keep.copy()
+        rest[max(0, k - before) : k + after] = False
+        if rest.sum() < n / 2:
+            break
+        try:
+            without = tail(rest)
+        except ValueError:  # too little left to judge by
+            break
+        if sc[k] <= without[0]:
+            break
+        keep, (thr, slope) = rest, without
     return {
         "threshold": thr,
         "data_rounds": int(n),
@@ -928,7 +957,8 @@ def data_threshold(
         "false_alarms": false_alarms,
         "tail_slope_per_z": float(slope),
         "max_score": float(sc.max()),
-        "finite_share": len(sc) / max(1, n),
+        "left_out": int(n - keep.sum()),
+        "finite_share": float(np.isfinite(sc).mean()) if n else 0.0,
         "config": asdict(_replace(cfg, z_threshold=thr)),
     }
 

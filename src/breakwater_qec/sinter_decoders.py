@@ -110,8 +110,6 @@ class BurstAwareSinterDecoder:
         return stim.Circuit(self._texts[i])
 
     def _index(self, dem) -> int:
-        if len(self._texts) == 1:
-            return 0
         if self._keys is None:
             self._keys = {_key(quiet_dem(self._circuit(i))): i for i in range(len(self._texts))}
         k = _key(dem)

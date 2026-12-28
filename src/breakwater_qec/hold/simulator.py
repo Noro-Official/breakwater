@@ -20,8 +20,6 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from scipy.stats import binomtest
-
 from breakwater_qec.hold.analysis import DISTANCES, data_bytes, load
 
 ENV_VAR = "BREAKWATER_PACER_ARCHIVE"  # a checkout of lattice-surgery-burst-protection
@@ -125,6 +123,8 @@ def compare(published: dict, rerun: dict) -> list[CellTest]:
     out = []
     for c in CELLS:
         a, b = int(published[c]), int(rerun[c])
+        from scipy.stats import binomtest  # slow to import, and only needed here
+
         p = 1.0 if a + b == 0 else float(binomtest(a, a + b, 0.5).pvalue)
         out.append(CellTest(c, a, b, p))
     return out

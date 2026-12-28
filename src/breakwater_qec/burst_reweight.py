@@ -31,7 +31,7 @@ from functools import lru_cache
 import numpy as np
 
 from .matchability import report
-from .stim_burst import MEASUREMENTS, Burst, _coords, _unrolled, check_qubits
+from .stim_burst import MEASUREMENTS, Burst, _coords, _unrolled, check_qubits, detector_time
 
 PROBE_P = 1e-9
 KINDS = ("depol", "phase", "meas")
@@ -270,7 +270,7 @@ class BurstModel:
         )
 
     def rounds(self) -> int:
-        t = [c[-1] for c in self.circuit.get_detector_coordinates().values() if len(c)]
+        t = [detector_time(c) for c in self.circuit.get_detector_coordinates().values() if len(c)]
         return int(max(t) - min(t)) + 1 if t else 1
 
     # --- per burst -----------------------------------------------------------------------------------------

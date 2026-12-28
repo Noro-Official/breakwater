@@ -40,7 +40,7 @@ from .evidence import Evidence
 from .matchability import matcher_for
 from .open_model.decoders import firing_probabilities
 from .recheck import DEFAULT_GAP, GapMatcher
-from .stim_burst import Burst, add_burst
+from .stim_burst import Burst, add_burst, detector_time
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ class Candidate:
 
 
 def _rounds(circuit) -> int:
-    t = [c[-1] for c in circuit.get_detector_coordinates().values() if len(c)]
+    t = [detector_time(c) for c in circuit.get_detector_coordinates().values() if len(c)]
     return int(max(t) - min(t)) + 1 if t else 1
 
 

@@ -22,7 +22,7 @@ import math
 import numpy as np
 
 from .burst_reweight import BurstModel, _symptom
-from .stim_burst import Burst
+from .stim_burst import Burst, detector_time
 
 
 class DemBurstModel(BurstModel):
@@ -44,7 +44,7 @@ class DemBurstModel(BurstModel):
             )
         self._xyt = np.array(
             [
-                [coords[d][0], coords[d][1] if len(coords[d]) > 2 else 0.0, coords[d][-1]]
+                [coords[d][0], coords[d][1] if len(coords[d]) > 2 else 0.0, detector_time(coords[d])]
                 for d in range(self.num_detectors)
             ],
             float,
