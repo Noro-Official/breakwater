@@ -35,7 +35,7 @@ all = ["stim>=1.13", "pymatching>=2.3", "matplotlib>=3.7", "pandas>=2", "pyyaml>
 open = ["stim>=1.13", "pymatching>=2.3"]
 sinter = ["stim>=1.13", "pymatching>=2.3", "sinter>=1.16"]
 fast = ["numba>=0.60"]
-bposd = ["stim>=1.13", "pymatching>=2.3", "sinter>=1.16", "ldpc>=2,<3"]
+bposd = ["stim>=1.13", "pymatching>=2.3", "sinter>=1.16", "ldpc>=2,<4"]
 tesseract = ["stim>=1.13", "pymatching>=2.3", "tesseract-decoder>=0.1.1.dev20260214213648"]
 # HAL (MIT EQuS) is not on PyPI and PyPI refuses direct-URL dependencies, so it is installed separately:
 #   pip install "hal @ git+https://github.com/EQuS/HAL@6fa604d0e2d526fd782f2eeb4c0f2de9cbc3088f"
